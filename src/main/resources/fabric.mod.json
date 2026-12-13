@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "froschmod",
+  "version": "${version}",
+  "name": "Frosch Mod",
+  "description": "The Frosch Mod for RingSmp: glass menu, second chat window, private messages, ad filter, color codes, custom crosshair, texture mixer with online pack browser, hit color, totem colors, sky color, fight kits, money tracker, map art helper, emotes, armor warnings, TPA guard, HUD, calculator, to-dos and the daily 10m giveaway from Dec 14 to Dec 24. Client only, no macros, radar or other forbidden features.",
+  "authors": ["Slyrex"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/froschmod/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["de.ringsmp.frosch.FroschClient"]
+  },
+  "mixins": ["froschmod.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "fabric-api": "*",
+    "minecraft": "~1.21.11",
+    "java": ">=21"
+  }
+}
