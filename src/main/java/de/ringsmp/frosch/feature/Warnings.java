@@ -1,7 +1,7 @@
 package de.ringsmp.frosch.feature;
 
 import de.ringsmp.frosch.FroschConfig;
-import de.ringsmp.frosch.ui.FroschTheme;
+import de.ringsmp.frosch.ui.Gfx;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -82,11 +82,11 @@ public final class Warnings {
         boolean blink = (System.currentTimeMillis() / 500) % 2 == 0;
         int y = g.guiHeight() / 2 - 40;
         for (String line : active) {
-            int w = de.ringsmp.frosch.ui.Gfx.widthBold(line) + 18;
+            int w = Gfx.widthBold(line) + 18;
             int x = (g.guiWidth() - w) / 2;
-            de.ringsmp.frosch.ui.Gfx.pill(g, x, y - 4, x + w, y + 11, blink ? 0xC0A01020 : 0xB00A1410);
-            de.ringsmp.frosch.ui.Gfx.circle(g, x + 8, y + 3, 2, blink ? 0xFFFFFFFF : 0xFFFF6B6B);
-            de.ringsmp.frosch.ui.Gfx.bold(g, line, x + 14, y, 0xFFFFFFFF);
+            Gfx.pill(g, x, y - 4, x + w, y + 11, blink ? 0xC0A01020 : 0xB0000000 | (Gfx.GLASS & 0xFFFFFF));
+            Gfx.circle(g, x + 8, y + 3, 2, blink ? 0xFFFFFFFF : 0xFFFF6B6B);
+            Gfx.bold(g, line, x + 14, y, 0xFFFFFFFF);
             y += 18;
         }
     }

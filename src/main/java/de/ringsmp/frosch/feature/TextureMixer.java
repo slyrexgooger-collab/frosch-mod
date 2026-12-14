@@ -245,7 +245,7 @@ public final class TextureMixer {
             String sig = SIGNATURES.get(pack + "|" + c.id());
             // hide packs that change nothing here or look exactly like a pack already listed
             if (sig == null || sig.isEmpty() || !seen.add(sig)) continue;
-            list.add(new Style("pack:" + pack, stripZip(pack), "Your pack"));
+            list.add(new Style("pack:" + pack, stripZip(pack), StarterPacks.forFile(pack) != null ? "Starter" : "Your pack"));
         }
         return list;
     }

@@ -4,11 +4,17 @@
   "package": "de.ringsmp.frosch.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "AbstractClientPlayerMixin",
     "ChatComponentMixin",
+    "FogRendererMixin",
+    "GameRendererMixin",
+    "LevelRendererMixin",
+    "OverlayTextureMixin",
     "ParticleEngineMixin",
     "ScreenEffectRendererMixin",
-    "GameRendererMixin",
-    "SoundManagerMixin", "OverlayTextureMixin", "TotemParticleMixin", "SkyRendererMixin", "FogRendererMixin"
+    "SkyRendererMixin",
+    "SoundManagerMixin",
+    "TotemParticleMixin"
   ],
   "injectors": {
     "defaultRequire": 1

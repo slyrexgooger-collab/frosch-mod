@@ -19,6 +19,47 @@ public final class FroschConfig {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("froschmod.json");
     private static FroschConfig instance = new FroschConfig();
 
+    // ---------- Menu & theme ----------
+    /** Accent color of the menu and HUD (RGB). */
+    public int accent = 0x4ADE80;
+    public boolean uiSounds = true;
+    public boolean uiAnimations = true;
+    public boolean toasts = true;
+    /** Frosch button in the top left of the title and pause screen. */
+    public boolean menuButton = true;
+    /** Pages with a "NEW" badge that were already opened. */
+    public List<String> seenPages = new ArrayList<>();
+
+    // ---------- Starter packs ----------
+    /** Download the Frosch starter packs from Modrinth on the first start. */
+    public boolean starterAutoInstall = true;
+    /** Modrinth project id -> file name in the resourcepacks folder. */
+    public Map<String, String> starterFiles = new LinkedHashMap<>();
+    /** Project ids the automatic install already tried (deleted packs are not downloaded again). */
+    public List<String> starterTried = new ArrayList<>();
+    /** Last look preset the player picked ("" = none yet). */
+    public String lookPreset = "";
+
+    // ---------- Keystrokes ----------
+    public boolean keystrokes = false;
+    public boolean keystrokesCps = true;
+    public boolean keystrokesSpace = true;
+
+    // ---------- Block outline ----------
+    public boolean outlineEnabled = false;
+    public int outlineColor = 0x4ADE80;
+    /** 1 thin ... 5 extra thick */
+    public int outlineWidth = 3;
+    public boolean outlineRainbow = false;
+
+    // ---------- Cape (only you see it) ----------
+    public boolean capeEnabled = false;
+    public int capeStyle = 0;
+
+    // ---------- HUD positions (fractions of the free screen space, -1 = default) ----------
+    public float hudX = -1, hudY = -1;
+    public float keysX = -1, keysY = -1;
+
     // ---------- HUD ----------
     public boolean hudEnabled = true;
     public boolean hudFps = true;
@@ -240,6 +281,11 @@ public final class FroschConfig {
         if (c.giveawayJoined == null) c.giveawayJoined = d.giveawayJoined;
         if (c.colorFrom == null) c.colorFrom = d.colorFrom;
         if (c.colorTo == null) c.colorTo = d.colorTo;
+        if (c.starterFiles == null) c.starterFiles = d.starterFiles;
+        if (c.starterTried == null) c.starterTried = d.starterTried;
+        if (c.lookPreset == null) c.lookPreset = d.lookPreset;
+        if (c.seenPages == null) c.seenPages = d.seenPages;
+        if (c.accent == 0) c.accent = d.accent;
         save();
     }
 

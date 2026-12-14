@@ -1,6 +1,7 @@
 package de.ringsmp.frosch.ui;
 
 import de.ringsmp.frosch.FroschClient;
+import de.ringsmp.frosch.FroschConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -10,40 +11,69 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Moderne Zeichenhilfen: Glas, runde Ecken, Inter-Schrift, sanfte Animationen. */
+/** Drawing helpers: glass, rounded shapes, the Inter font, theme colors and smooth animations. */
 public final class Gfx {
     public static final FontDescription INTER = new FontDescription.Resource(FroschClient.id("inter"));
     public static final FontDescription INTER_BOLD = new FontDescription.Resource(FroschClient.id("inter_bold"));
 
-    // Farben (ARGB) - Glas-Look in Grün
-    public static final int GLASS = 0xB80A1410;
-    public static final int GLASS_LIGHT = 0x5A1E3A28;
-    public static final int CARD = 0x48203A2A;
-    public static final int CARD_HOVER = 0x6A2E5A3E;
+    /** Accent colors for the theme picker: name, RGB. */
+    public static final String[] ACCENT_NAMES = {"Frog", "Mint", "Ice", "Ocean", "Lavender", "Pink", "Ruby", "Sunset", "Gold", "Snow"};
+    public static final int[] ACCENTS = {0x4ADE80, 0x5EEAD4, 0x7DD3FC, 0x60A5FA, 0xB197FC, 0xF9A8D4, 0xFB7185, 0xFDBA74, 0xFCD34D, 0xE5E7EB};
+
+    // Theme colors (ARGB). They follow the accent color picked in the settings.
+    public static int ACCENT, ACCENT_DIM, ACCENT_BG, ON_ACCENT;
+    public static int GLASS, PANEL, CARD, CARD_HOVER, TEXT, MUTED, DIM;
     public static final int STROKE = 0x30FFFFFF;
     public static final int STROKE_SOFT = 0x18FFFFFF;
-    public static final int ACCENT = 0xFF4ADE80;
-    public static final int ACCENT_DIM = 0xFF22A35A;
-    public static final int ACCENT_BG = 0x404ADE80;
-    public static final int TEXT = 0xFFF1FFF5;
-    public static final int MUTED = 0xFFA3C4AE;
-    public static final int DIM = 0xFF6F8F79;
     public static final int RED = 0xFFFF6B6B;
     public static final int GOLD = 0xFFFFD166;
 
-    private static final Map<String, Float> ANIM = new HashMap<>();
-    private static long lastFrame = System.nanoTime();
-    private static float frameDelta = 0.016f;
+    static {
+        applyTheme(0x4ADE80);
+    }
 
     private Gfx() {
     }
 
-    // ---------- Schrift ----------
+    /** Derives every theme color from one accent color. */
+    public static void applyTheme(int rgb) {
+        rgb &= 0xFFFFFF;
+        ACCENT = 0xFF000000 | rgb;
+        ACCENT_DIM = 0xFF000000 | mix(rgb, 0x000000, 0.35f);
+        ACCENT_BG = 0x40000000 | rgb;
+        ON_ACCENT = luminance(rgb) > 0.5f ? 0xFF08130D : 0xFFFFFFFF;
+        GLASS = 0xC8000000 | mix(0x0A0F0D, rgb, 0.07f);
+        PANEL = 0x66000000 | mix(0x050807, rgb, 0.05f);
+        CARD = 0x4C000000 | mix(0x1E2622, rgb, 0.20f);
+        CARD_HOVER = 0x70000000 | mix(0x26332C, rgb, 0.32f);
+        TEXT = 0xFF000000 | mix(0xF4F7F5, rgb, 0.05f);
+        MUTED = 0xFF000000 | mix(0xAEB9B3, rgb, 0.22f);
+        DIM = 0xFF000000 | mix(0x707D76, rgb, 0.18f);
+    }
+
+    public static void applyTheme() {
+        applyTheme(FroschConfig.get().accent);
+    }
+
+    public static float luminance(int rgb) {
+        return (0.299f * ((rgb >> 16) & 255) + 0.587f * ((rgb >> 8) & 255) + 0.114f * (rgb & 255)) / 255f;
+    }
+
+    /** Mixes two RGB colors (t = 0 gives a, t = 1 gives b). */
+    public static int mix(int a, int b, float t) {
+        int r = Math.round(((a >> 16) & 255) + ((((b >> 16) & 255) - ((a >> 16) & 255)) * t));
+        int g = Math.round(((a >> 8) & 255) + ((((b >> 8) & 255) - ((a >> 8) & 255)) * t));
+        int bl = Math.round((a & 255) + (((b & 255) - (a & 255)) * t));
+        return (r << 16) | (g << 8) | bl;
+    }
+
+    // ---------- Text ----------
 
     public static MutableComponent t(String s) {
         return Component.literal(s).withStyle(Style.EMPTY.withFont(INTER));
@@ -77,7 +107,11 @@ public final class Gfx {
         text(g, s, cx - width(s) / 2, y, color);
     }
 
-    /** Kleiner Text (75 %). */
+    public static void boldCentered(GuiGraphics g, String s, int cx, int y, int color) {
+        bold(g, s, cx - widthBold(s) / 2, y, color);
+    }
+
+    /** Small text (78 %). */
     public static void small(GuiGraphics g, String s, int x, int y, int color) {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
@@ -86,11 +120,23 @@ public final class Gfx {
         g.pose().popMatrix();
     }
 
+    public static void smallBold(GuiGraphics g, String s, int x, int y, int color) {
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(0.78f, 0.78f);
+        g.drawString(font(), b(s), 0, 0, color, false);
+        g.pose().popMatrix();
+    }
+
     public static int smallWidth(String s) {
         return Math.round(width(s) * 0.78f);
     }
 
-    /** Großer fetter Text (Faktor). */
+    public static int smallBoldWidth(String s) {
+        return Math.round(widthBold(s) * 0.78f);
+    }
+
+    /** Big bold text (scale factor). */
     public static void big(GuiGraphics g, String s, int x, int y, float scale, int color) {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
@@ -99,7 +145,12 @@ public final class Gfx {
         g.pose().popMatrix();
     }
 
+    public static int bigWidth(String s, float scale) {
+        return Math.round(widthBold(s) * scale);
+    }
+
     public static String clip(String s, int maxW) {
+        if (s == null) return "";
         if (width(s) <= maxW) return s;
         String dots = "…";
         int w = maxW - width(dots);
@@ -111,7 +162,12 @@ public final class Gfx {
         return sb + dots;
     }
 
-    /** Zeichnet umbrochenen Text, gibt die neue y-Position zurück. */
+    /** Clips text for small() so it fits into maxW real pixels. */
+    public static String clipSmall(String s, int maxW) {
+        return clip(s, Math.round(maxW / 0.78f));
+    }
+
+    /** Draws wrapped text and returns the new y position. */
     public static int wrap(GuiGraphics g, String s, int x, int y, int w, int color) {
         List<FormattedCharSequence> lines = font().split(FormattedText.of(s, Style.EMPTY.withFont(INTER)), w);
         for (FormattedCharSequence line : lines) {
@@ -121,14 +177,18 @@ public final class Gfx {
         return y;
     }
 
-    // ---------- Formen ----------
+    public static int wrapHeight(String s, int w) {
+        return font().split(FormattedText.of(s, Style.EMPTY.withFont(INTER)), w).size() * 10;
+    }
+
+    // ---------- Shapes ----------
 
     private static int inset(int r, int row) {
         double dy = r - row - 0.5;
         return (int) Math.round(r - Math.sqrt(Math.max(0, r * r - dy * dy)));
     }
 
-    /** Gefülltes Rechteck mit runden Ecken. */
+    /** Filled rectangle with round corners. */
     public static void round(GuiGraphics g, int x1, int y1, int x2, int y2, int r, int color) {
         if ((color >>> 24) == 0 || x2 <= x1 || y2 <= y1) return;
         r = Math.max(0, Math.min(r, Math.min((x2 - x1) / 2, (y2 - y1) / 2)));
@@ -144,9 +204,9 @@ public final class Gfx {
         }
     }
 
-    /** 1-Pixel-Rand mit runden Ecken. */
+    /** 1 pixel border with round corners. */
     public static void outline(GuiGraphics g, int x1, int y1, int x2, int y2, int r, int color) {
-        if ((color >>> 24) == 0) return;
+        if ((color >>> 24) == 0 || x2 <= x1 || y2 <= y1) return;
         r = Math.max(0, Math.min(r, Math.min((x2 - x1) / 2, (y2 - y1) / 2)));
         g.fill(x1 + r, y1, x2 - r, y1 + 1, color);
         g.fill(x1 + r, y2 - 1, x2 - r, y2, color);
@@ -162,22 +222,28 @@ public final class Gfx {
                 to = r;
             }
             int w = Math.max(1, to - from);
-            // oben links / oben rechts
             g.fill(x1 + from, y1 + i, x1 + from + w, y1 + i + 1, color);
             g.fill(x2 - from - w, y1 + i, x2 - from, y1 + i + 1, color);
-            // unten links / unten rechts
             g.fill(x1 + from, y2 - i - 1, x1 + from + w, y2 - i, color);
             g.fill(x2 - from - w, y2 - i - 1, x2 - from, y2 - i, color);
             prev = in;
         }
     }
 
-    /** Glas-Fläche: halbdurchsichtig, runde Ecken, heller Rand. */
+    /** Glass surface: see-through, round corners, a light edge and a soft shine on top. */
     public static void glass(GuiGraphics g, int x1, int y1, int x2, int y2, int r, int fill, int stroke) {
         round(g, x1, y1, x2, y2, r, fill);
-        // leichter Glanz oben
-        round(g, x1 + 1, y1 + 1, x2 - 1, y1 + Math.min(12, (y2 - y1) / 3), Math.max(0, r - 1), 0x0CFFFFFF);
+        round(g, x1 + 1, y1 + 1, x2 - 1, y1 + Math.min(12, (y2 - y1) / 3), Math.max(0, r - 1), 0x0AFFFFFF);
         outline(g, x1, y1, x2, y2, r, stroke);
+    }
+
+    /** Soft shadow around a box. */
+    public static void shadow(GuiGraphics g, int x1, int y1, int x2, int y2, int r, float strength) {
+        for (int i = 4; i >= 1; i--) {
+            int a = Math.round(strength * (22 - i * 4));
+            if (a <= 0) continue;
+            round(g, x1 - i * 2, y1 - i * 2 + 2, x2 + i * 2, y2 + i * 2 + 2, r + i * 2, a << 24);
+        }
     }
 
     public static void pill(GuiGraphics g, int x1, int y1, int x2, int y2, int fill) {
@@ -188,25 +254,84 @@ public final class Gfx {
         round(g, cx - r, cy - r, cx + r, cy + r, r, color);
     }
 
-    // ---------- Animation ----------
-
-    public static void beginFrame() {
-        long now = System.nanoTime();
-        frameDelta = Math.min(0.1f, (now - lastFrame) / 1_000_000_000f);
-        lastFrame = now;
+    /** Horizontal gradient (left to right), drawn in thin strips. */
+    public static void gradientH(GuiGraphics g, int x1, int y1, int x2, int y2, int from, int to) {
+        int w = x2 - x1;
+        if (w <= 0) return;
+        int step = 3;
+        for (int x = x1; x < x2; x += step) {
+            float t = (x - x1) / (float) w;
+            g.fill(x, y1, Math.min(x2, x + step), y2, lerpColor(from, to, t));
+        }
     }
 
-    /** Bewegt einen Wert weich zum Ziel (0..1). */
+    /** Item icon at any size (16 = normal). */
+    public static void item(GuiGraphics g, ItemStack stack, int x, int y, float size) {
+        if (Math.abs(size - 16f) < 0.01f) {
+            g.renderItem(stack, x, y);
+            return;
+        }
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(size / 16f, size / 16f);
+        g.renderItem(stack, 0, 0);
+        g.pose().popMatrix();
+    }
+
+    // ---------- Animation ----------
+
+    private static final class Anim {
+        float value;
+        long time;
+    }
+
+    private static final Map<String, Anim> ANIM = new HashMap<>();
+
+    /** Kept for older callers; animations now track their own time. */
+    public static void beginFrame() {
+    }
+
+    /** Moves a value smoothly towards the target (frame-rate independent). */
     public static float anim(String key, float target) {
-        float v = ANIM.getOrDefault(key, target);
-        float speed = 12f * frameDelta;
-        v += (target - v) * Math.min(1f, speed);
-        if (Math.abs(target - v) < 0.002f) v = target;
-        ANIM.put(key, v);
-        return v;
+        return anim(key, target, 12f);
+    }
+
+    public static float anim(String key, float target, float speed) {
+        long now = System.nanoTime();
+        Anim a = ANIM.get(key);
+        if (a == null) {
+            a = new Anim();
+            a.value = target;
+            a.time = now;
+            ANIM.put(key, a);
+            return target;
+        }
+        float dt = Math.min(0.1f, (now - a.time) / 1_000_000_000f);
+        a.time = now;
+        if (!FroschConfig.get().uiAnimations) {
+            a.value = target;
+            return target;
+        }
+        a.value += (target - a.value) * Math.min(1f, speed * dt);
+        if (Math.abs(target - a.value) < 0.002f) a.value = target;
+        return a.value;
+    }
+
+    /** Jumps an animation to a value (e.g. 0 to replay an intro). */
+    public static void setAnim(String key, float value) {
+        Anim a = ANIM.computeIfAbsent(key, k -> new Anim());
+        a.value = value;
+        a.time = System.nanoTime();
+    }
+
+    public static float easeOut(float t) {
+        t = Math.max(0, Math.min(1, t));
+        float u = 1 - t;
+        return 1 - u * u * u;
     }
 
     public static int lerpColor(int a, int b, float t) {
+        t = Math.max(0, Math.min(1, t));
         int aa = (a >>> 24), ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
         int ba = (b >>> 24), br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
         return ((int) (aa + (ba - aa) * t) << 24) | ((int) (ar + (br - ar) * t) << 16)
@@ -216,5 +341,11 @@ public final class Gfx {
     public static int alpha(int color, float a) {
         int al = Math.round((color >>> 24) * Math.max(0, Math.min(1, a)));
         return (al << 24) | (color & 0xFFFFFF);
+    }
+
+    /** Rainbow color that slowly cycles. */
+    public static int rainbow(float offset) {
+        float hue = ((System.currentTimeMillis() % 4000L) / 4000f + offset) % 1f;
+        return 0xFF000000 | (java.awt.Color.HSBtoRGB(hue, 0.65f, 1f) & 0xFFFFFF);
     }
 }

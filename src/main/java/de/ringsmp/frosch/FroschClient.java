@@ -3,13 +3,23 @@ package de.ringsmp.frosch;
 import com.mojang.blaze3d.platform.InputConstants;
 import de.ringsmp.frosch.feature.Crosshair;
 import de.ringsmp.frosch.feature.Emotes;
+import de.ringsmp.frosch.feature.Keystrokes;
+import de.ringsmp.frosch.feature.StarterPacks;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import de.ringsmp.frosch.feature.SecondChatHud;
 import de.ringsmp.frosch.feature.Warnings;
+import de.ringsmp.frosch.ui.FroschButton;
 import de.ringsmp.frosch.ui.FroschHud;
 import de.ringsmp.frosch.ui.FroschScreen;
+import de.ringsmp.frosch.ui.Gfx;
+import de.ringsmp.frosch.ui.Toasts;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -40,9 +50,15 @@ public final class FroschClient implements ClientModInitializer {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 
+    /** The key that opens the menu (Right Shift by default). */
+    public static KeyMapping openKey() {
+        return openKey;
+    }
+
     @Override
     public void onInitializeClient() {
         FroschConfig.load();
+        Gfx.applyTheme();
 
         KeyMapping.Category category = KeyMapping.Category.register(id("main"));
         openKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
@@ -52,6 +68,17 @@ public final class FroschClient implements ClientModInitializer {
         HudElementRegistry.addLast(id("warnings"), Warnings::render);
         HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, id("second_chat"), SecondChatHud::render);
         HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, Crosshair::replace);
+        HudElementRegistry.addLast(id("keystrokes"), Keystrokes::render);
+        HudElementRegistry.addLast(id("toasts"), Toasts::renderHud);
+
+        // Frosch button on the title and pause screen, notifications on top of every screen
+        ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
+            boolean menu = screen instanceof TitleScreen || (screen instanceof PauseScreen pause && pause.showsPauseMenu());
+            if (menu && FroschConfig.get().menuButton) Screens.getButtons(screen).add(new FroschButton(6, 6, screen));
+            ScreenEvents.afterRender(screen).register((s, g, mx, my, delta) -> Toasts.render(g));
+        });
+        // first start: download the starter packs (once, from Modrinth)
+        ClientLifecycleEvents.CLIENT_STARTED.register(client -> StarterPacks.autoInstall());
 
         ClientSendMessageEvents.MODIFY_CHAT.register(Emotes::apply);
 

@@ -1,7 +1,7 @@
 package de.ringsmp.frosch.feature;
 
 import de.ringsmp.frosch.FroschConfig;
-import de.ringsmp.frosch.ui.FroschTheme;
+import de.ringsmp.frosch.ui.Gfx;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -48,8 +48,8 @@ public final class SecondChatHud {
         int maxAlpha = 0;
         for (int a : alphas) maxAlpha = Math.max(maxAlpha, a);
         float fa = maxAlpha / 255f;
-        de.ringsmp.frosch.ui.Gfx.glass(g, x, top, x + WIDTH, bottom, 6, de.ringsmp.frosch.ui.Gfx.alpha(0xA00A1410, fa), de.ringsmp.frosch.ui.Gfx.alpha(0x26FFFFFF, fa));
-        if (maxAlpha > 40) de.ringsmp.frosch.ui.Gfx.small(g, "FROSCH CHAT", x + 6, top + 4, de.ringsmp.frosch.ui.Gfx.alpha(0xFF4ADE80, fa));
+        Gfx.glass(g, x, top, x + WIDTH, bottom, 6, Gfx.alpha(0xA0000000 | (Gfx.GLASS & 0xFFFFFF), fa), Gfx.alpha(0x26FFFFFF, fa));
+        if (maxAlpha > 40) Gfx.small(g, "FROSCH CHAT", x + 6, top + 4, Gfx.alpha(Gfx.ACCENT, fa));
         int y = bottom - 10;
         for (int i = 0; i < lines.size(); i++) {
             int a = Math.max(5, alphas.get(i));
