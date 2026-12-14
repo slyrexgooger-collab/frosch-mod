@@ -74,6 +74,7 @@ public final class FroschClient implements ClientModInitializer {
             if (tickCounter % 20 == 0) {
                 checkReminders(mc);
                 Giveaway.refreshWinners(false);
+                Giveaway.tick(mc);
             }
         });
 

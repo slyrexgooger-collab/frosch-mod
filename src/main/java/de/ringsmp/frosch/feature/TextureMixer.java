@@ -55,6 +55,10 @@ public final class TextureMixer {
     public static final List<Category> CATEGORIES = new ArrayList<>();
     /** Frosch-Färbungen: Name -> Farbe */
     public static final Map<String, Integer> TINTS = new LinkedHashMap<>();
+    /** Two-color gradients: name -> {dark, light} */
+    public static final Map<String, int[]> GRADIENTS = new LinkedHashMap<>();
+    /** Generated suns: name -> shape */
+    public static final Map<String, String> SUNS = new LinkedHashMap<>();
 
     static {
         cat("end_crystal", "Crystal PvP", "End crystal", Items.END_CRYSTAL, "textures/entity/end_crystal/end_crystal.png",
@@ -81,6 +85,10 @@ public final class TextureMixer {
                 itemFiles("[a-z_]*_(helmet|chestplate|leggings|boots)"));
         cat("armor_worn", "Armor", "Armor (worn)", Items.DIAMOND_CHESTPLATE, "textures/entity/equipment/humanoid/diamond.png",
                 "textures/entity/equipment/humanoid(_leggings)?/.*");
+        cat("shield", "Armor", "Shield", Items.SHIELD, "textures/entity/shield_base_nopattern.png",
+                "textures/entity/shield_base(_nopattern)?\\.png.*");
+        cat("elytra", "Armor", "Elytra", Items.ELYTRA, "textures/entity/equipment/wings/elytra.png",
+                "textures/entity/equipment/wings/elytra\\.png.*");
         cat("totem", "Healing & items", "Totem", Items.TOTEM_OF_UNDYING, "textures/item/totem_of_undying.png",
                 itemFiles("totem_of_undying"));
         cat("gapple", "Healing & items", "Golden apples", Items.GOLDEN_APPLE, "textures/item/golden_apple.png",
@@ -91,6 +99,8 @@ public final class TextureMixer {
                 "(textures/item/(potion|splash_potion|lingering_potion|potion_overlay)\\.png.*)");
         cat("fire", "World", "Fire", Items.FLINT_AND_STEEL, "textures/block/fire_0.png",
                 "textures/block/(soul_)?fire_[01]\\.png.*");
+        cat("deepslate", "World", "Deepslate", Items.DEEPSLATE, "textures/block/deepslate.png",
+                "textures/block/(cobbled_deepslate|polished_deepslate|chiseled_deepslate|deepslate(_bricks|_tiles|_top)?|cracked_deepslate_(bricks|tiles))\\.png.*");
         cat("cobweb", "World", "Cobweb", Items.COBWEB, "textures/block/cobweb.png",
                 "textures/block/cobweb\\.png.*");
         cat("sun_moon", "Sky", "Sun & moon", Items.SUNFLOWER, "textures/environment/celestial/sun.png",
@@ -101,7 +111,11 @@ public final class TextureMixer {
                 "textures/environment/(rain|snow)\\.png.*");
         cat("end_sky", "Sky", "End sky", Items.END_STONE, "textures/environment/end_sky.png",
                 "textures/environment/end_sky\\.png.*");
-        cat("glint","Interface", "Enchant glint", Items.ENCHANTED_BOOK, "textures/misc/enchanted_glint_item.png",
+        cat("hotbar", "Interface", "Hotbar", Items.COMPASS, "textures/gui/sprites/hud/hotbar.png",
+                "textures/gui/sprites/hud/hotbar(_selection|_offhand_left|_offhand_right)?\\.png.*");
+        cat("inventory", "Interface", "Inventory", Items.CHEST, "textures/gui/container/inventory.png",
+                "textures/gui/container/inventory\\.png.*");
+        cat("glint", "Interface", "Enchant glint", Items.ENCHANTED_BOOK, "textures/misc/enchanted_glint_item.png",
                 "textures/misc/enchanted_glint_(item|armor)\\.png.*");
 
         TINTS.put("Frog green", 0x3DDC84);
@@ -111,6 +125,20 @@ public final class TextureMixer {
         TINTS.put("Purple", 0xB57FFF);
         TINTS.put("Snow", 0xF4F4F4);
         TINTS.put("Night", 0x3A3A48);
+
+        GRADIENTS.put("Frog fade", new int[]{0x0E4A2A, 0xC8FFD8});
+        GRADIENTS.put("Sunset", new int[]{0x7A1030, 0xFFD27A});
+        GRADIENTS.put("Ocean", new int[]{0x0B2A6B, 0x8FF0FF});
+        GRADIENTS.put("Aurora", new int[]{0x1E6B4A, 0xD7A8FF});
+        GRADIENTS.put("Lava", new int[]{0x3A0A00, 0xFFB03D});
+        GRADIENTS.put("Sakura", new int[]{0x7A2E55, 0xFFE0F0});
+        GRADIENTS.put("Toxic", new int[]{0x1A2A00, 0xD8FF3D});
+        GRADIENTS.put("Midnight", new int[]{0x05060F, 0x8A8FFF});
+
+        SUNS.put("Frog sun", "frog");
+        SUNS.put("Ring sun", "ring");
+        SUNS.put("Star sun", "star");
+        SUNS.put("Heart sun", "heart");
     }
 
     private static void cat(String id, String group, String name, Item icon, String preview, String regex) {
@@ -198,6 +226,18 @@ public final class TextureMixer {
         for (Map.Entry<String, Integer> e : TINTS.entrySet()) {
             list.add(new Style("tint:" + Integer.toHexString(e.getValue()), e.getKey(), "Frosch"));
         }
+        for (Map.Entry<String, int[]> e : GRADIENTS.entrySet()) {
+            list.add(new Style("grad:" + Integer.toHexString(e.getValue()[0]) + ":" + Integer.toHexString(e.getValue()[1]), e.getKey(), "Frosch"));
+        }
+        for (Map.Entry<String, String> fx : EFFECTS.entrySet()) {
+            for (Map.Entry<String, int[]> e : GRADIENTS.entrySet()) {
+                list.add(new Style("fx:" + fx.getKey() + ":" + Integer.toHexString(e.getValue()[0]) + ":" + Integer.toHexString(e.getValue()[1]),
+                        fx.getValue() + " " + e.getKey(), "Slyrex"));
+            }
+        }
+        if (c.id().equals("sun_moon")) {
+            for (Map.Entry<String, String> e : SUNS.entrySet()) list.add(new Style("sun:" + e.getValue(), e.getKey(), "Frosch"));
+        }
         List<String> packs = new ArrayList<>(PACK_FILES.keySet());
         packs.sort(Comparator.comparing(s -> s.toLowerCase(Locale.ROOT)));
         Set<String> seen = new java.util.HashSet<>();
@@ -208,13 +248,6 @@ public final class TextureMixer {
             list.add(new Style("pack:" + pack, stripZip(pack), "Your pack"));
         }
         return list;
-    }
-
-    private static boolean hasFiles(String pack, Category c) {
-        Set<String> files = PACK_FILES.get(pack);
-        if (files == null) return false;
-        for (String f : files) if (c.files().matcher(f).matches()) return true;
-        return false;
     }
 
     // =====================================================================
@@ -323,9 +356,24 @@ public final class TextureMixer {
     }
 
     public static void select(Category c, String style) {
+        if (style.equals(selected(c))) return;
         if (style.equals("vanilla")) FroschConfig.get().textureMix.remove(c.id());
         else FroschConfig.get().textureMix.put(c.id(), style);
         FroschConfig.save();
+        dirty = true;
+        status = "Not applied yet - press Apply or close the menu";
+    }
+
+    /** True when the selection changed since the last build. */
+    private static volatile boolean dirty;
+
+    public static boolean pending() {
+        return dirty;
+    }
+
+    /** Builds only if something changed (used when the menu closes). */
+    public static void applyIfPending() {
+        if (dirty) buildAsync();
     }
 
     // =====================================================================
@@ -369,6 +417,188 @@ public final class TextureMixer {
                 img.setPixel(x, y, (a << 24) | (nr << 16) | (ng << 8) | nb);
             }
         }
+    }
+
+    /** Maps brightness onto a two-color gradient (dark -> light). */
+    public static void gradient(NativeImage img, int dark, int light) {
+        for (int y = 0; y < img.getHeight(); y++) {
+            for (int x = 0; x < img.getWidth(); x++) {
+                int p = img.getPixel(x, y);
+                int a = p >>> 24;
+                if (a == 0) continue;
+                int r = (p >> 16) & 255, g = (p >> 8) & 255, b = p & 255;
+                float l = Math.min(1f, (0.299f * r + 0.587f * g + 0.114f * b) / 255f * 1.15f);
+                int nr = clamp((int) (((dark >> 16) & 255) * (1 - l) + ((light >> 16) & 255) * l));
+                int ng = clamp((int) (((dark >> 8) & 255) * (1 - l) + ((light >> 8) & 255) * l));
+                int nb = clamp((int) ((dark & 255) * (1 - l) + (light & 255) * l));
+                img.setPixel(x, y, (a << 24) | (nr << 16) | (ng << 8) | nb);
+            }
+        }
+    }
+
+    // ---------- Slyrex collection: generated effects ----------
+
+    /** Effect id -> display name. Combined with every gradient palette. */
+    public static final Map<String, String> EFFECTS = new LinkedHashMap<>();
+
+    static {
+        EFFECTS.put("neon", "Neon");
+        EFFECTS.put("outline", "Outline");
+        EFFECTS.put("clean", "Clean");
+        EFFECTS.put("shine", "Shine");
+        EFFECTS.put("dark", "Dark");
+        EFFECTS.put("pastel", "Pastel");
+    }
+
+    private static int lerp(int a, int b, float t) {
+        int r = (int) (((a >> 16) & 255) + ((((b >> 16) & 255) - ((a >> 16) & 255)) * t));
+        int g = (int) (((a >> 8) & 255) + ((((b >> 8) & 255) - ((a >> 8) & 255)) * t));
+        int bl = (int) ((a & 255) + (((b & 255) - (a & 255)) * t));
+        return (clamp(r) << 16) | (clamp(g) << 8) | clamp(bl);
+    }
+
+    private static float lum(int p) {
+        return (0.299f * ((p >> 16) & 255) + 0.587f * ((p >> 8) & 255) + 0.114f * (p & 255)) / 255f;
+    }
+
+    /** Animated textures are stacked square frames; edges are found per frame. */
+    private static boolean transparentAt(int[] src, int w, int x, int y, int frameTop, int frameH) {
+        if (x < 0 || x >= w || y < frameTop || y >= frameTop + frameH) return true;
+        return (src[y * w + x] >>> 24) < 16;
+    }
+
+    /** Generates the "Slyrex" look: effect + two-color palette, from the vanilla texture. */
+    public static void effect(NativeImage img, String fx, int dark, int light) {
+        int w = img.getWidth(), h = img.getHeight();
+        int frameH = h > w && h % w == 0 ? w : h;
+        int[] src = new int[w * h];
+        boolean opaque = true;
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                src[y * w + x] = img.getPixel(x, y);
+                if ((src[y * w + x] >>> 24) < 16) opaque = false;
+            }
+        }
+        int border = Math.max(1, w / 16);
+        for (int y = 0; y < h; y++) {
+            int frameTop = (y / frameH) * frameH;
+            for (int x = 0; x < w; x++) {
+                int p = src[y * w + x];
+                int a = p >>> 24;
+                float l = lum(p);
+                boolean edge;
+                if (opaque) {
+                    int fy = y - frameTop;
+                    edge = x < border || y - frameTop < border || x >= w - border || fy >= frameH - border;
+                } else {
+                    edge = a >= 16 && (transparentAt(src, w, x - 1, y, frameTop, frameH) || transparentAt(src, w, x + 1, y, frameTop, frameH)
+                            || transparentAt(src, w, x, y - 1, frameTop, frameH) || transparentAt(src, w, x, y + 1, frameTop, frameH));
+                }
+                int out;
+                switch (fx) {
+                    case "neon" -> {
+                        if (a < 16) {
+                            img.setPixel(x, y, p);
+                            continue;
+                        }
+                        out = edge ? lerp(light, 0xFFFFFF, 0.25f) : lerp(0x000000, dark, 0.35f + 0.5f * l * l);
+                    }
+                    case "outline" -> {
+                        if (a < 16) {
+                            // glow ring around items
+                            boolean near = !opaque && (!transparentAt(src, w, x - 1, y, frameTop, frameH) || !transparentAt(src, w, x + 1, y, frameTop, frameH)
+                                    || !transparentAt(src, w, x, y - 1, frameTop, frameH) || !transparentAt(src, w, x, y + 1, frameTop, frameH));
+                            img.setPixel(x, y, near ? (0xB0 << 24) | light : p);
+                            continue;
+                        }
+                        out = opaque && edge ? light : lerp(dark, light, Math.min(1f, l * 1.1f));
+                    }
+                    case "clean" -> {
+                        if (a < 16) {
+                            img.setPixel(x, y, p);
+                            continue;
+                        }
+                        float q = Math.round(Math.min(1f, l * 1.1f) * 3f) / 3f;
+                        out = lerp(dark, light, q);
+                    }
+                    case "shine" -> {
+                        if (a < 16) {
+                            img.setPixel(x, y, p);
+                            continue;
+                        }
+                        out = lerp(dark, light, Math.min(1f, l * 1.15f));
+                        int d = (x + (y - frameTop)) * 16 / w;
+                        if (d >= 9 && d <= 11) out = lerp(out, 0xFFFFFF, d == 10 ? 0.55f : 0.3f);
+                    }
+                    case "dark" -> {
+                        if (a < 16) {
+                            img.setPixel(x, y, p);
+                            continue;
+                        }
+                        float t = (float) Math.pow(l, 1.8);
+                        out = lerp(0x08080C, l > 0.75f ? light : dark, Math.min(1f, t * 1.4f));
+                        if (edge) out = lerp(out, light, 0.6f);
+                    }
+                    default -> { // pastel
+                        if (a < 16) {
+                            img.setPixel(x, y, p);
+                            continue;
+                        }
+                        out = lerp(lerp(dark, 0xFFFFFF, 0.55f), lerp(light, 0xFFFFFF, 0.35f), Math.min(1f, l * 1.1f));
+                    }
+                }
+                img.setPixel(x, y, (Math.max(a, 16) << 24) | out);
+            }
+        }
+    }
+
+    /** Applies a tint, gradient or effect style to an image. */
+    private static void applyColorStyle(NativeImage img, String style) {
+        if (style.startsWith("fx:")) {
+            String[] p = style.substring(3).split(":");
+            effect(img, p[0], Integer.parseInt(p[1], 16), Integer.parseInt(p[2], 16));
+        } else if (style.startsWith("tint:")) {
+            tint(img, Integer.parseInt(style.substring(5), 16));
+        } else if (style.startsWith("grad:")) {
+            String[] p = style.substring(5).split(":");
+            gradient(img, Integer.parseInt(p[0], 16), Integer.parseInt(p[1], 16));
+        }
+    }
+
+    /** Draws an original 32x32 sun texture. */
+    public static NativeImage generatedSun(String shape) {
+        NativeImage img = new NativeImage(32, 32, true);
+        for (int y = 0; y < 32; y++) {
+            for (int x = 0; x < 32; x++) {
+                float dx = x - 15.5f, dy = y - 15.5f;
+                float d = (float) Math.sqrt(dx * dx + dy * dy);
+                int c = 0;
+                switch (shape) {
+                    case "ring" -> {
+                        if (d < 7) c = 0xFFFFF6C8;
+                        else if (d > 10 && d < 13) c = 0xFF7DF0A8;
+                    }
+                    case "star" -> {
+                        double ang = Math.atan2(dy, dx);
+                        double rad = 9 + 5 * Math.cos(5 * ang);
+                        if (d < rad) c = d < 5 ? 0xFFFFFFFF : 0xFFFFE07A;
+                    }
+                    case "heart" -> {
+                        float hx = dx / 11f, hy = -dy / 11f + 0.25f;
+                        float v = hx * hx + hy * hy - 1;
+                        if (v * v * v - hx * hx * hy * hy * hy < 0) c = 0xFFFF6B8A;
+                    }
+                    default -> {
+                        if (d < 13) c = 0xFF3DDC84;
+                        if (d < 13 && dy > 3 && dy < 6 && Math.abs(dx) < 7) c = 0xFF1E8C4E;
+                        if ((Math.abs(dx + 6) < 3 || Math.abs(dx - 6) < 3) && dy > -11 && dy < -4) c = 0xFFFFFFFF;
+                        if ((Math.abs(dx + 6) < 1.5f || Math.abs(dx - 6) < 1.5f) && dy > -8 && dy < -5) c = 0xFF0B1A10;
+                    }
+                }
+                img.setPixel(x, y, c);
+            }
+        }
+        return img;
     }
 
     private static int clamp(int v) {
@@ -415,6 +645,7 @@ public final class TextureMixer {
     /** Liest das Vorschaubild für Stil + Kategorie, oder null. */
     private static NativeImage previewImage(Category c, String style) throws IOException {
         if (style.equals("frog")) return frogTotem();
+        if (style.startsWith("sun:")) return generatedSun(style.substring(4));
         if (style.startsWith("pack:")) {
             byte[] data = readFromPack(style.substring(5), c.preview());
             if (data == null) {
@@ -437,7 +668,7 @@ public final class TextureMixer {
         try (InputStream in = sup.get()) {
             img = NativeImage.read(in);
         }
-        if (style.startsWith("tint:")) tint(img, Integer.parseInt(style.substring(5), 16));
+        applyColorStyle(img, style);
         return img;
     }
 
@@ -484,19 +715,31 @@ public final class TextureMixer {
         return building;
     }
 
+    /** Another build was requested while one was running. */
+    private static volatile boolean rebuildAfter;
+
     public static void buildAsync() {
-        if (building) return;
+        if (building) {
+            rebuildAfter = true;
+            return;
+        }
         building = true;
+        dirty = false;
         status = "Building Frosch Mix …";
         Map<String, String> mix = new HashMap<>(FroschConfig.get().textureMix);
+        int format = net.minecraft.SharedConstants.getCurrentVersion().packVersion(PackType.CLIENT_RESOURCES).major();
         Thread t = new Thread(() -> {
             int count = 0;
+
             try {
+                // packs are needed for "pack:" styles: wait for a running scan
+                for (int i = 0; i < 100 && scanning; i++) Thread.sleep(100);
                 Path dir = Minecraft.getInstance().getResourcePackDirectory().resolve(MIX_NAME);
                 deleteDir(dir);
                 Files.createDirectories(dir);
                 Files.writeString(dir.resolve("pack.mcmeta"),
-                        "{\"pack\":{\"description\":\"§aFrosch Mix §7- built with the Frosch Mod\",\"pack_format\":75,\"min_format\":75,\"max_format\":99}}",
+                        "{\"pack\":{\"description\":\"§aFrosch Mix §7- built with the Frosch Mod\",\"pack_format\":" + format
+                                + ",\"min_format\":" + format + ",\"max_format\":" + format + "}}",
                         StandardCharsets.UTF_8);
                 try (InputStream icon = TextureMixer.class.getResourceAsStream("/assets/froschmod/icon.png")) {
                     if (icon != null) Files.write(dir.resolve("pack.png"), icon.readAllBytes());
@@ -526,29 +769,42 @@ public final class TextureMixer {
                             Files.write(out, data);
                             count++;
                         }
-                    } else if (style.startsWith("tint:")) {
-                        int rgb = Integer.parseInt(style.substring(5), 16);
-                        count += tintVanilla(c, rgb, assets);
+                    } else if (style.startsWith("sun:")) {
+                        Path out = assets.resolve("textures/environment/celestial/sun.png");
+                        Files.createDirectories(out.getParent());
+                        try (NativeImage img = generatedSun(style.substring(4))) {
+                            img.writeToFile(out);
+                        }
+                        count++;
+                    } else if (style.startsWith("tint:") || style.startsWith("grad:") || style.startsWith("fx:")) {
+                        count += tintVanilla(c, style, assets);
                     }
                 }
                 final int files = count;
+
                 Minecraft mc = Minecraft.getInstance();
                 mc.execute(() -> {
-                    activate(true);
-                    status = files + " files in Frosch Mix - reloading textures";
+                    activate(files > 0);
+                    status = files == 0 ? "Everything is vanilla - Frosch Mix turned off"
+                            : "Applied: " + files + " textures in Frosch Mix";
                 });
             } catch (Exception e) {
                 FroschClient.LOG.warn("Frosch Mix konnte nicht gebaut werden", e);
-                status = "Error: " + e.getMessage();
+                status = "Error: " + e.getMessage() + " - try Apply again";
+                dirty = true;
             } finally {
                 building = false;
+                if (rebuildAfter) {
+                    rebuildAfter = false;
+                    Minecraft.getInstance().execute(TextureMixer::buildAsync);
+                }
             }
         }, "Frosch-MixBuild");
         t.setDaemon(true);
         t.start();
     }
 
-    private static int tintVanilla(Category c, int rgb, Path assets) {
+    private static int tintVanilla(Category c, String style, Path assets) {
         int[] count = {0};
         var vanilla = Minecraft.getInstance().getVanillaPackResources();
         String root = c.preview().substring(0, c.preview().indexOf('/', "textures/".length()) + 1);
@@ -556,7 +812,7 @@ public final class TextureMixer {
             String path = id.getPath();
             if (!path.endsWith(".png") || !c.files().matcher(path).matches()) return;
             try (InputStream in = sup.get(); NativeImage img = NativeImage.read(in)) {
-                tint(img, rgb);
+                applyColorStyle(img, style);
                 Path out = assets.resolve(path);
                 Files.createDirectories(out.getParent());
                 img.writeToFile(out);
@@ -573,17 +829,23 @@ public final class TextureMixer {
         Minecraft mc = Minecraft.getInstance();
         PackRepository repo = mc.getResourcePackRepository();
         repo.reload();
+        boolean wasOn = repo.getSelectedIds().contains(MIX_ID);
         List<String> selected = new ArrayList<>(repo.getSelectedIds());
         selected.remove(MIX_ID);
-        if (on && repo.isAvailable(MIX_ID)) selected.add(MIX_ID);
+        boolean nowOn = on && repo.isAvailable(MIX_ID);
+        if (nowOn) selected.add(MIX_ID);
         repo.setSelected(selected);
+        // Minecraft only reloads when the pack list changes. If Frosch Mix was already on,
+        // its files changed but the list did not, so reload ourselves.
         mc.options.updateResourcePacks(repo);
+        if (wasOn && nowOn) mc.reloadResourcePacks();
         clearPreviews();
     }
 
     public static void resetAll() {
         FroschConfig.get().textureMix.clear();
         FroschConfig.save();
+        dirty = false;
         activate(false);
         status = "All textures back to vanilla";
     }
@@ -591,7 +853,14 @@ public final class TextureMixer {
     private static void deleteDir(Path dir) throws IOException {
         if (!Files.exists(dir)) return;
         try (Stream<Path> w = Files.walk(dir)) {
-            for (Path p : w.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(p);
+            for (Path p : w.sorted(Comparator.reverseOrder()).toList()) {
+                try {
+                    Files.deleteIfExists(p);
+                } catch (IOException e) {
+                    // a locked file is simply overwritten later
+                    FroschClient.LOG.debug("Konnte {} nicht löschen", p);
+                }
+            }
         }
     }
 }

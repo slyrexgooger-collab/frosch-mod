@@ -60,7 +60,7 @@ public class FroschScreen extends Screen {
     }
 
     private enum Module {
-        GIVEAWAY("Giveaway", "10m every day · Dec 14 to 24", null, Items.GOLD_INGOT),
+        GIVEAWAY("Giveaway", "10m daily · Frosch Mod players only", null, Items.GOLD_INGOT),
         CHAT("Chat", "Second window, ad filter, mentions", Cat.CHAT, Items.PAPER),
         MESSAGES("Messages", "Private messages as their own chat", Cat.CHAT, Items.WRITABLE_BOOK),
         COLORS("Color codes", "Gradients for names and chat", Cat.CHAT, Items.NAME_TAG),
@@ -126,6 +126,7 @@ public class FroschScreen extends Screen {
     private static String colorText = "Frosch";
     private static String searchText = "";
     private static int texCat = 0;
+    private static int styleFilter = 0;
     private static boolean texScanned = false;
     private static boolean texOnline = false;
     private static String onlineQuery = "";
@@ -164,8 +165,8 @@ public class FroschScreen extends Screen {
 
     @Override
     protected void init() {
-        winW = Math.min(640, width - 16);
-        winH = Math.min(360, height - 16);
+        winW = Math.min(780, width - 16);
+        winH = Math.min(440, height - 16);
         left = (width - winW) / 2;
         top = (height - winH) / 2;
         cx1 = left + 12;
@@ -267,6 +268,13 @@ public class FroschScreen extends Screen {
         return false;
     }
 
+    @Override
+    public void removed() {
+        super.removed();
+        // never lose a choice: apply texture changes when the menu closes
+        TextureMixer.applyIfPending();
+    }
+
     // =====================================================================
     // Rendering
     // =====================================================================
@@ -326,7 +334,7 @@ public class FroschScreen extends Screen {
         FroschTheme.frog(g, left + 12, top + 8, 2);
         Gfx.bold(g, "Frosch Mod", left + 42, y + 2, Gfx.TEXT);
         int x = left + 42 + Gfx.widthBold("Frosch Mod") + 8;
-        String ver = "1.2.0";
+        String ver = "1.6.0";
         Gfx.pill(g, x, y, x + Gfx.width(ver) + 12, y + 13, Gfx.ACCENT);
         Gfx.text(g, ver, x + 6, y + 3, 0xFF06210F);
         x += Gfx.width(ver) + 18;
@@ -458,7 +466,7 @@ public class FroschScreen extends Screen {
         Gfx.outline(g, cx1, y, cx2, y + h, 9, Gfx.alpha(Gfx.ACCENT, 0.45f + 0.3f * a));
         FroschTheme.frog(g, cx1 + 12, y + 10, 3);
         Gfx.big(g, "10m Giveaway", cx1 + 56, y + 10, 1.3f, Gfx.TEXT);
-        Gfx.text(g, "1 winner every day · Dec 14 to Dec 24 · draw at " + Giveaway.timeLabel(), cx1 + 56, y + 30, Gfx.MUTED);
+        Gfx.text(g, "Frosch Mod players only · 1 winner daily · Dec 14 to 24 · draw at " + Giveaway.timeLabel(), cx1 + 56, y + 30, Gfx.MUTED);
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime next = Giveaway.nextDraw(now);
         String cd = next == null ? "over" : Giveaway.countdown(now, next);
@@ -568,19 +576,22 @@ public class FroschScreen extends Screen {
             Gfx.text(g, Gfx.clip(status, tw - 12), tx + 7, ty + th - 13, color);
         }
         y += 2 * (th + gap) + 4;
-        boolean hasJoin = c.giveawayJoinCommand != null && !c.giveawayJoinCommand.isBlank();
-        int infoY = y;
-        y = Gfx.wrap(g, c.giveawayInfo, cx1, y, hasJoin ? cw() - 100 : cw(), Gfx.MUTED);
-        if (hasJoin) {
-            primaryButton(g, cx2 - 92, infoY, 92, 20, "Join", mx, my, () -> {
-                if (minecraft != null && minecraft.player != null) {
-                    String cmd = c.giveawayJoinCommand.trim();
-                    if (cmd.startsWith("/")) cmd = cmd.substring(1);
-                    minecraft.player.connection.sendCommand(cmd);
-                }
-            });
-            y = Math.max(y, infoY + 24);
+        // Entry status
+        if (minecraft != null) {
+            String status = Giveaway.joinStatus(minecraft);
+            boolean in = status.startsWith("You are in");
+            int count = Giveaway.entryCount(today);
+            Gfx.round(g, cx1, y, cx2, y + 22, 7, in ? 0x403DDC84 : Gfx.CARD);
+            Gfx.outline(g, cx1, y, cx2, y + 22, 7, in ? Gfx.ACCENT : Gfx.STROKE_SOFT);
+            Gfx.bold(g, status, cx1 + 8, y + 7, in ? Gfx.ACCENT : Gfx.TEXT);
+            if (count >= 0) {
+                String cnt = count + (count == 1 ? " player" : " players") + " in today's draw";
+                Gfx.text(g, cnt, cx2 - 8 - font.width(cnt), y + 7, Gfx.MUTED);
+            }
+            y += 28;
         }
+        y = Gfx.wrap(g, c.giveawayInfo, cx1, y, cw(), Gfx.MUTED) + 4;
+        y = toggle(g, cx1, y, Math.min(cw(), 260), "Enter automatically (sends your name)", c.giveawayAutoJoin, v -> c.giveawayAutoJoin = v, mx, my);
         return y;
     }
 
@@ -950,10 +961,14 @@ public class FroschScreen extends Screen {
         yr += 28;
 
         yr = section(g, rx, yr, half, "Sky color");
-        yr = toggle(g, rx, yr, half, "Custom sky color", c.skyEnabled, v -> c.skyEnabled = v, mx, my);
-        yr = swatches(g, rx, yr, half, c.skyColor, v -> c.skyColor = v, mx, my);
-        yr = slider(g, rx, yr, half, "Strength", c.skyStrength, v -> c.skyStrength = Math.max(5, v), mx, my);
-        yr = Gfx.wrap(g, "Sun, moon and clouds can be changed under Textures › Sky.", rx + 2, yr + 2, half - 4, Gfx.DIM);
+        yr = toggle(g, rx, yr, half, "Custom sky", c.skyEnabled, v -> c.skyEnabled = v, mx, my);
+        yr = cycle(g, rx, yr, half, "Sky style", Looks.SKY_PRESETS[Math.floorMod(c.skyPreset, Looks.SKY_PRESETS.length)],
+                () -> c.skyPreset = (Math.floorMod(c.skyPreset, Looks.SKY_PRESETS.length) + 1) % Looks.SKY_PRESETS.length, mx, my);
+        if (Math.floorMod(c.skyPreset, Looks.SKY_PRESETS.length) == 0) {
+            yr = swatches(g, rx, yr, half, c.skyColor, v -> c.skyColor = v, mx, my);
+            yr = slider(g, rx, yr, half, "Strength", c.skyStrength, v -> c.skyStrength = Math.max(5, v), mx, my);
+        }
+        yr = Gfx.wrap(g, "Suns, moon and clouds: Textures › Sky.", rx + 2, yr + 2, half - 4, Gfx.DIM);
         return Math.max(yl, yr);
     }
 
@@ -1409,7 +1424,7 @@ public class FroschScreen extends Screen {
             g.renderItem(c.stack(), lx1 + 7, y + 2);
             Gfx.text(g, Gfx.clip(c.name(), 70), lx1 + 27, y + 6, Gfx.TEXT);
             String s = TextureMixer.selected(c);
-            String badge = s.equals("vanilla") ? "Vanilla" : s.equals("frog") ? "Frog" : s.startsWith("tint:") ? "Color" : "Pack";
+            String badge = s.equals("vanilla") ? "Vanilla" : s.equals("frog") || s.startsWith("sun:") ? "Frog" : s.startsWith("fx:") ? "Slyrex" : s.startsWith("tint:") || s.startsWith("grad:") ? "Color" : "Pack";
             int bw = Gfx.smallWidth(badge) + 8;
             Gfx.pill(g, lx2 - 8 - bw, y + 5, lx2 - 8, y + 15, s.equals("vanilla") ? 0x30FFFFFF : Gfx.ACCENT_BG);
             Gfx.small(g, badge, lx2 - 4 - bw, y + 7, s.equals("vanilla") ? Gfx.MUTED : Gfx.ACCENT);
@@ -1440,9 +1455,11 @@ public class FroschScreen extends Screen {
         }
         Gfx.textCentered(g, Gfx.clip(styleName(cat, sel), rx2 - rx1 - 10), (rx1 + rx2) / 2, y1 + 76, Gfx.TEXT);
         int by = y1 + 96;
-        primaryButton(g, rx1, by, rx2 - rx1, 20, TextureMixer.building() ? "Building …" : "Build Frosch Mix ⏎", mx, my, () -> {
-            if (!TextureMixer.building()) TextureMixer.buildAsync();
-        });
+        String applyLabel = TextureMixer.building() ? "Applying …" : TextureMixer.pending() ? "Apply changes ⏎" : "Applied - rebuild";
+        primaryButton(g, rx1, by, rx2 - rx1, 20, applyLabel, mx, my, TextureMixer::buildAsync);
+        if (TextureMixer.pending() && !TextureMixer.building()) {
+            Gfx.circle(g, rx2 - 6, by + 4, 3, Gfx.GOLD);
+        }
         by += 24;
         int hw = (rx2 - rx1 - 4) / 2;
         button(g, rx1, by, hw, 18, "Reset all", mx, my, TextureMixer::resetAll);
@@ -1455,19 +1472,39 @@ public class FroschScreen extends Screen {
         by += 24;
         g.enableScissor(rx1, by, rx2, cy2);
         by = Gfx.wrap(g, TextureMixer.status(), rx1 + 2, by, rx2 - rx1 - 4, Gfx.ACCENT);
-        Gfx.wrap(g, "Packs that change nothing or look exactly like another pack are hidden automatically.",
+        Gfx.wrap(g, "Pick a style for each item. Changes are applied when you press Apply or close the menu.",
                 rx1 + 2, by + 4, rx2 - rx1 - 4, Gfx.DIM);
         g.disableScissor();
 
         int mx1 = lx2 + 10, mx2 = rx1 - 10;
         Gfx.big(g, cat.name(), mx1, y1 + 2, 1.35f, Gfx.TEXT);
-        List<TextureMixer.Style> styles = TextureMixer.styles(cat);
-        Gfx.small(g, styles.size() + " styles · " + cat.group(), mx1, y1 + 17, Gfx.MUTED);
-        int gy1 = y1 + 28;
+        List<TextureMixer.Style> all = TextureMixer.styles(cat);
+        List<TextureMixer.Style> styles = new ArrayList<>();
+        for (TextureMixer.Style st : all) {
+            boolean keep = switch (styleFilter) {
+                case 1 -> st.badge().equals("Slyrex");
+                case 2 -> st.badge().equals("Frosch");
+                case 3 -> st.badge().equals("Your pack");
+                default -> true;
+            };
+            if (keep || st.id().equals("vanilla")) styles.add(st);
+        }
+        String count = all.size() + " styles";
+        Gfx.small(g, count, mx2 - Gfx.smallWidth(count), y1 + 6, Gfx.MUTED);
+        int fx = mx1;
+        String[] filters = {"All", "Slyrex", "Frosch", "Packs"};
+        for (int i = 0; i < filters.length; i++) {
+            final int idx = i;
+            fx = chip(g, fx, y1 + 17, filters[i], styleFilter == i, mx, my, () -> {
+                styleFilter = idx;
+                gridScroll = 0;
+            });
+        }
+        int gy1 = y1 + 38;
         g.enableScissor(mx1 - 2, gy1, mx2 + 2, cy2);
         clipY1 = gy1;
         clipY2 = cy2;
-        int cols = Math.max(2, (mx2 - mx1 + 6) / 76);
+        int cols = Math.max(2, (mx2 - mx1 + 6) / 62);
         int tw = (mx2 - mx1 - 6 * (cols - 1)) / cols;
         int th = 70;
         int gy = gy1 + 2 - gridScroll;
@@ -1483,8 +1520,10 @@ public class FroschScreen extends Screen {
             Gfx.outline(g, tx, ty, tx + tw, ty + th, 7, isSel ? Gfx.ACCENT : Gfx.lerpColor(Gfx.STROKE_SOFT, Gfx.STROKE, a));
             String badge = st.badge();
             int bw = Gfx.smallWidth(badge) + 8;
-            Gfx.pill(g, tx + 4, ty + 4, tx + 4 + bw, ty + 13, badge.equals("Minecraft") ? 0x40FFFFFF : badge.equals("Frosch") ? Gfx.ACCENT_BG : 0x40FFD166);
-            Gfx.small(g, badge, tx + 8, ty + 6, badge.equals("Your pack") ? Gfx.GOLD : badge.equals("Frosch") ? Gfx.ACCENT : Gfx.MUTED);
+            Gfx.pill(g, tx + 4, ty + 4, tx + 4 + bw, ty + 13, badge.equals("Minecraft") ? 0x40FFFFFF : badge.equals("Frosch") ? Gfx.ACCENT_BG
+                    : badge.equals("Slyrex") ? 0x50B57FFF : 0x40FFD166);
+            Gfx.small(g, badge, tx + 8, ty + 6, badge.equals("Your pack") ? Gfx.GOLD : badge.equals("Frosch") ? Gfx.ACCENT
+                    : badge.equals("Slyrex") ? 0xFFE4D1FF : Gfx.MUTED);
             TextureMixer.Preview p = TextureMixer.preview(cat, st.id());
             if (p != null) {
                 g.blit(RenderPipelines.GUI_TEXTURED, p.id(), tx + tw / 2 - 16, ty + 16, 0, 0, 32, 32, p.w(), p.h(), p.w(), p.h());

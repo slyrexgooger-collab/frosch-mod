@@ -85,10 +85,12 @@ public final class Giveaway {
 
     /** Lädt die Gewinnerliste von der eingestellten Adresse (höchstens alle 5 Minuten). */
     public static void refreshWinners(boolean force) {
-        String url = FroschConfig.get().giveawayWinnersUrl;
-        if (url == null || url.isBlank()) return;
+        String url = winnersUrl();
+        if (url.isEmpty()) return;
         long now = System.currentTimeMillis();
-        if (!force && now - lastFetch < 5 * 60_000L) return;
+        LocalDateTime t = LocalDateTime.now();
+        boolean nearDraw = isGiveawayDay(t.toLocalDate()) && !t.isBefore(drawTime(t.toLocalDate())) && t.isBefore(drawTime(t.toLocalDate()).plusMinutes(20));
+        if (!force && now - lastFetch < (nearDraw ? 60_000L : 5 * 60_000L)) return;
         lastFetch = now;
         try {
             HttpRequest req = HttpRequest.newBuilder(URI.create(url.trim()))
@@ -103,10 +105,145 @@ public final class Giveaway {
                 for (Map.Entry<String, JsonElement> e : obj.entrySet()) {
                     if (e.getValue().isJsonPrimitive()) remoteWinners.put(e.getKey(), e.getValue().getAsString());
                 }
-            }).exceptionally(t -> null);
+            }).exceptionally(ex -> null);
         } catch (Exception e) {
             FroschClient.LOG.warn("Ungueltige Gewinner-Adresse: {}", url);
         }
+    }
+
+
+    // ---------- Automatic entry ----------
+
+    private static final java.security.SecureRandom RNG = new java.security.SecureRandom();
+    private static final java.util.Set<String> announced = ConcurrentHashMap.newKeySet();
+    private static volatile boolean joining;
+    private static volatile long lastJoinTry;
+    /** Last error of the automatic entry, shown in the menu (null = none). */
+    public static volatile String joinError;
+
+    public static String serverBase() {
+        String s = FroschConfig.get().giveawayServer;
+        if (s == null) return "";
+        s = s.trim();
+        while (s.endsWith("/")) s = s.substring(0, s.length() - 1);
+        return s;
+    }
+
+    private static String winnersUrl() {
+        String url = FroschConfig.get().giveawayWinnersUrl;
+        if (url != null && !url.isBlank()) return url.trim();
+        String base = serverBase();
+        return base.isEmpty() ? "" : base + "/winners";
+    }
+
+    /** Number of entries for a day as reported by the server, or -1. */
+    public static int entryCount(LocalDate day) {
+        String v = remoteWinners.get("count:" + day);
+        try {
+            return v == null ? -1 : Integer.parseInt(v);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    public static boolean onGiveawayServer(net.minecraft.client.Minecraft mc) {
+        if (mc.player == null) return false;
+        net.minecraft.client.multiplayer.ServerData sd = mc.getCurrentServer();
+        if (sd == null || sd.ip == null) return false;
+        String match = FroschConfig.get().giveawayServerMatch;
+        return match == null || match.isBlank() || sd.ip.toLowerCase(java.util.Locale.ROOT).contains(match.toLowerCase(java.util.Locale.ROOT));
+    }
+
+    public static boolean joinedToday(net.minecraft.client.Minecraft mc) {
+        return FroschConfig.get().giveawayJoined.contains(LocalDate.now() + ":" + mc.getUser().getProfileId());
+    }
+
+    /** Short status for the menu. */
+    public static String joinStatus(net.minecraft.client.Minecraft mc) {
+        FroschConfig c = FroschConfig.get();
+        LocalDateTime now = LocalDateTime.now();
+        LocalDate today = now.toLocalDate();
+        if (!c.giveawayAutoJoin) return "Automatic entry is off";
+        if (serverBase().isEmpty()) return "Giveaway server not set up yet";
+        if (!isGiveawayDay(today)) return isOver(now) ? "Giveaway is over" : "Starts on Dec " + FIRST_DAY;
+        if (joinedToday(mc)) return "You are in today's draw!";
+        if (!now.isBefore(drawTime(today))) return "Today's draw is done, next entry tomorrow";
+        if (joinError != null) return "Entry failed: " + joinError;
+        return "Join RingSmp to be entered automatically";
+    }
+
+    /** Called every second: enters the player once a day and announces the winner. */
+    public static void tick(net.minecraft.client.Minecraft mc) {
+        FroschConfig c = FroschConfig.get();
+        LocalDateTime now = LocalDateTime.now();
+        LocalDate today = now.toLocalDate();
+        if (mc.player == null || !isGiveawayDay(today)) return;
+
+        String w = winner(today);
+        if (w != null && !now.isBefore(drawTime(today)) && announced.add(today.toString())) {
+            if (w.equalsIgnoreCase(mc.getUser().getName())) {
+                FroschClient.notify("You won today's " + c.giveawayPrize + " giveaway! Contact Slyrex to get your prize.", net.minecraft.ChatFormatting.GOLD);
+            } else {
+                FroschClient.notify("Today's " + c.giveawayPrize + " giveaway winner: " + w, net.minecraft.ChatFormatting.WHITE);
+            }
+        }
+
+        if (!c.giveawayAutoJoin || serverBase().isEmpty() || joining) return;
+        if (!now.isBefore(drawTime(today)) || joinedToday(mc) || !onGiveawayServer(mc)) return;
+        long ms = System.currentTimeMillis();
+        if (ms - lastJoinTry < 5 * 60_000L) return;
+        lastJoinTry = ms;
+        joining = true;
+
+        net.minecraft.client.User user = mc.getUser();
+        com.mojang.authlib.minecraft.MinecraftSessionService sessions = mc.services().sessionService();
+        String url = serverBase() + "/join";
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
+            try {
+                byte[] b = new byte[20];
+                RNG.nextBytes(b);
+                StringBuilder serverId = new StringBuilder();
+                for (byte x : b) serverId.append(String.format("%02x", x));
+                // Proves to Mojang that this is the real account, exactly like joining a server.
+                sessions.joinServer(user.getProfileId(), user.getAccessToken(), serverId.toString());
+
+                JsonObject body = new JsonObject();
+                body.addProperty("name", user.getName());
+                body.addProperty("uuid", user.getProfileId().toString());
+                body.addProperty("serverId", serverId.toString());
+                HttpRequest req = HttpRequest.newBuilder(URI.create(url))
+                        .timeout(Duration.ofSeconds(15))
+                        .header("User-Agent", "FroschMod")
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build();
+                HttpResponse<String> res = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
+                if (res.statusCode() == 200) {
+                    String key = today + ":" + user.getProfileId();
+                    net.minecraft.client.Minecraft.getInstance().execute(() -> {
+                        if (!c.giveawayJoined.contains(key)) c.giveawayJoined.add(key);
+                        c.giveawayJoined.removeIf(k -> !k.startsWith(String.valueOf(today.getYear())));
+                        FroschConfig.save();
+                    });
+                    joinError = null;
+                    FroschClient.notify("You are in today's " + c.giveawayPrize + " giveaway draw (" + timeLabel() + "). Good luck!", net.minecraft.ChatFormatting.WHITE);
+                    refreshWinners(true);
+                } else {
+                    String reason = "server said " + res.statusCode();
+                    try {
+                        JsonObject o = JsonParser.parseString(res.body()).getAsJsonObject();
+                        if (o.has("reason")) reason = o.get("reason").getAsString().replace('_', ' ');
+                    } catch (Exception ignored) {
+                    }
+                    joinError = reason;
+                }
+            } catch (com.mojang.authlib.exceptions.AuthenticationException e) {
+                joinError = "account could not be verified";
+            } catch (Exception e) {
+                joinError = "giveaway server not reachable";
+            } finally {
+                joining = false;
+            }
+        });
     }
 
     private static int clamp(int v, int min, int max) {

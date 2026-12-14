@@ -25,7 +25,7 @@ Get the latest `.jar` from the [Releases](../../releases) page.
 - TPA guard: warns about teleport requests from strangers
 
 **PvP & Looks**
-- Texture mixer: mix textures from your own packs or Frosch colors into one pack
+- Texture mixer: pick a style for every main item (Frosch colors, gradients, Slyrex effects, generated suns or your own packs); changes apply automatically when you close the menu
 - Online pack browser (Modrinth): download packs with one click, duplicates are hidden, X-ray packs are blocked
 - Hit color, totem pop colors, sky color
 - Custom crosshair, particle and effect toggles, sound muffler
@@ -35,7 +35,7 @@ Get the latest `.jar` from the [Releases](../../releases) page.
 - HUD with FPS, coordinates, time, totem counter, armor and giveaway countdown
 - Armor and tool durability warnings
 - Money tracker (from chat messages), map art planner, calculator with k/m/b, to-dos
-- Daily 10m giveaway countdown from December 14 to 24
+- Daily 10m giveaway from December 14 to 24, only for Frosch Mod players: you are entered automatically once a day when you play on RingSmp, the winner is drawn automatically (server code in `giveaway-server/`)
 
 ## Fair play
 

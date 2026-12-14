@@ -108,6 +108,8 @@ public final class FroschConfig {
     public boolean skyEnabled = false;
     public int skyColor = 0x7FD8B0;
     public int skyStrength = 60;
+    /** 0 = own color, otherwise one of Looks.SKY_PRESETS */
+    public int skyPreset = 0;
 
     // ---------- Fight kits ----------
     public Map<String, Map<String, Integer>> kits = new LinkedHashMap<>();
@@ -148,7 +150,15 @@ public final class FroschConfig {
     public String giveawayPrize = "10m";
     public int giveawayHour = 20;
     public int giveawayMinute = 0;
-    public String giveawayInfo = "Be online on RingSmp during the draw. One player wins every day. The winner is announced in chat.";
+    public String giveawayInfo = "Only for Frosch Mod players: everyone who plays on RingSmp with the mod is entered automatically, once per day. The winner is drawn automatically and shown here and in chat.";
+    /** Automatisch an der Auslosung teilnehmen (Name + UUID gehen an den Giveaway-Server). */
+    public boolean giveawayAutoJoin = true;
+    /** Adresse des Giveaway-Servers (Cloudflare Worker), ohne / am Ende. */
+    public String giveawayServer = "https://frosch-giveaway.slyrexgooger.workers.dev";
+    /** Teilnahme nur, wenn die Serveradresse dieses Wort enthält. */
+    public String giveawayServerMatch = "ringsmp";
+    /** Tage, an denen man schon drin ist: "datum:uuid". */
+    public List<String> giveawayJoined = new ArrayList<>();
     /** Optional: Befehl, den der Teilnehmen-Knopf sendet, z. B. "giveaway join" (ohne /). Leer = kein Knopf. */
     public String giveawayJoinCommand = "";
     /** Optional: Adresse einer JSON-Datei {"2026-12-14": "Spielername", ...} mit den Gewinnern. */
@@ -224,7 +234,10 @@ public final class FroschConfig {
         if (c.moneyEarned == null) c.moneyEarned = d.moneyEarned;
         if (c.moneySpent == null) c.moneySpent = d.moneySpent;
         if (c.customEmotes == null) c.customEmotes = d.customEmotes;
-        if (c.giveawayInfo != null && c.giveawayInfo.startsWith("Sei zur Ziehung")) c.giveawayInfo = d.giveawayInfo;
+        if (c.giveawayInfo == null || c.giveawayInfo.startsWith("Sei zur Ziehung") || c.giveawayInfo.startsWith("Be online on RingSmp")) c.giveawayInfo = d.giveawayInfo;
+        if (c.giveawayServer == null || c.giveawayServer.isBlank()) c.giveawayServer = d.giveawayServer;
+        if (c.giveawayServerMatch == null) c.giveawayServerMatch = d.giveawayServerMatch;
+        if (c.giveawayJoined == null) c.giveawayJoined = d.giveawayJoined;
         if (c.colorFrom == null) c.colorFrom = d.colorFrom;
         if (c.colorTo == null) c.colorTo = d.colorTo;
         save();

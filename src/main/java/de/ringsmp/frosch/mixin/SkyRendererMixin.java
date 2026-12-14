@@ -15,5 +15,6 @@ public class SkyRendererMixin {
     @Inject(method = "extractRenderState", at = @At("RETURN"))
     private void frosch$skyColor(ClientLevel level, float partialTick, Camera camera, SkyRenderState state, CallbackInfo ci) {
         state.skyColor = Looks.blendSky(state.skyColor);
+        state.sunriseAndSunsetColor = Looks.blendSunset(state.sunriseAndSunsetColor);
     }
 }

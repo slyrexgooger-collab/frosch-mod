@@ -1,0 +1,21 @@
+name = "frosch-giveaway"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Every 5 minutes: count entries and draw when the draw time has passed.
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[kv_namespaces]]
+binding = "GIVEAWAY"
+id = "PUT_YOUR_KV_NAMESPACE_ID_HERE"
+
+[vars]
+MONTH = "12"
+FIRST_DAY = "14"
+LAST_DAY = "24"
+# Draw time in Berlin time
+DRAW_HOUR = "20"
+DRAW_MINUTE = "0"
+# Check the Minecraft account with Mojang (keep "true")
+VERIFY = "true"
