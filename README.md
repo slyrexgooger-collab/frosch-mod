@@ -12,9 +12,14 @@ Get the latest `.jar` from the [Releases](../../releases) page.
 
 1. Install the [Fabric Loader](https://fabricmc.net/use/) for Minecraft 1.21.11.
 2. Download [Fabric API](https://modrinth.com/mod/fabric-api) for 1.21.11.
-3. Put `frosch-mod-2.1.0+mc1.21.11.jar` and the Fabric API jar into `%appdata%\.minecraft\mods`.
+3. Put `frosch-mod-2.1.1+mc1.21.11.jar` and the Fabric API jar into `%appdata%\.minecraft\mods`.
 4. Start Minecraft with the Fabric profile. Press **Right Shift** or click the frog button in the
    top left of the title screen or pause menu to open the menu.
+
+## New in 2.1.1
+
+- Giveaway: players who join RingSmp with the old address `valeqs.de` are now entered too.
+  Before, the mod did not recognize that address and nobody using it was counted.
 
 ## New in 2.1
 
@@ -96,7 +101,7 @@ Get the latest `.jar` from the [Releases](../../releases) page.
 - Money tracker (from chat messages), map art planner, calculator with k/m/b, to-dos, server rules
 - Daily 10m giveaway from December 14 to 24, only for Frosch Mod players: you are entered
   automatically once a day when you play on RingSmp, the winner is drawn automatically
-  (server code in `giveaway-server/`)
+  (server code in `giveaway-server/`, with a password-protected overview at `/admin`)
 
 ## Frosch Originals
 

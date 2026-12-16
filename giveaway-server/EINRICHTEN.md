@@ -24,7 +24,7 @@ Auf https://dash.cloudflare.com ein kostenloses Konto anlegen und einloggen.
 - **Bindings → Add → KV namespace**: Variable name `GIVEAWAY`, Namespace `frosch-giveaway`.
 - **Variables and Secrets → Add**:
   - `DRAW_HOUR` = `20` (Text), `DRAW_MINUTE` = `0` (Text)
-  - optional `ADMIN_KEY` (Typ Secret) = ein langes Passwort, das nur du kennst
+  - `ADMIN_KEY` (Typ Secret) = dein Passwort für die Übersicht (siehe unten)
 - **Trigger Events → Add → Cron Triggers**: `*/5 * * * *`
 
 ## 5. Adresse in die Mod eintragen
@@ -32,6 +32,18 @@ Auf https://dash.cloudflare.com ein kostenloses Konto anlegen und einloggen.
 Die Adresse des Workers sieht so aus: `https://frosch-giveaway.DEINNAME.workers.dev`.
 Schick sie mir, dann trage ich sie fest in die Mod ein, damit alle Spieler sie automatisch haben.
 (Selbst testen geht auch: in `config/froschmod.json` bei `giveawayServer` eintragen.)
+
+## Übersicht (`/admin`)
+
+`https://frosch-giveaway.DEINNAME.workers.dev/admin` öffnen und mit dem `ADMIN_KEY` anmelden.
+Ohne `ADMIN_KEY` in Cloudflare geht die Anmeldung nicht.
+
+- Countdown bis zur nächsten Ziehung, Zahl der Teilnahmen, Spieler und Gewinner
+- alle Tage vom 14. bis 24. mit Teilnehmern und Gewinner, ein Klick zeigt die Teilnehmer des Tages
+- Suche nach Name, UUID oder Tag (zum Beispiel `15` oder `15 Dec`)
+- Gewinner von Hand setzen: im Tag auf **Make winner** klicken oder unten Tag und Name eintragen
+  (`(nobody)` setzt "keiner")
+- Die Teilnehmer von heute werden alle 3 Minuten neu geladen, solange die Seite offen ist.
 
 ## Nützliche Adressen
 
