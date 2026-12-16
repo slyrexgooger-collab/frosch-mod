@@ -1,7 +1,9 @@
 package de.ringsmp.frosch.ui.pages;
 
+import de.ringsmp.frosch.art.Art;
 import de.ringsmp.frosch.feature.TextureMixer;
 import de.ringsmp.frosch.ui.Gfx;
+import de.ringsmp.frosch.ui.Preview3D;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
 import net.minecraft.client.gui.GuiGraphics;
@@ -12,9 +14,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Texture mixer: pick a style for every item, from Frosch colors, Slyrex effects or your packs. */
+/** Texture mixer: pick a style for every item, from Frosch originals, Slyrex effects, colors or your packs. */
 public class MixerPage extends Page {
-    private static final String[] FILTERS = {"All", "Slyrex", "Frosch", "Packs"};
+    private static final String[] FILTERS = {"All", "Original", "Slyrex", "Colors", "Crew", "Packs"};
     private static int texCat;
     private static int styleFilter;
     private static boolean scanned;
@@ -57,7 +59,7 @@ public class MixerPage extends Page {
         int side = w() >= 560 ? 146 : w() >= 330 ? 120 : 104;
         lx2 = x1 + side;
         rx1 = narrow ? x2 + 1 : x2 - side;
-        int listBottom = narrow ? bottom - 46 : bottom;
+        int listBottom = narrow ? bottom - 50 - THEME_H : bottom;
 
         // ---- categories ----
         Gfx.glass(g, x1, y1, lx2, listBottom, 8, Gfx.CARD, Gfx.STROKE_SOFT);
@@ -77,8 +79,8 @@ public class MixerPage extends Page {
             if (sel) Gfx.outline(g, x1 + 4, y, lx2 - 4, y + 20, 5, Gfx.alpha(Gfx.ACCENT, 0.6f));
             g.renderItem(c.stack(), x1 + 7, y + 2);
             String s = TextureMixer.selected(c);
-            String badge = s.equals("vanilla") ? "" : s.equals("frog") || s.startsWith("sun:") ? "Frog"
-                    : s.startsWith("fx:") ? "Slyrex" : s.startsWith("tint:") || s.startsWith("grad:") ? "Color" : "Pack";
+            String badge = s.equals("vanilla") ? "" : s.startsWith("orig:") || s.startsWith("sun:") ? "Orig"
+                    : s.startsWith("fx:") ? "Slyrex" : s.startsWith("tint:") || s.startsWith("grad:") ? "Color" : s.startsWith("pack:crew:") ? "Crew" : "Pack";
             int bw = badge.isEmpty() ? 0 : Gfx.smallWidth(badge) + 8;
             Gfx.text(g, Gfx.clip(c.name(), side - 38 - bw), x1 + 27, y + 6, Gfx.TEXT);
             if (!badge.isEmpty()) {
@@ -106,6 +108,7 @@ public class MixerPage extends Page {
             Ui.button(g, x1, by, hw, 18, "Rescan", TextureMixer::scanAsync);
             Ui.button(g, x1 + hw + 4, by, hw, 18, "Dupes", TextureMixer::removeDuplicatePacksAsync);
             if (Ui.over(x1 + hw + 4, by, x1 + side, by + 18)) Ui.tooltip("Remove duplicate packs");
+            themeButtons(g, x1, by + 22, side);
             renderGrid(g, y1, cat, sel, true);
             return bottom;
         }
@@ -114,8 +117,10 @@ public class MixerPage extends Page {
         int rx2 = x2;
         Gfx.glass(g, rx1, y1, rx2, y1 + 90, 8, 0x50000000, Gfx.STROKE_SOFT);
         TextureMixer.Preview pv = TextureMixer.preview(cat, sel);
-        if (pv != null) {
-            g.blit(RenderPipelines.GUI_TEXTURED, pv.id(), (rx1 + rx2) / 2 - 32, y1 + 8, 0, 0, 64, 64, pv.w(), pv.h(), pv.w(), pv.h());
+        if (Preview3D.draw(g, cat, sel, (rx1 + rx2) / 2, y1 + 36, 58)) {
+            // drawn the way it looks in the game
+        } else if (pv != null) {
+            drawPreview(g, pv, (rx1 + rx2) / 2, y1 + 40, rx2 - rx1 - 16, 64);
         } else {
             Gfx.item(g, cat.stack(), (rx1 + rx2) / 2 - 24, y1 + 16, 48);
         }
@@ -131,15 +136,65 @@ public class MixerPage extends Page {
         by += 22;
         Ui.button(g, rx1, by, hw, 18, "Rescan", TextureMixer::scanAsync);
         Ui.button(g, rx1 + hw + 4, by, hw, 18, "Remove dupes", TextureMixer::removeDuplicatePacksAsync);
-        by += 24;
+        by += 26;
+        Gfx.smallBold(g, "FROSCH SETS", rx1 + 2, by, Gfx.ACCENT);
+        by += 11;
+        themeButtons(g, rx1, by, rx2 - rx1);
+        by += THEME_H + 6;
         g.enableScissor(rx1, by, rx2, bottom);
         by = Gfx.wrap(g, TextureMixer.status(), rx1 + 2, by, rx2 - rx1 - 4, Gfx.ACCENT);
-        Gfx.wrap(g, "Pick a style for each item. Changes are applied with Apply or when you close the menu.",
+        Gfx.wrap(g, "Pick a style for each item. Originals are drawn by the Frosch Mod itself, Crew packs come from Slyrex & friends. Changes are applied with Apply or when you close the menu.",
                 rx1 + 2, by + 4, rx2 - rx1 - 4, Gfx.DIM);
         g.disableScissor();
 
         renderGrid(g, y1, cat, sel, false);
         return bottom;
+    }
+
+    /** Height of one set button; the buttons sit two per row. */
+    private static final int SET_H = 22;
+    /** Height of all set buttons together. */
+    private static final int THEME_H = ((Art.THEMES.size() + 1) / 2) * (SET_H + 4) - 4;
+
+    /** One button per Frosch set, with the set's totem as picture; a click gives every item the set's style. */
+    private void themeButtons(GuiGraphics g, int x, int y, int w) {
+        int n = Art.THEMES.size();
+        int bw = (w - 4) / 2;
+        for (int i = 0; i < n; i++) {
+            Art.Theme th = Art.THEMES.get(i);
+            int bx = x + (i % 2) * (bw + 4), by = y + (i / 2) * (SET_H + 4);
+            boolean on = TextureMixer.themeActive(th.id());
+            boolean hover = Ui.over(bx, by, bx + bw, by + SET_H);
+            int col = 0xFF000000 | th.color();
+            Gfx.round(g, bx, by, bx + bw, by + SET_H, 6, on ? Gfx.alpha(col, 0.25f) : hover ? 0x4CFFFFFF : 0x2CFFFFFF);
+            Gfx.outline(g, bx, by, bx + bw, by + SET_H, 6, on || hover ? Gfx.alpha(col, 0.9f) : Gfx.STROKE_SOFT);
+            TextureMixer.Preview icon = themeIcon(th);
+            if (icon != null) drawPreview(g, icon, bx + 12, by + SET_H / 2, 16, 16);
+            else Gfx.circle(g, bx + 12, by + SET_H / 2, 4, col);
+            String name = Gfx.clipSmall(th.name(), bw - 25);
+            Gfx.small(g, name, bx + 22, by + SET_H / 2 - 3, on ? col : Gfx.TEXT);
+            if (hover) Ui.tooltip(th.name() + " set: " + th.about() + ". Click to give every item this style.");
+            Ui.hitFront(bx, by, bx + bw, by + SET_H, () -> TextureMixer.applyTheme(th.id()));
+        }
+    }
+
+    /** The set's totem, as its picture on the button. */
+    private static TextureMixer.Preview themeIcon(Art.Theme th) {
+        for (Art.Design d : Art.inTheme(th.id())) {
+            if (!d.category().equals("totem")) continue;
+            for (TextureMixer.Category c : TextureMixer.CATEGORIES) {
+                if (c.id().equals("totem")) return TextureMixer.preview(c, "orig:" + d.id());
+            }
+        }
+        return null;
+    }
+
+    /** Draws a preview centered in a box, keeping its shape; enlarged by whole steps so pixels stay sharp. */
+    private static void drawPreview(GuiGraphics g, TextureMixer.Preview p, int cx, int cy, int maxW, int maxH) {
+        float s = Math.min(maxW / (float) p.w(), maxH / (float) p.h());
+        if (s >= 1) s = (float) Math.floor(s);
+        int dw = Math.max(1, Math.round(p.w() * s)), dh = Math.max(1, Math.round(p.h() * s));
+        g.blit(RenderPipelines.GUI_TEXTURED, p.id(), cx - dw / 2, cy - dh / 2, 0, p.v(), dw, dh, p.w(), p.h(), p.w(), p.texH());
     }
 
     /** Header, filter and the style tiles between the list and the preview column. */
@@ -166,9 +221,11 @@ public class MixerPage extends Page {
         List<TextureMixer.Style> styles = new ArrayList<>();
         for (TextureMixer.Style st : all) {
             boolean keep = switch (styleFilter) {
-                case 1 -> st.badge().equals("Slyrex");
-                case 2 -> st.badge().equals("Frosch");
-                case 3 -> st.badge().equals("Your pack") || st.badge().equals("Starter");
+                case 1 -> st.badge().equals("Original");
+                case 2 -> st.badge().equals("Slyrex");
+                case 3 -> st.badge().equals("Color");
+                case 4 -> st.badge().equals("Crew");
+                case 5 -> st.badge().equals("Your pack") || st.badge().equals("Starter");
                 default -> true;
             };
             if (keep || st.id().equals("vanilla")) styles.add(st);
@@ -176,11 +233,21 @@ public class MixerPage extends Page {
         if (!narrow) {
             String count = all.size() + " styles";
             Gfx.small(g, count, mx2 - Gfx.smallWidth(count), y1 + 6, Gfx.MUTED);
-            int fx = mx1;
-            for (int i = 0; i < FILTERS.length; i++) {
-                final int idx = i;
-                fx = Ui.chip(g, fx, y1 + 17, FILTERS[i], styleFilter == i, () -> {
-                    styleFilter = idx;
+            int need = -5;
+            for (String f : FILTERS) need += Gfx.width(f) + 21;
+            if (need <= mx2 - mx1) {
+                int fx = mx1;
+                for (int i = 0; i < FILTERS.length; i++) {
+                    final int idx = i;
+                    fx = Ui.chip(g, fx, y1 + 17, FILTERS[i], styleFilter == i, () -> {
+                        styleFilter = idx;
+                        gridScroll = 0;
+                    });
+                }
+            } else {
+                // not enough room for every filter: one chip that steps through them
+                Ui.chip(g, mx1, y1 + 17, "Show: " + FILTERS[styleFilter] + " ›", styleFilter != 0, () -> {
+                    styleFilter = (styleFilter + 1) % FILTERS.length;
                     gridScroll = 0;
                 });
             }
@@ -203,8 +270,10 @@ public class MixerPage extends Page {
             Gfx.outline(g, tx, ty, tx + tw, ty + th, 7, isSel ? Gfx.ACCENT : Gfx.lerpColor(Gfx.STROKE_SOFT, Gfx.STROKE, a));
             badge(g, st.badge(), tx + 4, ty + 4);
             TextureMixer.Preview p = TextureMixer.preview(cat, st.id());
-            if (p != null) {
-                g.blit(RenderPipelines.GUI_TEXTURED, p.id(), tx + tw / 2 - 16, ty + 16, 0, 0, 32, 32, p.w(), p.h(), p.w(), p.h());
+            if (Preview3D.draw(g, cat, st.id(), tx + tw / 2, ty + 31, 36)) {
+                // drawn the way it looks in the game
+            } else if (p != null) {
+                drawPreview(g, p, tx + tw / 2, ty + 32, Math.min(tw - 8, 48), 32);
             } else {
                 g.renderItem(cat.stack(), tx + tw / 2 - 8, ty + 24);
             }
@@ -230,13 +299,21 @@ public class MixerPage extends Page {
                 bg = 0x40FFFFFF;
                 fg = Gfx.MUTED;
             }
-            case "Frosch" -> {
+            case "Original" -> {
                 bg = Gfx.ACCENT_BG;
                 fg = Gfx.ACCENT;
+            }
+            case "Color" -> {
+                bg = 0x40FF8FB1;
+                fg = 0xFFFFC9D9;
             }
             case "Slyrex" -> {
                 bg = 0x50B57FFF;
                 fg = 0xFFE4D1FF;
+            }
+            case "Crew" -> {
+                bg = 0x40FF7A45;
+                fg = 0xFFFFC2A8;
             }
             case "Starter" -> {
                 bg = 0x407DD3FC;

@@ -12,9 +12,47 @@ Get the latest `.jar` from the [Releases](../../releases) page.
 
 1. Install the [Fabric Loader](https://fabricmc.net/use/) for Minecraft 1.21.11.
 2. Download [Fabric API](https://modrinth.com/mod/fabric-api) for 1.21.11.
-3. Put `frosch-mod-2.0.0+mc1.21.11.jar` and the Fabric API jar into `%appdata%\.minecraft\mods`.
+3. Put `frosch-mod-2.1.0+mc1.21.11.jar` and the Fabric API jar into `%appdata%\.minecraft\mods`.
 4. Start Minecraft with the Fabric profile. Press **Right Shift** or click the frog button in the
    top left of the title screen or pause menu to open the menu.
+
+## New in 2.1
+
+- **Frosch Originals**: 51 hand-drawn texture designs made by the mod itself. They are new
+  drawings, not recolors of the vanilla textures (see below).
+- Four sets, PvP, Frosch, Crystal and Royal: one click in the texture mixer gives every item
+  the same style.
+- **PvP set**: shapes close to vanilla, so nothing looks strange in a fight, but every texture
+  is drawn new: crisp outlines, a bright edge, a gem in the sword guard, bigger potion windows
+  and a calm glint. It stays still on purpose.
+- **Animated originals**: 27 designs move. Light runs over blades and tools, the frog guard and
+  the frog king blink (the king also sticks out its tongue), the crystal heart beats, the
+  winged ring flaps its wings, the phoenix burns, the galaxy pearl turns, the planet turns
+  with a storm on it, and bubbles rise in the potions. The mixer plays them in its previews.
+- New hotbars with ornaments: frog eyes on the Lily selection, cut gems on Glass, a crown and
+  rubies on Gold. They stay on the slot borders, so items are never covered.
+- **Crew packs**: 658 texture packs made by Slyrex and friends are built into the mod. Pick
+  them for single items in the texture mixer (badge and filter "Crew"). Packs with small
+  totems, pearls or XP bottles bring their own models along.
+- **Custom skies without OptiFine**: the mod draws sky packs in the OptiFine format itself
+  (`optifine/sky/world0`): layers fade in and out over the day, turn with the sun and use the
+  OptiFine blend modes. The 28 crew sky packs are in the mixer under "Sky box" (their pictures
+  are scaled down to 1024 pixels per side to keep the mod small), and your own OptiFine sky
+  packs work too when you turn them on. The "replace" blend fades softly instead of switching.
+- **24 animated crew capes** in the cape menu. The cape you wear moves, also on your elytra.
+- New mixer categories: TNT & minecart, spears, trident, mace & wind charge, XP bottles,
+  stone, ores, rails, crosshair, hearts & hunger, menus and font.
+- New mixer filters (Original, Slyrex, Colors, Crew, Packs), sharper previews in the mixer.
+- **3D previews in the mixer**: things look the way they do in the game. End crystals float
+  and turn, blocks are turning cubes, armor sits on a figure, shields and elytra are models,
+  and items show their own picture with a little thickness and a slow sway.
+- **AH checker** for RingSmp: when you look through `/ah` or the orders menu, the mod notes the
+  cheapest AH price and the best order price of each item. Hover over an item anywhere to see
+  them (price each, for the whole stack, and how old the price is). It only reads what is on
+  your screen; nothing is clicked or sent. The prices are saved in
+  `config/froschmod-prices.json`.
+- Giveaway: the server is also found when its address says "ringmc", the entry check retries
+  when Mojang does not answer, and a failed entry is shown in chat once a day.
 
 ## New in 2.0
 
@@ -33,10 +71,11 @@ Get the latest `.jar` from the [Releases](../../releases) page.
 
 **Looks**
 - Starter packs and one-click looks (see below)
-- Texture mixer: pick a style for every main item (Frosch colors, gradients, Slyrex effects,
-  generated suns or your own packs); changes apply when you close the menu
+- Texture mixer: pick a style for every main item (Frosch Originals, Frosch colors, gradients,
+  Slyrex effects, generated suns, crew packs or your own packs); changes apply when you close the menu
 - Online pack browser (Modrinth): download packs with one click, X-ray and fullbright packs are blocked
 - Hit color, totem pop colors, sky color, custom crosshair, block outline, Frosch cape
+  (6 styles and 24 animated crew capes)
 - Particle and effect toggles
 
 **PvP**
@@ -58,6 +97,36 @@ Get the latest `.jar` from the [Releases](../../releases) page.
 - Daily 10m giveaway from December 14 to 24, only for Frosch Mod players: you are entered
   automatically once a day when you play on RingSmp, the winner is drawn automatically
   (server code in `giveaway-server/`)
+
+## Frosch Originals
+
+Pixel art drawn for the Frosch Mod, pixel by pixel. The pictures are drawn by the mod's own
+code (`src/main/java/de/ringsmp/frosch/art/`) when you pick them in the texture mixer, so no
+image files from other packs are used. Swords and tools come in all seven tiers (wood, stone,
+copper, iron, gold, diamond, netherite), each with its own colors.
+
+| Item | PvP set | Frosch set | Crystal set | Royal set | Extra |
+|---|---|---|---|---|---|
+| Swords | Duel blade | Lily blade (frog-head guard) ▶ | Shard blade (gem colors per tier) ▶ | Ring sabre (gold and ruby) ▶ | Katana ▶, Short blade ▶ |
+| Pickaxes | Duel pick | Lily pick ▶ | Shard pick ▶ | Crown pick ▶ | |
+| Axes | Duel axe | Lily axe ▶ | Shard axe ▶ | Crown axe ▶ | |
+| Shovels | Duel spade | Lily spade ▶ | Shard spade ▶ | Crown spade ▶ | |
+| Totem | Clean totem | Frog king ▶ | Crystal heart ▶ | Winged ring ▶ | Phoenix ▶ |
+| Ender pearl | Clear pearl | Frog eye ▶ | Galaxy ▶ | Ringed planet ▶ | |
+| Golden apple | Shiny apple | Lily apple ▶ | Gem apple ▶ | Golden heart ▶ | |
+| Potions | Clear bottles | Frog flask ▶ | Crystal vial ▶ | Royal flask ▶ | |
+| End crystal | Clean crystal | Frog core | Prism | Ruby ring | |
+| Shield | Duel shield | Frog shield | Ice shield | Ring shield | |
+| Hotbar | Clean | Lily | Glass | Gold | |
+| Enchant glint | Soft glint | Leaf shimmer | Prism | Gold dust | |
+
+▶ = animated. These are normal Minecraft texture animations (a column of frames plus an
+`.mcmeta` file), so they cost almost nothing. Minecraft cannot animate end crystal and shield
+textures, so those stay still. The PvP set stays still on purpose.
+
+Potions keep their effect colors. Banner patterns still show on the shield. If another pack
+gives potions or other items their own models, Frosch Mix puts the normal item model back for
+the items you gave a Frosch Original, so the new texture is really used.
 
 ## Starter packs
 
@@ -106,3 +175,4 @@ The jar is created in `build/libs/`.
 - Font: [Inter](https://rsms.me/inter/) by Rasmus Andersson, SIL Open Font License 1.1
   (`src/main/resources/assets/froschmod/font/inter_license.txt`)
 - Starter packs: see the table above. They are downloaded from Modrinth and belong to their authors.
+- Crew packs and crew capes (`src/main/resources/crew/`): made by Slyrex and friends.

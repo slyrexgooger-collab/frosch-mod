@@ -149,9 +149,20 @@ public final class Giveaway {
     public static boolean onGiveawayServer(net.minecraft.client.Minecraft mc) {
         if (mc.player == null) return false;
         net.minecraft.client.multiplayer.ServerData sd = mc.getCurrentServer();
-        if (sd == null || sd.ip == null) return false;
+        if (sd == null) return false;
         String match = FroschConfig.get().giveawayServerMatch;
-        return match == null || match.isBlank() || sd.ip.toLowerCase(java.util.Locale.ROOT).contains(match.toLowerCase(java.util.Locale.ROOT));
+        if (match == null || match.isBlank()) return true;
+        // joined by IP or a short domain: the name in the server list or the server description still says RingSmp
+        String seen = squash(sd.ip + " " + sd.name + " " + (sd.motd == null ? "" : sd.motd.getString()));
+        for (String m : match.split(",")) {
+            if (!squash(m).isEmpty() && seen.contains(squash(m))) return true;
+        }
+        return false;
+    }
+
+    /** "Ring SMP" -> "ringsmp" */
+    private static String squash(String s) {
+        return s == null ? "" : s.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]", "");
     }
 
     public static boolean joinedToday(net.minecraft.client.Minecraft mc) {
@@ -242,6 +253,12 @@ public final class Giveaway {
                 joinError = "giveaway server not reachable";
             } finally {
                 joining = false;
+                // say it once a day in chat, so a failed entry does not go unnoticed
+                String err = joinError;
+                if (err != null && announced.add("error:" + today)) {
+                    FroschClient.LOG.warn("Giveaway entry failed: {}", err);
+                    FroschClient.notify("Giveaway entry failed (" + err + "). The mod tries again every 5 minutes.", net.minecraft.ChatFormatting.RED);
+                }
             }
         });
     }

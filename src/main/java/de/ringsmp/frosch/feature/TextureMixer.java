@@ -3,21 +3,26 @@ package de.ringsmp.frosch.feature;
 import com.mojang.blaze3d.platform.NativeImage;
 import de.ringsmp.frosch.FroschClient;
 import de.ringsmp.frosch.FroschConfig;
+import de.ringsmp.frosch.art.Art;
+import de.ringsmp.frosch.art.Px;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.resources.IoSupplier;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -28,16 +33,18 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+import java.util.zip.ZipInputStream;
 
 /**
  * Textur-Mixer: pro Kategorie (Endkristall, Schwerter, Totem, ...) eine Quelle wählen -
- * Vanilla, eine Frosch-Färbung, der Frosch-Totem oder eines deiner installierten Resource-Packs.
- * Daraus wird lokal das Pack "Frosch Mix" gebaut und aktiviert. Es werden keine fremden
- * Dateien mitgeliefert: alles entsteht auf deinem PC aus deinen eigenen Packs bzw. dem Spiel.
+ * Vanilla, ein Frosch-Original (eigene Pixel-Art aus {@link Art}), eine Färbung, ein Crew-Pack
+ * oder eines deiner installierten Resource-Packs. Daraus wird lokal das Pack "Frosch Mix" gebaut
+ * und aktiviert. Mitgeliefert werden nur die Crew-Packs von Slyrex und Freunden (crew/packs.zip, Himmel in crew/sky/).
  */
 public final class TextureMixer {
     public static final String MIX_NAME = "Frosch Mix";
@@ -62,13 +69,15 @@ public final class TextureMixer {
 
     static {
         cat("end_crystal", "Crystal PvP", "End crystal", Items.END_CRYSTAL, "textures/entity/end_crystal/end_crystal.png",
-                "textures/entity/end_crystal/.*");
+                "textures/entity/end_crystal/.*|" + itemFiles("end_crystal"));
         cat("obsidian", "Crystal PvP", "Obsidian", Items.OBSIDIAN, "textures/block/obsidian.png",
                 "textures/block/(crying_)?obsidian\\.png.*");
         cat("respawn_anchor", "Crystal PvP", "Respawn anchor", Items.RESPAWN_ANCHOR, "textures/block/respawn_anchor_top.png",
                 "textures/block/respawn_anchor.*");
         cat("glowstone", "Crystal PvP", "Glowstone", Items.GLOWSTONE, "textures/block/glowstone.png",
                 "textures/block/glowstone\\.png.*");
+        cat("tnt", "Crystal PvP", "TNT & minecart", Items.TNT_MINECART, "textures/item/tnt_minecart.png",
+                "textures/block/tnt_(top|side|bottom)\\.png.*|textures/entity/minecart\\.png.*|" + itemFiles("tnt_minecart"));
         cat("sword", "Weapons & tools", "Swords", Items.NETHERITE_SWORD, "textures/item/netherite_sword.png",
                 itemFiles("[a-z_]*_sword"));
         cat("axe", "Weapons & tools", "Axes", Items.NETHERITE_AXE, "textures/item/netherite_axe.png",
@@ -77,18 +86,22 @@ public final class TextureMixer {
                 itemFiles("[a-z_]*_pickaxe"));
         cat("shovel", "Weapons & tools", "Shovels", Items.NETHERITE_SHOVEL, "textures/item/netherite_shovel.png",
                 itemFiles("[a-z_]*_shovel"));
-        cat("mace", "Weapons & tools", "Mace", Items.MACE, "textures/item/mace.png",
-                itemFiles("mace|wind_charge|breeze_rod"));
+        cat("spear", "Weapons & tools", "Spears", Items.DIAMOND_SPEAR, "textures/item/diamond_spear.png",
+                itemFiles("[a-z_]*_spear"));
+        cat("mace", "Weapons & tools", "Mace & wind charge", Items.MACE, "textures/item/mace.png",
+                itemFiles("mace|wind_charge|breeze_rod") + "|textures/entity/projectiles/wind_charge\\.png.*");
+        cat("trident", "Weapons & tools", "Trident", Items.TRIDENT, "textures/item/trident.png",
+                itemFiles("trident") + "|textures/entity/trident\\.png.*");
         cat("bow", "Weapons & tools", "Bow & arrows", Items.BOW, "textures/item/bow.png",
-                "(textures/item/(bow|crossbow|arrow|spectral_arrow|tipped_arrow)[a-z_0-9]*\\.png.*|models/item/(bow|crossbow)[a-z_0-9]*\\.json|items/(bow|crossbow)\\.json|textures/entity/projectiles/.*)");
+                "(textures/item/(bow|crossbow|arrow|spectral_arrow|tipped_arrow)[a-z_0-9]*\\.png.*|models/item/(bow|crossbow)[a-z_0-9]*\\.json|items/(bow|crossbow)\\.json|textures/entity/projectiles/(?!wind_charge).*)");
         cat("armor_items", "Armor", "Armor (items)", Items.NETHERITE_CHESTPLATE, "textures/item/netherite_chestplate.png",
                 itemFiles("[a-z_]*_(helmet|chestplate|leggings|boots)"));
         cat("armor_worn", "Armor", "Armor (worn)", Items.DIAMOND_CHESTPLATE, "textures/entity/equipment/humanoid/diamond.png",
                 "textures/entity/equipment/humanoid(_leggings)?/.*");
         cat("shield", "Armor", "Shield", Items.SHIELD, "textures/entity/shield_base_nopattern.png",
-                "textures/entity/shield_base(_nopattern)?\\.png.*");
+                "textures/entity/shield_base(_nopattern)?\\.png.*|textures/entity/shield/.*");
         cat("elytra", "Armor", "Elytra", Items.ELYTRA, "textures/entity/equipment/wings/elytra.png",
-                "textures/entity/equipment/wings/elytra\\.png.*");
+                "textures/entity/equipment/wings/elytra\\.png.*|" + itemFiles("elytra"));
         cat("totem", "Healing & items", "Totem", Items.TOTEM_OF_UNDYING, "textures/item/totem_of_undying.png",
                 itemFiles("totem_of_undying"));
         cat("gapple", "Healing & items", "Golden apples", Items.GOLDEN_APPLE, "textures/item/golden_apple.png",
@@ -97,12 +110,22 @@ public final class TextureMixer {
                 itemFiles("ender_pearl"));
         cat("potion", "Healing & items", "Potions", Items.SPLASH_POTION, "textures/item/splash_potion.png",
                 "(textures/item/(potion|splash_potion|lingering_potion|potion_overlay)\\.png.*)");
+        cat("xp_bottle", "Healing & items", "XP bottles", Items.EXPERIENCE_BOTTLE, "textures/item/experience_bottle.png",
+                itemFiles("experience_bottle"));
         cat("fire", "World", "Fire", Items.FLINT_AND_STEEL, "textures/block/fire_0.png",
                 "textures/block/(soul_)?fire_[01]\\.png.*");
         cat("deepslate", "World", "Deepslate", Items.DEEPSLATE, "textures/block/deepslate.png",
                 "textures/block/(cobbled_deepslate|polished_deepslate|chiseled_deepslate|deepslate(_bricks|_tiles|_top)?|cracked_deepslate_(bricks|tiles))\\.png.*");
+        cat("stone", "World", "Stone", Items.STONE, "textures/block/stone.png",
+                "textures/block/stone\\.png.*");
+        cat("ores", "World", "Ores", Items.DIAMOND_ORE, "textures/block/diamond_ore.png",
+                "textures/block/[a-z_]*_ore\\.png.*");
         cat("cobweb", "World", "Cobweb", Items.COBWEB, "textures/block/cobweb.png",
                 "textures/block/cobweb\\.png.*");
+        cat("rails", "World", "Rails", Items.RAIL, "textures/block/rail.png",
+                "textures/block/((activator|detector|powered)_rail(_on)?|rail(_corner)?)\\.png.*");
+        cat("custom_sky", "Sky", "Sky box", Items.LIGHT_BLUE_STAINED_GLASS, "optifine/sky/world0/sky1.png",
+                "optifine/sky/.*\\.(png|properties)");
         cat("sun_moon", "Sky", "Sun & moon", Items.SUNFLOWER, "textures/environment/celestial/sun.png",
                 "textures/environment/celestial/.*");
         cat("clouds", "Sky", "Clouds", Items.WHITE_WOOL, "textures/environment/clouds.png",
@@ -112,9 +135,15 @@ public final class TextureMixer {
         cat("end_sky", "Sky", "End sky", Items.END_STONE, "textures/environment/end_sky.png",
                 "textures/environment/end_sky\\.png.*");
         cat("hotbar", "Interface", "Hotbar", Items.COMPASS, "textures/gui/sprites/hud/hotbar.png",
-                "textures/gui/sprites/hud/hotbar(_selection|_offhand_left|_offhand_right)?\\.png.*");
-        cat("inventory", "Interface", "Inventory", Items.CHEST, "textures/gui/container/inventory.png",
-                "textures/gui/container/inventory\\.png.*");
+                "textures/gui/sprites/hud/hotbar(_selection|_offhand_left|_offhand_right|_attack_indicator_[a-z]+)?\\.png.*");
+        cat("crosshair", "Interface", "Crosshair", Items.TARGET, "textures/gui/sprites/hud/crosshair.png",
+                "textures/gui/sprites/hud/crosshair(_attack_indicator_[a-z]+)?\\.png.*");
+        cat("hearts", "Interface", "Hearts & hunger", Items.HEART_OF_THE_SEA, "textures/gui/sprites/hud/heart/full.png",
+                "textures/gui/sprites/hud/(heart/[a-z_]+|food_[a-z_]+)\\.png.*");
+        cat("inventory", "Interface", "Inventory & menus", Items.CHEST, "textures/gui/container/inventory.png",
+                "textures/gui/(container|sprites/container)/.*");
+        cat("font", "Interface", "Font", Items.NAME_TAG, "textures/font/ascii.png",
+                "textures/font/[a-z_]+\\.png.*");
         cat("glint", "Interface", "Enchant glint", Items.ENCHANTED_BOOK, "textures/misc/enchanted_glint_item.png",
                 "textures/misc/enchanted_glint_(item|armor)\\.png.*");
 
@@ -188,8 +217,11 @@ public final class TextureMixer {
                         }
                     }
                 }
+                int own = PACK_FILES.size();
+                for (Map.Entry<String, Map<String, byte[]>> e : crew().entrySet()) PACK_FILES.put(e.getKey(), new TreeSet<>(e.getValue().keySet()));
+                for (Map.Entry<String, Map<String, String>> e : crewSky().entrySet()) PACK_FILES.put(e.getKey(), new TreeSet<>(e.getValue().keySet()));
                 computeSignatures();
-                status = PACK_FILES.size() + " packs found";
+                status = own + " packs found, " + (PACK_FILES.size() - own) + " crew packs";
             } catch (Exception e) {
                 status = "Error while searching";
             } finally {
@@ -222,32 +254,111 @@ public final class TextureMixer {
     public static List<Style> styles(Category c) {
         List<Style> list = new ArrayList<>();
         list.add(new Style("vanilla", "Vanilla", "Minecraft"));
-        if (c.id().equals("totem")) list.add(new Style("frog", "Frog totem", "Frosch"));
-        for (Map.Entry<String, Integer> e : TINTS.entrySet()) {
-            list.add(new Style("tint:" + Integer.toHexString(e.getValue()), e.getKey(), "Frosch"));
+        for (Art.Design d : Art.forCategory(c.id())) list.add(new Style("orig:" + d.id(), d.name(), "Original"));
+        if (c.id().equals("sun_moon")) {
+            for (Map.Entry<String, String> e : SUNS.entrySet()) list.add(new Style("sun:" + e.getValue(), e.getKey(), "Original"));
         }
-        for (Map.Entry<String, int[]> e : GRADIENTS.entrySet()) {
-            list.add(new Style("grad:" + Integer.toHexString(e.getValue()[0]) + ":" + Integer.toHexString(e.getValue()[1]), e.getKey(), "Frosch"));
-        }
-        for (Map.Entry<String, String> fx : EFFECTS.entrySet()) {
+        // one color for everything would make text unreadable and ores or poisoned hearts look the same
+        if (!Set.of("font", "ores", "hearts", "custom_sky").contains(c.id())) {
+            for (Map.Entry<String, Integer> e : TINTS.entrySet()) {
+                list.add(new Style("tint:" + Integer.toHexString(e.getValue()), e.getKey(), "Color"));
+            }
             for (Map.Entry<String, int[]> e : GRADIENTS.entrySet()) {
-                list.add(new Style("fx:" + fx.getKey() + ":" + Integer.toHexString(e.getValue()[0]) + ":" + Integer.toHexString(e.getValue()[1]),
-                        fx.getValue() + " " + e.getKey(), "Slyrex"));
+                list.add(new Style("grad:" + Integer.toHexString(e.getValue()[0]) + ":" + Integer.toHexString(e.getValue()[1]), e.getKey(), "Color"));
+            }
+            for (Map.Entry<String, String> fx : EFFECTS.entrySet()) {
+                for (Map.Entry<String, int[]> e : GRADIENTS.entrySet()) {
+                    list.add(new Style("fx:" + fx.getKey() + ":" + Integer.toHexString(e.getValue()[0]) + ":" + Integer.toHexString(e.getValue()[1]),
+                            fx.getValue() + " " + e.getKey(), "Slyrex"));
+                }
             }
         }
-        if (c.id().equals("sun_moon")) {
-            for (Map.Entry<String, String> e : SUNS.entrySet()) list.add(new Style("sun:" + e.getValue(), e.getKey(), "Frosch"));
-        }
         List<String> packs = new ArrayList<>(PACK_FILES.keySet());
-        packs.sort(Comparator.comparing(s -> s.toLowerCase(Locale.ROOT)));
+        // your own packs first, then the crew packs
+        packs.sort(Comparator.comparing((String s) -> s.startsWith(CREW)).thenComparing(s -> packName(s).toLowerCase(Locale.ROOT)));
         Set<String> seen = new java.util.HashSet<>();
         for (String pack : packs) {
             String sig = SIGNATURES.get(pack + "|" + c.id());
             // hide packs that change nothing here or look exactly like a pack already listed
             if (sig == null || sig.isEmpty() || !seen.add(sig)) continue;
-            list.add(new Style("pack:" + pack, stripZip(pack), StarterPacks.forFile(pack) != null ? "Starter" : "Your pack"));
+            String badge = pack.startsWith(CREW) ? "Crew" : StarterPacks.forFile(pack) != null ? "Starter" : "Your pack";
+            list.add(new Style("pack:" + pack, packName(pack), badge));
         }
         return list;
+    }
+
+    /** Shown name of a pack: the file name without .zip, for crew packs without their folder. */
+    private static String packName(String pack) {
+        return stripZip(pack.startsWith(CREW) ? pack.substring(pack.lastIndexOf('/') + 1) : pack);
+    }
+
+    // =====================================================================
+    // Crew packs: made by Slyrex and friends, shipped in the jar (crew/packs.zip)
+    // =====================================================================
+
+    /** Pack id prefix of the crew packs: "crew:<folder>/<name>.zip". */
+    private static final String CREW = "crew:";
+    /** Crew pack -> file under assets/minecraft/ -> content. Read once from the jar (about 5 MB). */
+    private static volatile Map<String, Map<String, byte[]>> crewPacks;
+
+    private static Map<String, Map<String, byte[]>> crew() {
+        Map<String, Map<String, byte[]>> packs = crewPacks;
+        if (packs != null) return packs;
+        packs = new HashMap<>();
+        try (InputStream in = TextureMixer.class.getResourceAsStream("/crew/packs.zip")) {
+            if (in != null) {
+                ZipInputStream outer = new ZipInputStream(in);
+                for (ZipEntry e; (e = outer.getNextEntry()) != null; ) {
+                    Map<String, byte[]> files = new HashMap<>();
+                    ZipInputStream inner = new ZipInputStream(new ByteArrayInputStream(outer.readAllBytes()));
+                    for (ZipEntry f; (f = inner.getNextEntry()) != null; ) {
+                        if (f.getName().startsWith("assets/minecraft/")) files.put(f.getName().substring("assets/minecraft/".length()), inner.readAllBytes());
+                    }
+                    packs.put(CREW + e.getName(), files);
+                }
+            }
+        } catch (IOException e) {
+            FroschClient.LOG.warn("Crew-Packs nicht lesbar", e);
+        }
+        crewPacks = packs;
+        return packs;
+    }
+
+    /**
+     * Crew sky packs (OptiFine format, drawn by CustomSky): crew sky pack -> file -> picture in
+     * crew/sky/. Only the list is kept; the pictures (about 32 MB) are read when needed.
+     */
+    private static volatile Map<String, Map<String, String>> crewSkies;
+
+    private static Map<String, Map<String, String>> crewSky() {
+        Map<String, Map<String, String>> skies = crewSkies;
+        if (skies != null) return skies;
+        skies = new HashMap<>();
+        try (InputStream in = TextureMixer.class.getResourceAsStream("/crew/sky/index.txt")) {
+            if (in != null) {
+                for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\n")) {
+                    String[] p = line.trim().split("\t");
+                    if (p.length == 3) skies.computeIfAbsent(CREW + "sky/" + p[0], k -> new HashMap<>()).put(p[1], p[2]);
+                }
+            }
+        } catch (IOException e) {
+            FroschClient.LOG.warn("Crew-Himmel nicht lesbar", e);
+        }
+        crewSkies = skies;
+        return skies;
+    }
+
+    /** Sky box preview: the band of side views (lower half of the OptiFine picture) of the pack's biggest sky picture. */
+    private static NativeImage skyPreview(String pack) throws IOException {
+        Set<String> files = PACK_FILES.get(pack);
+        if (files == null) return null;
+        byte[] best = null;
+        for (String f : files) {
+            if (!f.startsWith("optifine/sky/world0/") || !f.endsWith(".png")) continue;
+            byte[] data = readFromPack(pack, f);
+            if (data != null && (best == null || data.length > best.length)) best = data;
+        }
+        return best == null ? null : CustomSky.panorama(best, 192);
     }
 
     // =====================================================================
@@ -352,7 +463,40 @@ public final class TextureMixer {
     }
 
     public static String selected(Category c) {
-        return FroschConfig.get().textureMix.getOrDefault(c.id(), "vanilla");
+        return normalize(FroschConfig.get().textureMix.getOrDefault(c.id(), "vanilla"));
+    }
+
+    /** Older versions saved the frog totem as "frog"; it is now the Frog king original. */
+    private static String normalize(String style) {
+        return style.equals("frog") ? "orig:frog_king_totem" : style;
+    }
+
+    /** Picks every design of a theme (Frosch, Crystal, Royal) and builds the pack right away. */
+    public static void applyTheme(String theme) {
+        for (Art.Design d : Art.inTheme(theme)) {
+            for (Category c : CATEGORIES) {
+                if (c.id().equals(d.category())) FroschConfig.get().textureMix.put(c.id(), "orig:" + d.id());
+            }
+        }
+        FroschConfig.save();
+        buildAsync();
+    }
+
+    /** True when every design of the theme is picked. */
+    public static boolean themeActive(String theme) {
+        List<Art.Design> list = Art.inTheme(theme);
+        if (list.isEmpty()) return false;
+        for (Art.Design d : list) {
+            if (!("orig:" + d.id()).equals(normalize(FroschConfig.get().textureMix.getOrDefault(d.category(), "vanilla")))) return false;
+        }
+        return true;
+    }
+
+    /** Copies a drawing of the Frosch originals into a Minecraft image. */
+    public static NativeImage toNative(Px px) {
+        NativeImage img = new NativeImage(px.w, px.h, true);
+        for (int y = 0; y < px.h; y++) for (int x = 0; x < px.w; x++) img.setPixel(x, y, px.get(x, y));
+        return img;
     }
 
     public static void select(Category c, String style) {
@@ -386,6 +530,17 @@ public final class TextureMixer {
     }
 
     private static byte[] readFromPack(String pack, String path) throws IOException {
+        if (crewSky().containsKey(pack)) {
+            String blob = crewSky().get(pack).get(path);
+            if (blob == null) return null;
+            try (InputStream in = TextureMixer.class.getResourceAsStream("/crew/sky/" + blob)) {
+                return in == null ? null : in.readAllBytes();
+            }
+        }
+        if (pack.startsWith(CREW)) {
+            Map<String, byte[]> files = crew().get(pack);
+            return files == null ? null : files.get(path);
+        }
         Path p = Minecraft.getInstance().getResourcePackDirectory().resolve(pack);
         if (Files.isDirectory(p)) {
             Path f = p.resolve("assets/minecraft/" + path);
@@ -605,47 +760,15 @@ public final class TextureMixer {
         return Math.max(0, Math.min(255, v));
     }
 
-    private static final String[] FROG_TOTEM = {
-            "................",
-            ".....GG..GG.....",
-            "....GWBGGWBG....",
-            "....GGGGGGGG....",
-            "...GGGGGGGGGG...",
-            "...GDDDDDDDDG...",
-            "...GGGGGGGGGG...",
-            "..GGLLLLLLLLGG..",
-            ".GG.GLLLLLLG.GG.",
-            ".G..GLLLLLLG..G.",
-            "....GLLLLLLG....",
-            "....GGGGGGGG....",
-            "....GG....GG....",
-            "...GGG....GGG...",
-            "................",
-            "................",
-    };
-
-    public static NativeImage frogTotem() {
-        NativeImage img = new NativeImage(16, 16, true);
-        for (int y = 0; y < 16; y++) {
-            for (int x = 0; x < 16; x++) {
-                int c = switch (FROG_TOTEM[y].charAt(x)) {
-                    case 'G' -> 0xFF3DDC84;
-                    case 'D' -> 0xFF1E8C4E;
-                    case 'L' -> 0xFFB8F5C8;
-                    case 'W' -> 0xFFFFFFFF;
-                    case 'B' -> 0xFF0B1A10;
-                    default -> 0x00000000;
-                };
-                img.setPixel(x, y, c);
-            }
-        }
-        return img;
-    }
-
     /** Liest das Vorschaubild für Stil + Kategorie, oder null. */
     private static NativeImage previewImage(Category c, String style) throws IOException {
-        if (style.equals("frog")) return frogTotem();
+        style = normalize(style);
+        if (style.startsWith("orig:")) {
+            Art.Design d = Art.get(style.substring(5));
+            return d == null ? null : toNative(Art.preview(d));
+        }
         if (style.startsWith("sun:")) return generatedSun(style.substring(4));
+        if (c.id().equals("custom_sky")) return style.startsWith("pack:") ? skyPreview(style.substring(5)) : null;
         if (style.startsWith("pack:")) {
             byte[] data = readFromPack(style.substring(5), c.preview());
             if (data == null) {
@@ -672,10 +795,29 @@ public final class TextureMixer {
         return img;
     }
 
-    public record Preview(Identifier id, int w, int h) {
+    /**
+     * w x h is the part to show; texH the full height (animated textures stack their frames).
+     * anim is set for animated originals: the menu then plays them.
+     */
+    public record Preview(Identifier id, int w, int h, int texH, de.ringsmp.frosch.art.Anim anim) {
+        /** Top of the frame to show now (the menu runs on the clock, also while the game is paused). */
+        public int v() {
+            if (texH <= h) return 0;
+            long tick = System.currentTimeMillis() / 50;
+            // packs and the game: one frame every 2 ticks, like most animated textures
+            int frame = anim != null ? anim.frameAt(tick) : (int) (tick / 2 % (texH / h));
+            return Math.min(frame, texH / h - 1) * h;
+        }
     }
 
     private static final Map<String, Preview> PREVIEWS = new HashMap<>();
+
+    private static de.ringsmp.frosch.art.Anim previewAnim(String style) {
+        style = normalize(style);
+        if (!style.startsWith("orig:")) return null;
+        Art.Design d = Art.get(style.substring(5));
+        return d == null ? null : Art.preview(d).anim;
+    }
 
     /** Vorschau als GUI-Textur (wird zwischengespeichert). */
     public static Preview preview(Category c, String style) {
@@ -684,18 +826,58 @@ public final class TextureMixer {
         Preview result = null;
         try {
             NativeImage img = previewImage(c, style);
-            if (img != null) {
-                int w = img.getWidth();
-                int h = Math.min(img.getHeight(), w); // animierte Texturen: erstes Bild
-                Identifier id = FroschClient.id("preview/" + Integer.toHexString(key.hashCode() & 0x7fffffff));
-                Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "frosch-preview", img));
-                result = new Preview(id, w, h == 0 ? w : h);
-            }
+            if (img != null) result = register(key, img, previewAnim(style));
         } catch (Exception e) {
             FroschClient.LOG.debug("Keine Vorschau für {}", key);
         }
         PREVIEWS.put(key, result);
         return result;
+    }
+
+    /**
+     * Any texture of a style, for the 3D previews (the side of a block, the leggings layer).
+     * Files the style does not change come from the game itself.
+     */
+    public static Preview layer(Category c, String style, String path) {
+        String key = c.id() + "|" + style + "|" + path;
+        if (PREVIEWS.containsKey(key)) return PREVIEWS.get(key);
+        Preview result = null;
+        try {
+            NativeImage img = layerImage(c, normalize(style), path);
+            if (img != null) result = register(key, img, null);
+        } catch (Exception e) {
+            FroschClient.LOG.debug("Keine Vorschau für {}", key);
+        }
+        PREVIEWS.put(key, result);
+        return result;
+    }
+
+    private static NativeImage layerImage(Category c, String style, String path) throws IOException {
+        if (style.startsWith("orig:")) {
+            Art.Design d = Art.get(style.substring(5));
+            Px px = d == null ? null : Art.textures(d).get(path);
+            if (px != null) return toNative(px);
+        } else if (style.startsWith("pack:")) {
+            byte[] data = readFromPack(style.substring(5), path);
+            if (data != null) return NativeImage.read(data);
+        }
+        IoSupplier<InputStream> sup = vanilla(path);
+        if (sup == null) return null;
+        NativeImage img;
+        try (InputStream in = sup.get()) {
+            img = NativeImage.read(in);
+        }
+        if (c.files().matcher(path).matches()) applyColorStyle(img, style);
+        return img;
+    }
+
+    private static Preview register(String key, NativeImage img, de.ringsmp.frosch.art.Anim anim) {
+        int w = img.getWidth(), texH = img.getHeight();
+        // animated textures stack square frames: show one at a time
+        int h = texH > w && texH % w == 0 ? w : texH;
+        Identifier id = FroschClient.id("preview/" + Integer.toHexString(key.hashCode() & 0x7fffffff));
+        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "frosch-preview", img));
+        return new Preview(id, w, h, texH, anim);
     }
 
     public static void clearPreviews() {
@@ -728,6 +910,7 @@ public final class TextureMixer {
         status = "Building Frosch Mix …";
         Map<String, String> mix = new HashMap<>(FroschConfig.get().textureMix);
         int format = net.minecraft.SharedConstants.getCurrentVersion().packVersion(PackType.CLIENT_RESOURCES).major();
+        Map<String, byte[]> restore = itemDefsToRestore(mix);
         Thread t = new Thread(() -> {
             int count = 0;
 
@@ -749,26 +932,22 @@ public final class TextureMixer {
                 for (Category c : CATEGORIES) {
                     String style = mix.get(c.id());
                     if (style == null || style.equals("vanilla")) continue;
-                    if (style.equals("frog")) {
-                        Path out = assets.resolve("textures/item/totem_of_undying.png");
-                        Files.createDirectories(out.getParent());
-                        try (NativeImage img = frogTotem()) {
-                            img.writeToFile(out);
-                        }
-                        count++;
-                    } else if (style.startsWith("pack:")) {
-                        String pack = style.substring(5);
-                        Set<String> files = PACK_FILES.get(pack);
-                        if (files == null) continue;
-                        for (String f : files) {
-                            if (!c.files().matcher(f).matches()) continue;
-                            byte[] data = readFromPack(pack, f);
-                            if (data == null || sameAsVanilla(f, data)) continue;
-                            Path out = assets.resolve(f);
+                    style = normalize(style);
+                    if (style.startsWith("orig:")) {
+                        Art.Design d = Art.get(style.substring(5));
+                        if (d == null) continue;
+                        for (Map.Entry<String, Px> e : Art.textures(d).entrySet()) {
+                            Path out = assets.resolve(e.getKey());
                             Files.createDirectories(out.getParent());
-                            Files.write(out, data);
+                            try (NativeImage img = toNative(e.getValue())) {
+                                img.writeToFile(out);
+                            }
+                            String meta = Art.meta(e.getKey(), e.getValue());
+                            if (meta != null) Files.writeString(assets.resolve(e.getKey() + ".mcmeta"), meta, StandardCharsets.UTF_8);
                             count++;
                         }
+                    } else if (style.startsWith("pack:")) {
+                        count += copyPack(c, style.substring(5), assets);
                     } else if (style.startsWith("sun:")) {
                         Path out = assets.resolve("textures/environment/celestial/sun.png");
                         Files.createDirectories(out.getParent());
@@ -779,6 +958,11 @@ public final class TextureMixer {
                     } else if (style.startsWith("tint:") || style.startsWith("grad:") || style.startsWith("fx:")) {
                         count += tintVanilla(c, style, assets);
                     }
+                }
+                for (Map.Entry<String, byte[]> e : restore.entrySet()) {
+                    Path out = assets.resolve(e.getKey());
+                    Files.createDirectories(out.getParent());
+                    Files.write(out, e.getValue());
                 }
                 final int files = count;
 
@@ -804,13 +988,118 @@ public final class TextureMixer {
         t.start();
     }
 
+    /**
+     * Some packs swap the item definition (items/potion.json and so on) or the item model (a 3D
+     * totem in models/item/totem_of_undying.json) for their own, so a Frosch original drawn for that
+     * item would never be used. For those items Frosch Mix puts the game's own file back on top. Only
+     * files changed by resource packs of the player are restored, and only for items the player gave
+     * a Frosch original. A changed model that still uses the item's texture (a smaller totem) stays.
+     */
+    private static Map<String, byte[]> itemDefsToRestore(Map<String, String> mix) {
+        Map<String, byte[]> out = new HashMap<>();
+        Minecraft mc = Minecraft.getInstance();
+        for (String style : mix.values()) {
+            style = normalize(style);
+            if (!style.startsWith("orig:")) continue;
+            Art.Design d = Art.get(style.substring(5));
+            if (d == null) continue;
+            for (String path : Art.textures(d).keySet()) {
+                if (!path.startsWith("textures/item/") || !path.endsWith(".png")) continue;
+                String name = path.substring("textures/item/".length(), path.length() - 4);
+                restoreVanilla(mc, "items/" + name + ".json", null, out);
+                restoreVanilla(mc, "models/item/" + name + ".json", "item/" + name + "\"", out);
+            }
+        }
+        return out;
+    }
+
+    /** Puts the game's own file into out when a pack of the player changed it, unless that pack's file contains keepIf. */
+    private static void restoreVanilla(Minecraft mc, String path, String keepIf, Map<String, byte[]> out) {
+        Identifier id = Identifier.withDefaultNamespace(path);
+        Resource top = null;
+        for (Resource r : mc.getResourceManager().getResourceStack(id)) {
+            if (!r.sourcePackId().equals(MIX_ID)) top = r;
+        }
+        if (top == null || !top.sourcePackId().startsWith("file/")) return;
+        IoSupplier<InputStream> in = mc.getVanillaPackResources().getResource(PackType.CLIENT_RESOURCES, id);
+        if (in == null) return;
+        try {
+            if (keepIf != null) {
+                try (InputStream s = top.open()) {
+                    if (new String(s.readAllBytes(), StandardCharsets.UTF_8).contains(keepIf)) return;
+                }
+            }
+            try (InputStream s = in.get()) {
+                out.put(path, s.readAllBytes());
+            }
+        } catch (IOException e) {
+            FroschClient.LOG.debug("Konnte {} nicht lesen", path);
+        }
+    }
+
+    /** A quoted model or texture ref in a model or item file, like "minecraft:item/smaller_util". */
+    private static final Pattern REF = Pattern.compile("\"(?:minecraft:)?((?:item|block|entity|misc|gui)/[a-z0-9_./-]+)\"");
+
+    /**
+     * Copies the files of one category from a pack. Models and textures they point to that only this
+     * pack has (a "smaller_util" parent model of a small totem) come along under a name with the
+     * category in it, so two packs with different files of the same name cannot overwrite each other.
+     */
+    private static int copyPack(Category c, String pack, Path assets) throws IOException {
+        Set<String> files = PACK_FILES.get(pack);
+        if (files == null) return 0;
+        ArrayDeque<String> todo = new ArrayDeque<>();
+        Map<String, String> target = new HashMap<>(); // path in the pack -> path in Frosch Mix
+        for (String f : files) {
+            if (c.files().matcher(f).matches()) {
+                todo.add(f);
+                target.put(f, f);
+            }
+        }
+        int count = 0;
+        while (!todo.isEmpty()) {
+            String f = todo.poll();
+            byte[] data = readFromPack(pack, f);
+            boolean part = !target.get(f).equals(f);
+            if (data == null || !part && sameAsVanilla(f, data)) continue;
+            if (f.endsWith(".json")) data = linkParts(c, files, data, todo, target);
+            Path out = assets.resolve(target.get(f));
+            Files.createDirectories(out.getParent());
+            Files.write(out, data);
+            count++;
+        }
+        return count;
+    }
+
+    /** Points the refs of a model or item file at the renamed copies of the pack's own parts and queues those parts. */
+    private static byte[] linkParts(Category c, Set<String> files, byte[] data, ArrayDeque<String> todo, Map<String, String> target) {
+        Matcher m = REF.matcher(new String(data, StandardCharsets.UTF_8));
+        StringBuilder sb = new StringBuilder();
+        while (m.find()) {
+            String ref = m.group(1);
+            int slash = ref.lastIndexOf('/') + 1;
+            String copy = ref.substring(0, slash) + "frosch_" + c.id() + "_" + ref.substring(slash);
+            boolean own = false;
+            for (String[] kind : new String[][]{{"models/", ".json"}, {"textures/", ".png"}, {"textures/", ".png.mcmeta"}}) {
+                String partPath = kind[0] + ref + kind[1];
+                if (!files.contains(partPath) || c.files().matcher(partPath).matches() || vanilla(partPath) != null) continue;
+                own = true;
+                if (target.putIfAbsent(partPath, kind[0] + copy + kind[1]) == null) todo.add(partPath);
+            }
+            m.appendReplacement(sb, Matcher.quoteReplacement(own ? "\"" + copy + "\"" : m.group()));
+        }
+        m.appendTail(sb);
+        return sb.toString().getBytes(StandardCharsets.UTF_8);
+    }
+
     private static int tintVanilla(Category c, String style, Path assets) {
         int[] count = {0};
         var vanilla = Minecraft.getInstance().getVanillaPackResources();
         String root = c.preview().substring(0, c.preview().indexOf('/', "textures/".length()) + 1);
         vanilla.listResources(PackType.CLIENT_RESOURCES, "minecraft", root.substring(0, root.length() - 1), (id, sup) -> {
             String path = id.getPath();
-            if (!path.endsWith(".png") || !c.files().matcher(path).matches()) return;
+            // shield/ holds the banner pattern masks: colored, every banner on a shield would turn that color
+            if (!path.endsWith(".png") || !c.files().matcher(path).matches() || path.startsWith("textures/entity/shield/")) return;
             try (InputStream in = sup.get(); NativeImage img = NativeImage.read(in)) {
                 applyColorStyle(img, style);
                 Path out = assets.resolve(path);

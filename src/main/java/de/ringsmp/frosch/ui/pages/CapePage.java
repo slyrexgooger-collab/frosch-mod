@@ -19,12 +19,25 @@ public class CapePage extends Page {
         y = Gfx.wrap(g, "Only you can see it: in F5, in your inventory and on your elytra. Nothing is sent to the server, "
                 + "other players see you as normal.", x1 + 2, y + 2, w() - 4, Gfx.DIM) + 6;
         y = Ui.section(g, x1, y, w(), "Styles");
+        y = tiles(g, y, 0, Cape.OWN);
+        String link = "\"Theme color\" follows your accent color in Settings ›";
+        boolean hover = Ui.over(x1, y, x1 + Gfx.smallWidth(link) + 4, y + 10);
+        Gfx.small(g, link, x1 + 2, y + 2, hover ? Gfx.ACCENT : Gfx.DIM);
+        Ui.hit(x1, y, x1 + Gfx.smallWidth(link) + 4, y + 10, () -> s.open(Module.SETTINGS));
+        y = Ui.section(g, x1, y + 20, w(), "Crew capes");
+        y = Gfx.wrap(g, "Animated capes by Slyrex & friends. The one you wear moves.", x1 + 2, y + 2, w() - 4, Gfx.DIM) + 6;
+        return tiles(g, y, Cape.OWN, Cape.STYLES.length);
+    }
+
+    /** A tile for each style from (inclusive) to to (exclusive); returns the y below them. */
+    private int tiles(GuiGraphics g, int y, int from, int to) {
+        FroschConfig c = FroschConfig.get();
         int n = Cape.STYLES.length;
-        int cols = Math.max(2, Math.min(n, (w() + 6) / 92));
+        int cols = Math.max(2, (w() + 6) / 92);
         int tw = (w() - 6 * (cols - 1)) / cols, th = 104;
-        for (int i = 0; i < n; i++) {
+        for (int i = from; i < to; i++) {
             final int idx = i;
-            int tx = x1 + (i % cols) * (tw + 6), ty = y + (i / cols) * (th + 6);
+            int tx = x1 + ((i - from) % cols) * (tw + 6), ty = y + ((i - from) / cols) * (th + 6);
             boolean sel = Math.floorMod(c.capeStyle, n) == i;
             boolean hover = Ui.over(tx, ty, tx + tw, ty + th);
             float a = Gfx.anim("cape:" + i, hover ? 1f : 0f, 18f);
@@ -46,11 +59,6 @@ public class CapePage extends Page {
                 FroschConfig.save();
             });
         }
-        y += ((n + cols - 1) / cols) * (th + 6) + 2;
-        String link = "\"Theme color\" follows your accent color in Settings ›";
-        boolean hover = Ui.over(x1, y, x1 + Gfx.smallWidth(link) + 4, y + 10);
-        Gfx.small(g, link, x1 + 2, y + 2, hover ? Gfx.ACCENT : Gfx.DIM);
-        Ui.hit(x1, y, x1 + Gfx.smallWidth(link) + 4, y + 10, () -> s.open(Module.SETTINGS));
-        return y + 14;
+        return y + ((to - from + cols - 1) / cols) * (th + 6) + 2;
     }
 }

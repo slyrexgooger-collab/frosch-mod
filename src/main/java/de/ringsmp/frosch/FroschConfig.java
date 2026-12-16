@@ -196,8 +196,8 @@ public final class FroschConfig {
     public boolean giveawayAutoJoin = true;
     /** Adresse des Giveaway-Servers (Cloudflare Worker), ohne / am Ende. */
     public String giveawayServer = "https://frosch-giveaway.slyrexgooger.workers.dev";
-    /** Teilnahme nur, wenn die Serveradresse dieses Wort enthält. */
-    public String giveawayServerMatch = "ringsmp";
+    /** Teilnahme nur, wenn Adresse, Name in der Serverliste oder Beschreibung eines dieser Wörter enthält (Komma-Liste, Leer- und Sonderzeichen zählen nicht). */
+    public String giveawayServerMatch = "ringsmp,ringmc";
     /** Tage, an denen man schon drin ist: "datum:uuid". */
     public List<String> giveawayJoined = new ArrayList<>();
     /** Optional: Befehl, den der Teilnehmen-Knopf sendet, z. B. "giveaway join" (ohne /). Leer = kein Knopf. */
@@ -277,7 +277,7 @@ public final class FroschConfig {
         if (c.customEmotes == null) c.customEmotes = d.customEmotes;
         if (c.giveawayInfo == null || c.giveawayInfo.startsWith("Sei zur Ziehung") || c.giveawayInfo.startsWith("Be online on RingSmp")) c.giveawayInfo = d.giveawayInfo;
         if (c.giveawayServer == null || c.giveawayServer.isBlank()) c.giveawayServer = d.giveawayServer;
-        if (c.giveawayServerMatch == null) c.giveawayServerMatch = d.giveawayServerMatch;
+        if (c.giveawayServerMatch == null || c.giveawayServerMatch.equals("ringsmp")) c.giveawayServerMatch = d.giveawayServerMatch;
         if (c.giveawayJoined == null) c.giveawayJoined = d.giveawayJoined;
         if (c.colorFrom == null) c.colorFrom = d.colorFrom;
         if (c.colorTo == null) c.colorTo = d.colorTo;

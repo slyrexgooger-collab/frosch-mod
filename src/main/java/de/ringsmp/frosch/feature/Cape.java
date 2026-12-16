@@ -9,16 +9,29 @@ import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerSkin;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
+import java.util.stream.Stream;
 
 /**
  * The Frosch cape: drawn on your PC from code, only you can see it (F5, inventory).
  * It also colors your elytra. Nothing is sent to the server.
+ * After the mod's own styles come the animated crew capes by Slyrex and friends.
  */
 public final class Cape {
-    public static final String[] STYLES = {"Frog", "Lily pad", "Slyrex", "Theme color", "Midnight", "Sunset"};
+    /** Crew capes in crew/capes/&lt;name&gt;.png: 36 frames of 80x128, one below the other. */
+    private static final String[] CREW = {"aurora", "black_sun", "blood_torii", "cherry_hill", "contour", "crimson", "daydream",
+            "dragon_eye", "final_cut", "great_wave", "haunted_night", "last_crossing", "last_ronin", "lighthouse", "moon_wolf",
+            "pumpkin_king", "red_thunder", "silent_night", "snake_blade", "summer_sky", "the_duel", "three_cranes", "tornado_night", "vortex"};
+    /** Number of styles the mod draws itself; the crew capes follow. */
+    public static final int OWN = 6;
+    public static final String[] STYLES = Stream.concat(Stream.of("Frog", "Lily pad", "Slyrex", "Theme color", "Midnight", "Sunset"),
+            Arrays.stream(CREW).map(Cape::title)).toArray(String[]::new);
+    private static final int FW = 80, FH = 128;
     private static final Map<String, ClientAsset.Texture> CACHE = new HashMap<>();
     private static final Map<String, Identifier> PREVIEW = new HashMap<>();
 
@@ -56,9 +69,101 @@ public final class Cape {
         Minecraft mc = Minecraft.getInstance();
         if (!mc.isSameThread()) return null;
         id = FroschClient.id("cape/" + key.toLowerCase(java.util.Locale.ROOT));
-        mc.getTextureManager().register(id, new DynamicTexture(() -> "frosch-cape", paint(style)));
+        NativeImage img = style >= OWN ? crewImage(style - OWN) : paint(style);
+        mc.getTextureManager().register(id, new DynamicTexture(() -> "frosch-cape", img != null ? img : paint(0)));
         PREVIEW.put(key, id);
         return id;
+    }
+
+    // ---------- crew capes ----------
+
+    /** The crew cape being played and its frames. */
+    private static int animStyle = -1, frame;
+    private static NativeImage strip;
+
+    /** Plays the worn crew cape: called every 2 ticks (10 frames a second) on the render thread. */
+    public static void tick() {
+        FroschConfig c = FroschConfig.get();
+        int style = Math.floorMod(c.capeStyle, STYLES.length);
+        if (!c.capeEnabled || style < OWN) return;
+        Identifier id = textureId(style);
+        if (id == null || !(Minecraft.getInstance().getTextureManager().getTexture(id) instanceof DynamicTexture tex) || tex.getPixels() == null) return;
+        if (style != animStyle) {
+            if (strip != null) strip.close();
+            strip = readStrip(style - OWN);
+            animStyle = style;
+        }
+        if (strip == null || strip.getHeight() < FH) return;
+        frame = (frame + 1) % (strip.getHeight() / FH);
+        drawCrew(tex.getPixels(), strip, frame);
+        tex.upload();
+    }
+
+    /** "the_duel" -> "The Duel" */
+    private static String title(String name) {
+        StringBuilder sb = new StringBuilder();
+        for (String w : name.split("_")) sb.append(sb.isEmpty() ? "" : " ").append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+        return sb.toString();
+    }
+
+    private static NativeImage readStrip(int crew) {
+        try (InputStream in = Cape.class.getResourceAsStream("/crew/capes/" + CREW[crew] + ".png")) {
+            return in == null ? null : NativeImage.read(in);
+        } catch (IOException e) {
+            FroschClient.LOG.warn("Crew-Cape {} nicht lesbar", CREW[crew]);
+            return null;
+        }
+    }
+
+    /** A 512x256 cape (8 pixels per cape pixel) with the first frame of a crew cape, or null if it is missing. */
+    private static NativeImage crewImage(int crew) {
+        NativeImage s = readStrip(crew);
+        if (s == null) return null;
+        NativeImage img = new NativeImage(512, 256, true);
+        long r = 0, g = 0, b = 0;
+        for (int y = 0; y < FH; y++) {
+            for (int x = 0; x < FW; x++) {
+                int p = s.getPixel(x, y);
+                r += p >> 16 & 255;
+                g += p >> 8 & 255;
+                b += p & 255;
+            }
+        }
+        long n = 2L * FW * FH; // half the average: a dark color for the elytra edges
+        img.fillRect(176, 0, 192, 176, 0xFF000000 | (int) (r / n) << 16 | (int) (g / n) << 8 | (int) (b / n));
+        drawCrew(img, s, 0);
+        s.close();
+        return img;
+    }
+
+    /** Draws frame f of a crew cape: the back of the cape, a darker inside, the edges and both elytra wings. */
+    private static void drawCrew(NativeImage img, NativeImage s, int f) {
+        int top = f * FH;
+        for (int y = 0; y < FH; y++) {
+            for (int x = 0; x < FW; x++) {
+                int p = s.getPixel(x, top + y);
+                img.setPixel(8 + x, 8 + y, p);
+                img.setPixel(96 + x, 8 + y, 0xFF000000 | (p >> 1 & 0x7F7F7F));
+            }
+        }
+        for (int i = 0; i < 8; i++) {
+            for (int x = 0; x < FW; x++) {
+                img.setPixel(8 + x, i, s.getPixel(x, top));
+                img.setPixel(88 + x, i, s.getPixel(x, top + FH - 1));
+            }
+            for (int y = 0; y < FH; y++) {
+                img.setPixel(i, 8 + y, s.getPixel(0, top + y));
+                img.setPixel(88 + i, 8 + y, s.getPixel(FW - 1, top + y));
+            }
+        }
+        // elytra wings (24,2) and (36,2), 10x20 each: the frame stretched to fit
+        for (int y = 0; y < 160; y++) {
+            for (int x = 0; x < FW; x++) {
+                int p = s.getPixel(x, top + y * FH / 160);
+                img.setPixel(192 + x, 16 + y, p);
+                img.setPixel(288 + x, 16 + y, p);
+            }
+        }
     }
 
     // ---------- drawing ----------

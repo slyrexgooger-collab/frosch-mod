@@ -1,6 +1,9 @@
 package de.ringsmp.frosch;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import de.ringsmp.frosch.feature.AhPrices;
+import de.ringsmp.frosch.feature.Cape;
+import de.ringsmp.frosch.feature.CustomSky;
 import de.ringsmp.frosch.feature.Crosshair;
 import de.ringsmp.frosch.feature.Emotes;
 import de.ringsmp.frosch.feature.Keystrokes;
@@ -59,6 +62,7 @@ public final class FroschClient implements ClientModInitializer {
     public void onInitializeClient() {
         FroschConfig.load();
         Gfx.applyTheme();
+        CustomSky.register();
 
         KeyMapping.Category category = KeyMapping.Category.register(id("main"));
         openKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
@@ -83,6 +87,7 @@ public final class FroschClient implements ClientModInitializer {
         ClientSendMessageEvents.MODIFY_CHAT.register(Emotes::apply);
 
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
+            AhPrices.tooltip(stack, lines);
             if (!FroschConfig.get().itemInfo || !stack.isDamageableItem()) return;
             int max = stack.getMaxDamage();
             int left = max - stack.getDamageValue();
@@ -97,6 +102,8 @@ public final class FroschClient implements ClientModInitializer {
                 if (mc.screen == null) mc.setScreen(new FroschScreen());
             }
             tickCounter++;
+            if (tickCounter % 2 == 0) Cape.tick();
+            if (tickCounter % 5 == 0) AhPrices.tick(mc);
             if (tickCounter % 10 == 0) Warnings.tick(mc);
             if (tickCounter % 20 == 0) {
                 checkReminders(mc);

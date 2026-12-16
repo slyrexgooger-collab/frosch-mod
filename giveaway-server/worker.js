@@ -102,10 +102,17 @@ async function handleJoin(request, env) {
   let realName = name;
   if (c.verify) {
     if (!/^[0-9a-f]{40}$/.test(serverId)) return json({ ok: false, reason: "bad_request" }, 400);
-    const res = await fetch(
-      `https://sessionserver.mojang.com/session/minecraft/hasJoined?username=${encodeURIComponent(name)}&serverId=${serverId}`,
-    );
-    if (res.status !== 200) return json({ ok: false, reason: "not_verified" }, 403);
+    const check = `https://sessionserver.mojang.com/session/minecraft/hasJoined?username=${encodeURIComponent(name)}&serverId=${serverId}`;
+    let res = await fetch(check, { headers: { "User-Agent": "FroschGiveaway/1.0" } });
+    // 204 = Mojang does not know this login. Anything else but 200 (rate limit, outage) is tried twice more.
+    for (let i = 0; i < 2 && res.status !== 200 && res.status !== 204; i++) {
+      await new Promise((r) => setTimeout(r, 1500));
+      res = await fetch(check, { headers: { "User-Agent": "FroschGiveaway/1.0" } });
+    }
+    if (res.status !== 200) {
+      console.log(`not verified: ${name} mojang=${res.status}`);
+      return json({ ok: false, reason: res.status === 204 ? "not_verified" : `mojang_${res.status}` }, 403);
+    }
     const profile = await res.json();
     uuid = profile.id;
     realName = profile.name;
