@@ -16,7 +16,6 @@ import de.ringsmp.frosch.ui.pages.LooksPage;
 import de.ringsmp.frosch.ui.pages.MapArtPage;
 import de.ringsmp.frosch.ui.pages.MessagesPage;
 import de.ringsmp.frosch.ui.pages.MixerPage;
-import de.ringsmp.frosch.ui.pages.MoneyPage;
 import de.ringsmp.frosch.ui.pages.PacksPage;
 import de.ringsmp.frosch.ui.pages.ParticlesPage;
 import de.ringsmp.frosch.ui.pages.RulesPage;
@@ -53,7 +52,6 @@ public enum Module {
     TPA("TPA guard", "Warns about requests from strangers", Cat.CHAT, Items.ENDER_PEARL, TpaPage::new, false),
 
     GIVEAWAY("Giveaway", "Daily 10m for Frosch Mod players", Cat.EXTRAS, Items.GOLD_INGOT, GiveawayPage::new, false),
-    MONEY("Money tracker", "Earned and spent, from chat", Cat.EXTRAS, Items.EMERALD, MoneyPage::new, false),
     MAPART("Map art", "Turn an image into a block list", Cat.EXTRAS, Items.FILLED_MAP, MapArtPage::new, false),
     CALC("Calculator", "Calculate with k, m and b", Cat.EXTRAS, Items.GOLD_NUGGET, CalcPage::new, false),
     TODOS("To-dos", "Your tasks with check marks", Cat.EXTRAS, Items.BOOK, TodosPage::new, false),
@@ -108,7 +106,6 @@ public enum Module {
             case MIXER -> !c.textureMix.isEmpty();
             case CHAT -> c.secondChat || c.adBlock || c.mentions;
             case LOOKS -> c.hitColorEnabled || c.totemColors > 0 || c.skyEnabled;
-            case MONEY -> c.moneyTracker;
             case EMOTES -> c.emotes;
             default -> null;
         };

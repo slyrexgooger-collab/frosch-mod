@@ -20,6 +20,7 @@ Get the latest `.jar` from the [Releases](../../releases) page.
 
 - Giveaway: players who join RingSmp with the old address `valeqs.de` are now entered too.
   Before, the mod did not recognize that address and nobody using it was counted.
+- The money tracker is removed.
 
 ## New in 2.1
 
@@ -98,7 +99,7 @@ Get the latest `.jar` from the [Releases](../../releases) page.
 - TPA guard: warns about teleport requests from strangers
 
 **Extras**
-- Money tracker (from chat messages), map art planner, calculator with k/m/b, to-dos, server rules
+- Map art planner, calculator with k/m/b, to-dos, server rules
 - Daily 10m giveaway from December 14 to 24, only for Frosch Mod players: you are entered
   automatically once a day when you play on RingSmp, the winner is drawn automatically
   (server code in `giveaway-server/`, with a password-protected overview at `/admin`)

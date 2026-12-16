@@ -30,7 +30,6 @@ public class HudPage extends Page {
         yl = Ui.toggle(g, x1, yl, half, "Totem counter", c.hudTotems, v -> c.hudTotems = v);
         yl = Ui.toggle(g, x1, yl, half, "Armor", c.hudArmor, v -> c.hudArmor = v);
         yl = Ui.toggle(g, x1, yl, half, "Giveaway countdown", c.hudGiveaway, v -> c.hudGiveaway = v);
-        yl = Ui.toggle(g, x1, yl, half, "Money this session", c.moneyHud, v -> c.moneyHud = v);
         if (c.hudX < 0) {
             yl = Ui.cycle(g, x1, yl, half, "Corner", CORNERS[Math.floorMod(c.hudCorner, 4)],
                     () -> c.hudCorner = (Math.floorMod(c.hudCorner, 4) + 1) % 4);

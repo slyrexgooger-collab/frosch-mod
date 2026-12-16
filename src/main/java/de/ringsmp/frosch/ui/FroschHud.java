@@ -3,7 +3,6 @@ package de.ringsmp.frosch.ui;
 import de.ringsmp.frosch.FroschConfig;
 import de.ringsmp.frosch.Giveaway;
 import de.ringsmp.frosch.feature.Kits;
-import de.ringsmp.frosch.feature.Money;
 import de.ringsmp.frosch.feature.Warnings;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -18,12 +17,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Glass HUD panel: FPS, position, time, totems, giveaway, money, kit and armor. */
+/** Glass HUD panel: FPS, position, time, totems, giveaway, kit and armor. */
 public final class FroschHud {
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
     private static final ItemStack FPS = new ItemStack(Items.REDSTONE), XYZ = new ItemStack(Items.COMPASS),
             TIME = new ItemStack(Items.CLOCK), TOTEM = new ItemStack(Items.TOTEM_OF_UNDYING),
-            MONEY = new ItemStack(Items.EMERALD), KIT = new ItemStack(Items.CHEST), GIFT = new ItemStack(Items.GOLD_INGOT);
+            KIT = new ItemStack(Items.CHEST), GIFT = new ItemStack(Items.GOLD_INGOT);
 
     private record Row(ItemStack icon, String label, String value, int color) {
     }
@@ -50,10 +49,6 @@ public final class FroschHud {
         if (c.hudTotems) {
             String v = Warnings.totemCount + (Warnings.ownTotemPops > 0 ? "  · " + Warnings.ownTotemPops + " popped" : "");
             rows.add(new Row(TOTEM, "Totems", v, Warnings.totemCount > 0 ? Gfx.TEXT : Gfx.RED));
-        }
-        if (c.moneyHud && c.moneyTracker) {
-            double net = Money.sessionIn - Money.sessionOut;
-            rows.add(new Row(MONEY, "Session", (net >= 0 ? "+" : "") + Money.fmt(net), net >= 0 ? Gfx.ACCENT : Gfx.RED));
         }
         List<Kits.Missing> missing = List.of();
         if (c.kitHud && c.kits.containsKey(c.activeKit)) {

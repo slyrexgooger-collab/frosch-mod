@@ -3,7 +3,7 @@
   "id": "froschmod",
   "version": "${version}",
   "name": "Frosch Mod",
-  "description": "The Frosch Mod for RingSmp: glass menu with sidebar and color themes, starter packs from Modrinth with one-click looks, texture mixer, keystrokes with CPS, block outline, a cape only you can see, custom crosshair, hit color, totem and sky colors, second chat window, private messages, ad filter, color codes, emotes, fight kits, money tracker, map art helper, armor warnings, TPA guard, movable HUD, calculator, to-dos and the daily 10m giveaway from Dec 14 to Dec 24. Client only, no macros, radar or other forbidden features.",
+  "description": "The Frosch Mod for RingSmp: glass menu with sidebar and color themes, starter packs from Modrinth with one-click looks, texture mixer, keystrokes with CPS, block outline, a cape only you can see, custom crosshair, hit color, totem and sky colors, second chat window, private messages, ad filter, color codes, emotes, fight kits, map art helper, armor warnings, TPA guard, movable HUD, calculator, to-dos and the daily 10m giveaway from Dec 14 to Dec 24. Client only, no macros, radar or other forbidden features.",
   "authors": ["Slyrex"],
   "license": "All-Rights-Reserved",
   "icon": "assets/froschmod/icon.png",

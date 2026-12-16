@@ -157,24 +157,6 @@ public final class FroschConfig {
     public String activeKit = "";
     public boolean kitHud = true;
 
-    // ---------- Money tracker ----------
-    public boolean moneyTracker = true;
-    public boolean moneyHud = false;
-    public List<String> moneyPatternsIn = new ArrayList<>(List.of(
-            "^\\$?(?<amount>[0-9][0-9.,]*[kKmMbB]?) has been added to your account",
-            "^You (?:have )?received \\$?(?<amount>[0-9][0-9.,]*[kKmMbB]?)",
-            "^You sold .* for \\$?(?<amount>[0-9][0-9.,]*[kKmMbB]?)",
-            "^\\$?(?<amount>[0-9][0-9.,]*[kKmMbB]?) wurden? (?:deinem Konto gutgeschrieben|zu deinem Konto hinzugefügt)",
-            "^Du hast \\$?(?<amount>[0-9][0-9.,]*[kKmMbB]?)\\$? von .* erhalten"));
-    public List<String> moneyPatternsOut = new ArrayList<>(List.of(
-            "^\\$?(?<amount>[0-9][0-9.,]*[kKmMbB]?) has been taken from your account",
-            "^You (?:have )?(?:paid|sent) \\$?(?<amount>[0-9][0-9.,]*[kKmMbB]?)",
-            "^\\$?(?<amount>[0-9][0-9.,]*[kKmMbB]?) wurden? von deinem Konto abgezogen",
-            "^Du hast \\$?(?<amount>[0-9][0-9.,]*[kKmMbB]?)\\$? an .* (?:gezahlt|gesendet|überwiesen)"));
-    /** date (yyyy-mm-dd) -> amount */
-    public Map<String, Double> moneyEarned = new LinkedHashMap<>();
-    public Map<String, Double> moneySpent = new LinkedHashMap<>();
-
     // ---------- Emotes ----------
     public boolean emotes = true;
     public Map<String, String> customEmotes = new LinkedHashMap<>();
@@ -270,10 +252,6 @@ public final class FroschConfig {
         if (c.msgCommand == null) c.msgCommand = d.msgCommand;
         if (c.kits == null) c.kits = d.kits;
         if (c.activeKit == null) c.activeKit = "";
-        if (c.moneyPatternsIn == null) c.moneyPatternsIn = d.moneyPatternsIn;
-        if (c.moneyPatternsOut == null) c.moneyPatternsOut = d.moneyPatternsOut;
-        if (c.moneyEarned == null) c.moneyEarned = d.moneyEarned;
-        if (c.moneySpent == null) c.moneySpent = d.moneySpent;
         if (c.customEmotes == null) c.customEmotes = d.customEmotes;
         if (c.giveawayInfo == null || c.giveawayInfo.startsWith("Sei zur Ziehung") || c.giveawayInfo.startsWith("Be online on RingSmp")) c.giveawayInfo = d.giveawayInfo;
         if (c.giveawayServer == null || c.giveawayServer.isBlank()) c.giveawayServer = d.giveawayServer;

@@ -60,7 +60,6 @@ public final class ChatFeatures {
         String plain = ChatFormatting.stripFormatting(message.getString());
         if (plain == null || plain.isEmpty() || plain.startsWith("[Frosch]")) return false;
 
-        Money.onChat(plain);
         if (c.adBlock && containsAny(plain, c.adWords)) return true;
 
         if (c.tpaGuard) checkTpa(plain);
