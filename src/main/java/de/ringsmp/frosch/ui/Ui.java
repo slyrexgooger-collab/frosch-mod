@@ -126,7 +126,7 @@ public final class Ui {
 
     public static void sound() {
         if (!FroschConfig.get().uiSounds) return;
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, 0.22f));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f, 0.22f));
     }
 
     public static void tooltip(String text) {
@@ -350,7 +350,7 @@ public final class Ui {
     public static void field(GuiGraphicsExtractor g, EditBox b, int x, int y, int w) {
         if (b == null) return;
         boolean visible = clipY1 < 0 || (y >= clipY1 && y + 18 <= clipY2);
-        b.visible = visible;
+        b.setVisible(visible);
         b.setX(x + 8);
         b.setY(y + 5);
         b.setWidth(w - 16);

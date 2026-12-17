@@ -5,7 +5,6 @@ import de.ringsmp.frosch.ui.FroschScreen;
 import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.HudEditorScreen;
 import de.ringsmp.frosch.ui.HudLayout;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -47,7 +46,7 @@ public final class Keystrokes {
         return HudLayout.place(c.keysX, c.keysY, width(), height(), sw, sh, sw - width() - 5, 54);
     }
 
-    public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+    public static void render(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         if (!FroschConfig.get().keystrokes || mc.gui.hud.isHidden() || mc.player == null) return;
         if (mc.gui.screen() instanceof FroschScreen || mc.gui.screen() instanceof HudEditorScreen) return;

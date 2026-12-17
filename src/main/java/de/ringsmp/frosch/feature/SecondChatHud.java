@@ -2,7 +2,6 @@ package de.ringsmp.frosch.feature;
 
 import de.ringsmp.frosch.FroschConfig;
 import de.ringsmp.frosch.ui.Gfx;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -20,7 +19,7 @@ public final class SecondChatHud {
     private SecondChatHud() {
     }
 
-    public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+    public static void render(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         if (!FroschConfig.get().secondChat || mc.gui.hud.isHidden() || ChatFeatures.SECOND_CHAT.isEmpty()) return;
         boolean open = mc.gui.screen() instanceof ChatScreen;

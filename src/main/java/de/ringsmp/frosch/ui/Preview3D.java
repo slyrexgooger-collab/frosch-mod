@@ -4,7 +4,7 @@ import de.ringsmp.frosch.feature.TextureMixer;
 import de.ringsmp.frosch.feature.TextureMixer.Category;
 import de.ringsmp.frosch.feature.TextureMixer.Preview;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3x2f;
 
@@ -204,7 +204,7 @@ public final class Preview3D {
             }
             g.pose().pushMatrix();
             g.pose().mul(new Matrix3x2f(ex / f.w, ey / f.w, fx / f.h, fy / f.h, ax, ay));
-            g.blit(RenderPipelines.GUI_TEXTURED, f.tex, 0, 0, flip ? f.u + f.w : f.u, f.v, f.w, f.h, flip ? -f.w : f.w, f.h,
+            g.blit(GuiPipeline.TEXTURED, f.tex, 0, 0, flip ? f.u + f.w : f.u, f.v, f.w, f.h, flip ? -f.w : f.w, f.h,
                     f.texW, f.texH, f.color);
             g.pose().popMatrix();
         }

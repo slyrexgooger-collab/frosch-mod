@@ -48,13 +48,14 @@ public class HudEditorScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
-        if (minecraft != null && minecraft.level == null) extractPanorama(g, delta);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        if (minecraft != null && minecraft.level == null) extractPanorama(g);
         g.fill(0, 0, width, height, 0x38000000);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(), my = g.mouseY();
         FroschConfig c = FroschConfig.get();
         // positions
         FroschHud.Layout l = minecraft != null ? FroschHud.build(minecraft) : null;
@@ -95,7 +96,7 @@ public class HudEditorScreen extends Screen {
         String hint = "Drag the boxes with the mouse · Esc = done";
         Gfx.boldCentered(g, "Move HUD", width / 2, height / 2 - 22, Gfx.TEXT);
         Gfx.textCentered(g, hint, width / 2, height / 2 - 8, Gfx.MUTED);
-        super.extractRenderState(g, mx, my, delta);
+        super.extractRenderState(g);
     }
 
     private void frame(GuiGraphicsExtractor g, int x, int y, int w, int h, String label, boolean on, int mx, int my, boolean active) {

@@ -4,12 +4,10 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.renderpearl.api.pipeline.BlendFactor;
-import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
@@ -22,8 +20,10 @@ import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.texture.TextureResources;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.Resource;
@@ -284,7 +284,7 @@ public final class CustomSky implements ResourceManagerReloadListener {
     // ---------- drawing ----------
 
     private static RenderPipeline pipeline(String name, BlendFunction blend) {
-        return RenderPipelines.register(RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+        return RenderPipelines.dynamicPipeline(name, "frosch_sky", n -> RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
                 .withBindGroupLayout(BindGroupLayouts.PROJECTION)
                 .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
                 .withLocation(FroschClient.id("pipeline/sky_" + name))
@@ -328,7 +328,7 @@ public final class CustomSky implements ResourceManagerReloadListener {
             };
             GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(mv, mod, new Vector3f(), new Matrix4f());
             pass.pushDebugGroup(() -> "Frosch sky");
-            pass.setPipeline(RenderSystem.getCompiledPipeline(Pipes.ALL[l.blend()]));
+            pass.setPipeline(RenderSystem.getCompiledPipeline(Pipes.ALL[l.blend()], pass.activeSubpass()));
             pass.setUniform("DynamicTransforms", transform);
             pass.setUniform("Sampler0", l.tex().getTextureView(), l.tex().getSampler());
             pass.setVertexBuffer(0, box.slice());
@@ -368,15 +368,26 @@ public final class CustomSky implements ResourceManagerReloadListener {
     }
 
     /** A sky picture on the graphics card only: smooth and clamped, without a copy in memory. */
-    private static final class SkyTexture extends AbstractTexture {
+    private static final class SkyTexture implements AutoCloseable {
+        private final TextureResources gpu;
+
         SkyTexture(NativeImage img) {
             try (img) {
-                GpuDevice device = RenderSystem.getDevice();
-                texture = device.createTexture(() -> "frosch-sky", 5, GpuFormat.RGBA8_UNORM, img.getWidth(), img.getHeight(), 1, 1);
-                textureView = device.createTextureView(texture);
-                sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-                device.createCommandEncoder().writeToTexture(texture, img);
+                gpu = TextureResources.from2dImage(() -> "frosch-sky", img, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             }
+        }
+
+        GpuTextureView getTextureView() {
+            return gpu.textureView();
+        }
+
+        GpuSampler getSampler() {
+            return gpu.sampler();
+        }
+
+        @Override
+        public void close() {
+            gpu.close();
         }
     }
 }

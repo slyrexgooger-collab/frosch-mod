@@ -8,7 +8,6 @@ import de.ringsmp.frosch.FroschConfig;
 import de.ringsmp.frosch.art.Art;
 import de.ringsmp.frosch.art.Px;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -878,13 +877,13 @@ public final class TextureMixer {
         // animated textures stack square frames: show one at a time
         int h = texH > w && texH % w == 0 ? w : texH;
         Identifier id = FroschClient.id("preview/" + Integer.toHexString(key.hashCode() & 0x7fffffff));
-        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "frosch-preview", img));
+        RuntimeTextures.register(id, "frosch-preview", img);
         return new Preview(id, w, h, texH, anim);
     }
 
     public static void clearPreviews() {
         for (Preview p : PREVIEWS.values()) {
-            if (p != null) Minecraft.getInstance().getTextureManager().release(p.id());
+            if (p != null) RuntimeTextures.release(p.id());
         }
         PREVIEWS.clear();
     }

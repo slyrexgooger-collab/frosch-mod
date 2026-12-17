@@ -2,6 +2,7 @@ package de.ringsmp.frosch.feature;
 
 import de.ringsmp.frosch.FroschClient;
 import de.ringsmp.frosch.FroschConfig;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
@@ -182,7 +183,7 @@ public final class ChatFeatures {
 
     private static void playPing() {
         Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.4f)));
+        mc.execute(() -> mc.getSoundManager().play(SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.EXPERIENCE_ORB_PICKUP), 1.4f, 0.25f)));
     }
 
     // ---------- TPA-Wächter ----------
@@ -233,7 +234,7 @@ public final class ChatFeatures {
 
     private static void warnSound() {
         Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS, 0.6f)));
+        mc.execute(() -> mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS, 0.6f, 0.25f)));
     }
 
     // ---------- Hilfen ----------

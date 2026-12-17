@@ -1,7 +1,6 @@
 package de.ringsmp.frosch.feature;
 
 import de.ringsmp.frosch.FroschConfig;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -21,22 +20,27 @@ public final class Looks {
     public static final int[] COLORS = {0x3DDC84, 0x7FD8B0, 0xFFD166, 0xFF4D5E, 0x7FD8FF, 0xB57FFF, 0xFF8FD1, 0xF4F4F4};
 
     /** Set by the OverlayTexture mixin. */
-    public static DynamicTexture overlay;
+    public static com.mojang.renderpearl.api.textures.GpuTexture overlay;
 
     private Looks() {
     }
 
     /** Rewrites the red hurt overlay rows of the entity overlay texture. */
     public static void applyHitColor() {
-        if (overlay == null || overlay.getPixels() == null) return;
+        if (overlay == null || overlay.isClosed()) return;
         FroschConfig c = FroschConfig.get();
         int color = c.hitColorEnabled
                 ? (Math.max(0, Math.min(255, c.hitColorAlpha)) << 24) | (c.hitColor & 0xFFFFFF)
                 : 0xB2FF0000;
-        for (int y = 0; y < 8; y++) {
-            for (int x = 0; x < 16; x++) overlay.getPixels().setPixel(x, y, color);
+        try (com.mojang.blaze3d.platform.NativeImage pixels = new com.mojang.blaze3d.platform.NativeImage(16, 16, false)) {
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 16; x++) {
+                    // lower half as vanilla: the white flash fading out
+                    pixels.setPixel(x, y, y < 8 ? color : net.minecraft.util.ARGB.white((int) ((1 - x / 15f * 0.75f) * 255)));
+                }
+            }
+            pixels.writeToGpuTexture(com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder(), overlay);
         }
-        overlay.upload();
     }
 
     /** null = keep vanilla colors */

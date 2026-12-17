@@ -22,7 +22,7 @@ public class FroschButton extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
         float a = Gfx.anim("froschButton", isHovered() ? 1f : 0f, 16f);
         int x = getX(), y = getY();
         Gfx.round(g, x, y, x + width, y + height, 6, Gfx.lerpColor(0xB00A100D, 0xE0143220, a));

@@ -79,7 +79,7 @@ public final class FroschClient implements ClientModInitializer {
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
             boolean menu = screen instanceof TitleScreen || (screen instanceof PauseScreen pause && pause.showsPauseMenu());
             if (menu && FroschConfig.get().menuButton) Screens.getWidgets(screen).add(new FroschButton(6, 6, screen));
-            ScreenEvents.afterExtract(screen).register((s, g, mx, my, delta) -> Toasts.render(g));
+            ScreenEvents.afterExtract(screen).register((s, g) -> Toasts.render(g));
         });
         // first start: download the starter packs (once, from Modrinth)
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> {

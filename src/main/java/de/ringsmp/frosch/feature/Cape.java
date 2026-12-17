@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.NativeImage;
 import de.ringsmp.frosch.FroschClient;
 import de.ringsmp.frosch.FroschConfig;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerSkin;
@@ -70,7 +69,7 @@ public final class Cape {
         if (!mc.isSameThread()) return null;
         id = FroschClient.id("cape/" + key.toLowerCase(java.util.Locale.ROOT));
         NativeImage img = style >= OWN ? crewImage(style - OWN) : paint(style);
-        mc.getTextureManager().register(id, new DynamicTexture(() -> "frosch-cape", img != null ? img : paint(0)));
+        RuntimeTextures.register(id, "frosch-cape", img != null ? img : paint(0));
         PREVIEW.put(key, id);
         return id;
     }
@@ -87,7 +86,8 @@ public final class Cape {
         int style = Math.floorMod(c.capeStyle, STYLES.length);
         if (!c.capeEnabled || style < OWN) return;
         Identifier id = textureId(style);
-        if (id == null || !(Minecraft.getInstance().getTextureManager().getTexture(id) instanceof DynamicTexture tex) || tex.getPixels() == null) return;
+        NativeImage pixels = id == null ? null : RuntimeTextures.pixels(id);
+        if (pixels == null) return;
         if (style != animStyle) {
             if (strip != null) strip.close();
             strip = readStrip(style - OWN);
@@ -95,8 +95,8 @@ public final class Cape {
         }
         if (strip == null || strip.getHeight() < FH) return;
         frame = (frame + 1) % (strip.getHeight() / FH);
-        drawCrew(tex.getPixels(), strip, frame);
-        tex.upload();
+        drawCrew(pixels, strip, frame);
+        RuntimeTextures.upload(id);
     }
 
     /** "the_duel" -> "The Duel" */

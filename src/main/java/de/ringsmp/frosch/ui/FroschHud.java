@@ -4,7 +4,6 @@ import de.ringsmp.frosch.FroschConfig;
 import de.ringsmp.frosch.Giveaway;
 import de.ringsmp.frosch.feature.Kits;
 import de.ringsmp.frosch.feature.Warnings;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
@@ -88,7 +87,7 @@ public final class FroschHud {
         return HudLayout.place(c.hudX, c.hudY, l.w(), l.h(), sw, sh, defX, defY);
     }
 
-    public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+    public static void render(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         if (!FroschConfig.get().hudEnabled || mc.gui.hud.isHidden() || mc.player == null) return;
         if (mc.gui.screen() instanceof FroschScreen || mc.gui.screen() instanceof HudEditorScreen) return;

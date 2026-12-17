@@ -59,7 +59,7 @@ public final class Sounds {
     /** Leitet alles an den Original-Sound weiter, nur leiser. */
     private record Scaled(SoundInstance delegate, float factor) implements SoundInstance {
         @Override public Identifier getIdentifier() { return delegate.getIdentifier(); }
-        @Override public WeighedSoundEvents getOrResolve(SoundManager manager) { return delegate.getOrResolve(manager); }
+        @Override public boolean resolveAndSelectSound(SoundManager manager) { return delegate.resolveAndSelectSound(manager); }
         @Override public WeighedSoundEvents getSoundEvent() { return delegate.getSoundEvent(); }
         @Override public Sound getSound() { return delegate.getSound(); }
         @Override public SoundSource getSource() { return delegate.getSource(); }

@@ -7,7 +7,7 @@ import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 
@@ -52,7 +52,7 @@ public class MapArtPage extends Page {
         if (!MapArt.hasPreview) return y;
         int ps = 128;
         Gfx.round(g, x1, y, x1 + ps + 8, y + ps + 8, 6, 0x40000000);
-        g.blit(RenderPipelines.GUI_TEXTURED, MapArt.PREVIEW, x1 + 4, y + 4, 0, 0, ps, ps, 128, 128, 128, 128);
+        g.blit(GuiPipeline.TEXTURED, MapArt.PREVIEW, x1 + 4, y + 4, 0, 0, ps, ps, 128, 128, 128, 128);
         int lx = x1 + ps + 16;
         int colW = (x2 - lx - 6) / 2;
         for (int i = 0; i < MapArt.NEEDS.size(); i++) {

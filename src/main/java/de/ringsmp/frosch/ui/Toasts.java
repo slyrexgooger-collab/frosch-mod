@@ -1,7 +1,6 @@
 package de.ringsmp.frosch.ui;
 
 import de.ringsmp.frosch.FroschConfig;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -35,7 +34,7 @@ public final class Toasts {
     }
 
     /** HUD hook while no screen is open (screens draw toasts on top of themselves). */
-    public static void renderHud(GuiGraphicsExtractor g, DeltaTracker delta) {
+    public static void renderHud(GuiGraphicsExtractor g) {
         if (Minecraft.getInstance().gui.screen() != null) return;
         render(g);
     }

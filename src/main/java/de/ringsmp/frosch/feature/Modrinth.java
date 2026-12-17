@@ -6,7 +6,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 import java.io.IOException;
@@ -143,7 +142,7 @@ public final class Modrinth {
         try {
             NativeImage img = NativeImage.read(png);
             Minecraft.getInstance().execute(() -> {
-                Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "frosch-icon", img));
+                RuntimeTextures.register(id, "frosch-icon", img);
                 done.accept(id);
             });
         } catch (Exception ignored) {

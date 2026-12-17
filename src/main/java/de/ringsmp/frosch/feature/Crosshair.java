@@ -2,7 +2,6 @@ package de.ringsmp.frosch.feature;
 
 import de.ringsmp.frosch.FroschConfig;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -15,9 +14,9 @@ public final class Crosshair {
     }
 
     public static HudElement replace(HudElement original) {
-        return (g, delta) -> {
+        return g -> {
             if (!FroschConfig.get().crosshairCustom) {
-                original.extractRenderState(g, delta);
+                original.extractRenderState(g);
                 return;
             }
             Minecraft mc = Minecraft.getInstance();

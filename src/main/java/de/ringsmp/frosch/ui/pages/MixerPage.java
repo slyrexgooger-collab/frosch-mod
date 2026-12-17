@@ -8,7 +8,7 @@ import de.ringsmp.frosch.ui.Preview3D;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.util.Util;
 
 import java.util.ArrayList;
@@ -195,7 +195,7 @@ public class MixerPage extends Page {
         float s = Math.min(maxW / (float) p.w(), maxH / (float) p.h());
         if (s >= 1) s = (float) Math.floor(s);
         int dw = Math.max(1, Math.round(p.w() * s)), dh = Math.max(1, Math.round(p.h() * s));
-        g.blit(RenderPipelines.GUI_TEXTURED, p.id(), cx - dw / 2, cy - dh / 2, 0, p.v(), dw, dh, p.w(), p.h(), p.w(), p.texH());
+        g.blit(GuiPipeline.TEXTURED, p.id(), cx - dw / 2, cy - dh / 2, 0, p.v(), dw, dh, p.w(), p.h(), p.w(), p.texH());
     }
 
     /** Header, filter and the style tiles between the list and the preview column. */

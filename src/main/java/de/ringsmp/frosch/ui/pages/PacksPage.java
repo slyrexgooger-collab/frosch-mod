@@ -13,7 +13,7 @@ import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
@@ -135,7 +135,7 @@ public class PacksPage extends Page {
         Gfx.outline(g, x1, y, x2, y + h, 7, Gfx.STROKE_SOFT);
         Gfx.round(g, x1 + 5, y + 5, x1 + 29, y + 29, 5, 0x40000000);
         Identifier icon = StarterPacks.icon(p);
-        if (icon != null) g.blit(RenderPipelines.GUI_TEXTURED, icon, x1 + 5, y + 5, 0, 0, 24, 24, 24, 24, 24, 24);
+        if (icon != null) g.blit(GuiPipeline.TEXTURED, icon, x1 + 5, y + 5, 0, 0, 24, 24, 24, 24, 24, 24);
         else g.item(STACKS.computeIfAbsent(p.id(), k -> p.stack()), x1 + 9, y + 9);
 
         int rightW = 112;
@@ -209,7 +209,7 @@ public class PacksPage extends Page {
             Gfx.round(g, tx, ty, tx + tw, ty + th, 7, hover ? Gfx.CARD_HOVER : Gfx.CARD);
             Gfx.outline(g, tx, ty, tx + tw, ty + th, 7, Gfx.STROKE_SOFT);
             Gfx.round(g, tx + 5, ty + 5, tx + 41, ty + 41, 6, 0x40000000);
-            if (hit.icon != null) g.blit(RenderPipelines.GUI_TEXTURED, hit.icon, tx + 7, ty + 7, 0, 0, 32, 32, 32, 32, 32, 32);
+            if (hit.icon != null) g.blit(GuiPipeline.TEXTURED, hit.icon, tx + 7, ty + 7, 0, 0, 32, 32, 32, 32, 32, 32);
             else g.item(PAINTING, tx + 15, ty + 15);
             int textW = tw - 48 - 82;
             Gfx.bold(g, Gfx.clip(hit.title, textW), tx + 46, ty + 6, Gfx.TEXT);

@@ -2,7 +2,6 @@ package de.ringsmp.frosch.feature;
 
 import de.ringsmp.frosch.FroschConfig;
 import de.ringsmp.frosch.ui.Gfx;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
@@ -63,7 +62,7 @@ public final class Warnings {
         if (pct <= threshold) {
             active.add(name + " almost broken: " + pct + "%");
             if (warned.add(key) && FroschConfig.get().warnSound) {
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ITEM_BREAK.value(), 1.2f, 0.6f));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ITEM_BREAK, 1.2f, 0.6f));
             }
         } else {
             warned.remove(key);
@@ -76,7 +75,7 @@ public final class Warnings {
         return Math.round((max - stack.getDamageValue()) * 100f / max);
     }
 
-    public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+    public static void render(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         if (active.isEmpty() || mc.gui.hud.isHidden()) return;
         boolean blink = (System.currentTimeMillis() / 500) % 2 == 0;

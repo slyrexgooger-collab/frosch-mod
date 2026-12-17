@@ -120,7 +120,7 @@ public class FroschScreen extends Screen {
         b.setTextColor(Gfx.TEXT);
         b.setHint(Gfx.t(hint).withColor(Gfx.DIM));
         b.setResponder(responder);
-        b.visible = false;
+        b.setVisible(false);
         addWidget(b);
         boxes.add(b);
         return b;
@@ -179,9 +179,11 @@ public class FroschScreen extends Screen {
     // =====================================================================
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(), my = g.mouseY();
+        float delta = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Ui.begin((int) (mx / uiScale), (int) (my / uiScale));
-        for (EditBox b : boxes) if (b != search) b.visible = false;
+        for (EditBox b : boxes) if (b != search) b.setVisible(false);
         if (firstFrame) {
             Gfx.setAnim("open", 0f);
             Gfx.setAnim("page", 0f);
@@ -275,12 +277,12 @@ public class FroschScreen extends Screen {
         Gfx.round(g, x1 + 10, sy, x2 - 10, sy + 17, 8, 0x40000000);
         Gfx.outline(g, x1 + 10, sy, x2 - 10, sy + 17, 8, search.isFocused() ? Gfx.alpha(Gfx.ACCENT, 0.8f) : Gfx.STROKE_SOFT);
         Gfx.text(g, "⌕", x1 + 16, sy + 5, Gfx.DIM);
-        search.visible = true;
+        search.setVisible(true);
         search.setX(x1 + 27);
         search.setY(sy + 5);
         search.setWidth(sbW - 44);
         search.setHeight(10);
-        search.extractRenderState(g, Ui.mx, Ui.my, delta);
+        search.extractRenderState(g);
 
         // navigation
         List<NavItem> items = layoutNav();
@@ -432,7 +434,7 @@ public class FroschScreen extends Screen {
     }
 
     private void renderBoxes(GuiGraphicsExtractor g, float delta) {
-        for (EditBox b : boxes) if (b.visible && b != search) b.extractRenderState(g, Ui.mx, Ui.my, delta);
+        for (EditBox b : boxes) if (b.isVisible() && b != search) b.extractRenderState(g);
     }
 
     // =====================================================================

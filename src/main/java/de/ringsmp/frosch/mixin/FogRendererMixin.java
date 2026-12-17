@@ -16,6 +16,6 @@ public class FogRendererMixin {
     @Inject(method = "computeFogColor", at = @At("RETURN"))
     private void frosch$fogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance, float darken,
                                  Vector4f dest, CallbackInfo ci) {
-        if (camera.getFluidInCamera() == FogType.NONE) Looks.blendFog(dest);
+        if (camera.getFogType() == FogType.NONE) Looks.blendFog(dest);
     }
 }

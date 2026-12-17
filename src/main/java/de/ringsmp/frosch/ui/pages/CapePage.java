@@ -7,7 +7,7 @@ import de.ringsmp.frosch.ui.Module;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /** The Frosch cape: drawn by the mod, only visible on your own screen. */
@@ -48,7 +48,7 @@ public class CapePage extends Page {
             if (id != null) {
                 int cx = tx + tw / 2 - 20, cy = ty + 9 - lift;
                 g.fill(cx + 2, cy + 3, cx + 42, cy + 67, 0x40000000);
-                g.blit(RenderPipelines.GUI_TEXTURED, id, cx, cy, 1, 1, 40, 64, 10, 16, 64, 32);
+                g.blit(GuiPipeline.TEXTURED, id, cx, cy, 1, 1, 40, 64, 10, 16, 64, 32);
             }
             Gfx.textCentered(g, Gfx.clip(Cape.STYLES[i], tw - 8), tx + tw / 2, ty + th - 24, Gfx.TEXT);
             String st = sel ? (c.capeEnabled ? "✓ Wearing" : "Selected") : "Click to wear";

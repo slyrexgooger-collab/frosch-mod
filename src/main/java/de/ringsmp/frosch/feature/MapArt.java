@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.NativeImage;
 import de.ringsmp.frosch.FroschClient;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
@@ -76,7 +75,7 @@ public final class MapArt {
 
             DyeColor[] dyes = DyeColor.values();
             int[] pal = new int[dyes.length];
-            for (int i = 0; i < dyes.length; i++) pal[i] = dyes[i].getMapColor().calculateARGBColor(MapColor.Brightness.NORMAL) & 0xFFFFFF;
+            for (int i = 0; i < dyes.length; i++) pal[i] = MapColor.DYE_TO_DEFAULT_COLOR.pick(dyes[i]).calculateARGBColor(MapColor.Brightness.NORMAL) & 0xFFFFFF;
             float[][] err = new float[128 * 128][3];
             int[] counts = new int[dyes.length];
             NativeImage out = new NativeImage(128, 128, false);
@@ -107,7 +106,7 @@ public final class MapArt {
                     }
                 }
             }
-            Minecraft.getInstance().getTextureManager().register(PREVIEW, new DynamicTexture(() -> "frosch-mapart", out));
+            RuntimeTextures.register(PREVIEW, "frosch-mapart", out);
             hasPreview = true;
             NEEDS.clear();
             String suffix = BLOCKS[Math.floorMod(block, BLOCKS.length)];
