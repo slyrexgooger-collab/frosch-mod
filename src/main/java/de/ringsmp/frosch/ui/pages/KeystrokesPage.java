@@ -6,12 +6,12 @@ import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.HudEditorScreen;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Shows your movement keys and clicks per second on screen. */
 public class KeystrokesPage extends Page {
     @Override
-    public int render(GuiGraphics g, int y) {
+    public int render(GuiGraphicsExtractor g, int y) {
         FroschConfig c = FroschConfig.get();
         int pw = 120;
         int ph = Math.max(Keystrokes.height() + 30, 100);

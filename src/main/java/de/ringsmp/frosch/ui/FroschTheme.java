@@ -1,6 +1,6 @@
 package de.ringsmp.frosch.ui;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** The pixel frog mascot. It always stays frog green, whatever the theme is. */
 public final class FroschTheme {
@@ -25,7 +25,7 @@ public final class FroschTheme {
     }
 
     /** Draws the pixel frog (12 x 10 pixels times the size). */
-    public static void frog(GuiGraphics g, int x, int y, int px) {
+    public static void frog(GuiGraphicsExtractor g, int x, int y, int px) {
         for (int r = 0; r < FROG_PIXELS.length; r++) {
             String row = FROG_PIXELS[r];
             for (int c = 0; c < row.length(); c++) {
@@ -43,7 +43,7 @@ public final class FroschTheme {
     }
 
     /** The frog, blinking every few seconds (for the menu logo). */
-    public static void frogAnimated(GuiGraphics g, int x, int y, int px) {
+    public static void frogAnimated(GuiGraphicsExtractor g, int x, int y, int px) {
         frog(g, x, y, px);
         long t = System.currentTimeMillis() % 4200L;
         if (t < 140) {

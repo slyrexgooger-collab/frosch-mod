@@ -2,7 +2,7 @@ package de.ringsmp.frosch.ui;
 
 import de.ringsmp.frosch.FroschConfig;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
@@ -49,13 +49,13 @@ public final class Ui {
 
     // ---------- clipping ----------
 
-    public static void clip(GuiGraphics g, int x1, int y1, int x2, int y2) {
+    public static void clip(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2) {
         g.enableScissor(x1, y1, x2, y2);
         clipY1 = y1;
         clipY2 = y2;
     }
 
-    public static void unclip(GuiGraphics g) {
+    public static void unclip(GuiGraphicsExtractor g) {
         g.disableScissor();
         clipY1 = clipY2 = -1;
     }
@@ -133,7 +133,7 @@ public final class Ui {
         tooltip = text;
     }
 
-    public static void renderTooltip(GuiGraphics g, int screenW) {
+    public static void renderTooltip(GuiGraphicsExtractor g, int screenW) {
         if (tooltip == null || tooltip.isEmpty()) return;
         int w = Math.min(220, Gfx.width(tooltip) + 12);
         int h = Gfx.wrapHeight(tooltip, w - 12) + 8;
@@ -147,7 +147,7 @@ public final class Ui {
     // ---------- layout pieces ----------
 
     /** Small accent heading with a line. Returns the y below it. */
-    public static int section(GuiGraphics g, int x, int y, int w, String title) {
+    public static int section(GuiGraphicsExtractor g, int x, int y, int w, String title) {
         String t = title.toUpperCase(Locale.ROOT);
         Gfx.smallBold(g, t, x + 1, y + 3, Gfx.ACCENT);
         int tw = Gfx.smallBoldWidth(t);
@@ -156,7 +156,7 @@ public final class Ui {
     }
 
     /** A section heading with a clickable link on the right ("All packs ›"). */
-    public static int sectionLink(GuiGraphics g, int x, int y, int w, String title, String link, Runnable action) {
+    public static int sectionLink(GuiGraphicsExtractor g, int x, int y, int w, String title, String link, Runnable action) {
         int lw = Gfx.smallWidth(link);
         String t = title.toUpperCase(Locale.ROOT);
         Gfx.smallBold(g, t, x + 1, y + 3, Gfx.ACCENT);
@@ -168,12 +168,12 @@ public final class Ui {
         return y + 15;
     }
 
-    public static void card(GuiGraphics g, int x1, int y1, int x2, int y2) {
+    public static void card(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2) {
         Gfx.glass(g, x1, y1, x2, y2, 8, Gfx.CARD, Gfx.STROKE_SOFT);
     }
 
     /** Background of a settings row (lights up under the mouse). */
-    public static boolean row(GuiGraphics g, int x, int y, int w) {
+    public static boolean row(GuiGraphicsExtractor g, int x, int y, int w) {
         boolean hover = over(x, y, x + w, y + ROW);
         float a = Gfx.anim("row:" + x + "," + y, hover ? 1f : 0f, 18f);
         Gfx.round(g, x, y, x + w, y + ROW, 6, Gfx.lerpColor(Gfx.CARD, Gfx.CARD_HOVER, a));
@@ -182,14 +182,14 @@ public final class Ui {
     }
 
     /** Draws an animated on/off switch (22 x 12). */
-    public static void switchAt(GuiGraphics g, int x, int y, boolean on, String key) {
+    public static void switchAt(GuiGraphicsExtractor g, int x, int y, boolean on, String key) {
         float a = Gfx.anim("sw:" + key, on ? 1f : 0f, 16f);
         Gfx.pill(g, x, y, x + 22, y + 12, Gfx.lerpColor(0x40FFFFFF, Gfx.ACCENT, a));
         int kx = Math.round(x + 6 + 10 * a);
         Gfx.circle(g, kx, y + 6, 4, 0xFFFFFFFF);
     }
 
-    public static int toggle(GuiGraphics g, int x, int y, int w, String label, boolean value, Consumer<Boolean> set) {
+    public static int toggle(GuiGraphicsExtractor g, int x, int y, int w, String label, boolean value, Consumer<Boolean> set) {
         row(g, x, y, w);
         Gfx.text(g, Gfx.clip(label, w - 44), x + 9, y + 6, Gfx.TEXT);
         switchAt(g, x + w - 30, y + 4, value, label + x);
@@ -200,7 +200,7 @@ public final class Ui {
         return y + ROW + ROW_GAP;
     }
 
-    public static int cycle(GuiGraphics g, int x, int y, int w, String label, String value, Runnable next) {
+    public static int cycle(GuiGraphicsExtractor g, int x, int y, int w, String label, String value, Runnable next) {
         row(g, x, y, w);
         Gfx.text(g, Gfx.clip(label, w / 2 - 10), x + 9, y + 6, Gfx.TEXT);
         int bw = Math.min(w / 2, Math.max(64, Gfx.width(value) + 24));
@@ -216,7 +216,7 @@ public final class Ui {
         return y + ROW + ROW_GAP;
     }
 
-    public static int stepper(GuiGraphics g, int x, int y, int w, String label, int value, int min, int max, IntConsumer set) {
+    public static int stepper(GuiGraphicsExtractor g, int x, int y, int w, String label, int value, int min, int max, IntConsumer set) {
         row(g, x, y, w);
         Gfx.text(g, Gfx.clip(label, w - 84), x + 9, y + 6, Gfx.TEXT);
         int bx = x + w - 70;
@@ -234,11 +234,11 @@ public final class Ui {
     }
 
     /** 0-100 % slider. Click or drag. */
-    public static int slider(GuiGraphics g, int x, int y, int w, String label, int value, IntConsumer set) {
+    public static int slider(GuiGraphicsExtractor g, int x, int y, int w, String label, int value, IntConsumer set) {
         return slider(g, x, y, w, label, value, 0, 100, 5, " %", set);
     }
 
-    public static int slider(GuiGraphics g, int x, int y, int w, String label, int value, int min, int max, int step,
+    public static int slider(GuiGraphicsExtractor g, int x, int y, int w, String label, int value, int min, int max, int step,
                              String unit, IntConsumer set) {
         row(g, x, y, w);
         Gfx.text(g, Gfx.clip(label, Math.min(130, w / 3) - 14), x + 9, y + 6, Gfx.TEXT);
@@ -268,7 +268,7 @@ public final class Ui {
     }
 
     /** Color dots. Returns the y below. */
-    public static int swatches(GuiGraphics g, int x, int y, int w, String label, int selected, int[] colors, IntConsumer set) {
+    public static int swatches(GuiGraphicsExtractor g, int x, int y, int w, String label, int selected, int[] colors, IntConsumer set) {
         row(g, x, y, w);
         int n = Math.max(1, colors.length);
         // dots shrink when space is short; the label hides (and becomes a tooltip) last
@@ -296,7 +296,7 @@ public final class Ui {
     }
 
     /** Pill-shaped tab. Returns the x after it. */
-    public static int chip(GuiGraphics g, int x, int y, String label, boolean active, Runnable action) {
+    public static int chip(GuiGraphicsExtractor g, int x, int y, String label, boolean active, Runnable action) {
         int w = Gfx.width(label) + 16;
         boolean hover = over(x, y, x + w, y + 16);
         Gfx.pill(g, x, y, x + w, y + 16, active ? Gfx.ACCENT : hover ? Gfx.CARD_HOVER : Gfx.CARD);
@@ -305,7 +305,7 @@ public final class Ui {
         return x + w + 5;
     }
 
-    public static void button(GuiGraphics g, int x, int y, int w, int h, String label, Runnable action) {
+    public static void button(GuiGraphicsExtractor g, int x, int y, int w, int h, String label, Runnable action) {
         boolean hover = over(x, y, x + w, y + h);
         float a = Gfx.anim("btn:" + x + "," + y, hover ? 1f : 0f, 18f);
         Gfx.round(g, x, y, x + w, y + h, 6, Gfx.lerpColor(0x2CFFFFFF, 0x4CFFFFFF, a));
@@ -314,7 +314,7 @@ public final class Ui {
         hitFront(x, y, x + w, y + h, action);
     }
 
-    public static void primary(GuiGraphics g, int x, int y, int w, int h, String label, Runnable action) {
+    public static void primary(GuiGraphicsExtractor g, int x, int y, int w, int h, String label, Runnable action) {
         boolean hover = over(x, y, x + w, y + h);
         float a = Gfx.anim("pbtn:" + x + "," + y, hover ? 1f : 0f, 18f);
         Gfx.round(g, x, y, x + w, y + h, 6, Gfx.lerpColor(Gfx.alpha(Gfx.ACCENT, 0.88f), 0xFF000000 | Gfx.mix(Gfx.ACCENT, 0xFFFFFF, 0.25f), a));
@@ -324,7 +324,7 @@ public final class Ui {
     }
 
     /** A button that looks pressed while busy and ignores clicks. */
-    public static void busyButton(GuiGraphics g, int x, int y, int w, int h, String label, double progress) {
+    public static void busyButton(GuiGraphicsExtractor g, int x, int y, int w, int h, String label, double progress) {
         Gfx.round(g, x, y, x + w, y + h, 6, 0x30FFFFFF);
         if (progress >= 0) {
             Gfx.round(g, x, y, x + Math.max(6, (int) Math.round(w * Math.min(1, progress))), y + h, 6, Gfx.alpha(Gfx.ACCENT, 0.55f));
@@ -332,7 +332,7 @@ public final class Ui {
         Gfx.textCentered(g, Gfx.clip(label, w - 8), x + w / 2, y + (h - 8) / 2 + 1, Gfx.TEXT);
     }
 
-    public static void circleButton(GuiGraphics g, int x, int y, int size, String label, Runnable action) {
+    public static void circleButton(GuiGraphicsExtractor g, int x, int y, int size, String label, Runnable action) {
         boolean hover = over(x, y, x + size, y + size);
         Gfx.circle(g, x + size / 2, y + size / 2, size / 2, hover ? Gfx.ACCENT_BG : 0x28FFFFFF);
         Gfx.textCentered(g, label, x + size / 2, y + size / 2 - 4, hover ? Gfx.ACCENT : Gfx.TEXT);
@@ -340,14 +340,14 @@ public final class Ui {
     }
 
     /** Small "×" that removes something. */
-    public static void removeX(GuiGraphics g, int x, int y, Runnable action) {
+    public static void removeX(GuiGraphicsExtractor g, int x, int y, Runnable action) {
         boolean hover = over(x - 3, y - 3, x + 9, y + 10);
         Gfx.text(g, "×", x, y, hover ? Gfx.RED : Gfx.DIM);
         hitFront(x - 3, y - 3, x + 9, y + 10, action);
     }
 
     /** Frame for a text box; positions the box inside it. */
-    public static void field(GuiGraphics g, EditBox b, int x, int y, int w) {
+    public static void field(GuiGraphicsExtractor g, EditBox b, int x, int y, int w) {
         if (b == null) return;
         boolean visible = clipY1 < 0 || (y >= clipY1 && y + 18 <= clipY2);
         b.visible = visible;
@@ -360,7 +360,7 @@ public final class Ui {
         Gfx.outline(g, x, y, x + w, y + 18, 6, b.isFocused() ? Gfx.alpha(Gfx.ACCENT, 0.85f) : Gfx.STROKE);
     }
 
-    public static void scrollbar(GuiGraphics g, int x, int y1, int y2, int scroll, int max) {
+    public static void scrollbar(GuiGraphicsExtractor g, int x, int y1, int y2, int scroll, int max) {
         if (max <= 0) return;
         int track = y2 - y1;
         int bar = Math.max(18, track * track / (track + max));
@@ -369,7 +369,7 @@ public final class Ui {
     }
 
     /** A thin progress bar. */
-    public static void progress(GuiGraphics g, int x, int y, int w, double value) {
+    public static void progress(GuiGraphicsExtractor g, int x, int y, int w, double value) {
         Gfx.pill(g, x, y, x + w, y + 4, 0x30FFFFFF);
         if (value > 0) Gfx.pill(g, x, y, x + Math.max(4, (int) Math.round(w * Math.min(1, value))), y + 4, Gfx.ACCENT);
     }

@@ -1,6 +1,7 @@
 package de.ringsmp.frosch;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import de.ringsmp.frosch.feature.TextureMixer;
 import de.ringsmp.frosch.feature.AhPrices;
 import de.ringsmp.frosch.feature.Cape;
 import de.ringsmp.frosch.feature.CustomSky;
@@ -24,7 +25,7 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.ChatFormatting;
@@ -65,7 +66,7 @@ public final class FroschClient implements ClientModInitializer {
         CustomSky.register();
 
         KeyMapping.Category category = KeyMapping.Category.register(id("main"));
-        openKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.froschmod.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
 
         HudElementRegistry.addLast(id("hud"), FroschHud::render);
@@ -78,11 +79,14 @@ public final class FroschClient implements ClientModInitializer {
         // Frosch button on the title and pause screen, notifications on top of every screen
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
             boolean menu = screen instanceof TitleScreen || (screen instanceof PauseScreen pause && pause.showsPauseMenu());
-            if (menu && FroschConfig.get().menuButton) Screens.getButtons(screen).add(new FroschButton(6, 6, screen));
-            ScreenEvents.afterRender(screen).register((s, g, mx, my, delta) -> Toasts.render(g));
+            if (menu && FroschConfig.get().menuButton) Screens.getWidgets(screen).add(new FroschButton(6, 6, screen));
+            ScreenEvents.afterExtract(screen).register((s, g, mx, my, delta) -> Toasts.render(g));
         });
         // first start: download the starter packs (once, from Modrinth)
-        ClientLifecycleEvents.CLIENT_STARTED.register(client -> StarterPacks.autoInstall());
+        ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
+            StarterPacks.autoInstall();
+            TextureMixer.rebuildIfOutdated();
+        });
 
         ClientSendMessageEvents.MODIFY_CHAT.register(Emotes::apply);
 
@@ -139,8 +143,8 @@ public final class FroschClient implements ClientModInitializer {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
             if (mc.player == null) return;
-            mc.player.displayClientMessage(Component.literal("[Frosch] ").withStyle(ChatFormatting.GREEN)
-                    .append(Component.literal(text).withStyle(color)), false);
+            mc.player.sendSystemMessage(Component.literal("[Frosch] ").withStyle(ChatFormatting.GREEN)
+                    .append(Component.literal(text).withStyle(color)));
         });
     }
 }

@@ -4,7 +4,7 @@ import de.ringsmp.frosch.FroschConfig;
 import de.ringsmp.frosch.ui.Gfx;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
@@ -76,7 +76,7 @@ public final class Warnings {
         return Math.round((max - stack.getDamageValue()) * 100f / max);
     }
 
-    public static void render(GuiGraphics g, DeltaTracker delta) {
+    public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (active.isEmpty() || mc.options.hideGui) return;
         boolean blink = (System.currentTimeMillis() / 500) % 2 == 0;

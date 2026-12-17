@@ -1,5 +1,6 @@
 package de.ringsmp.frosch.feature;
 
+import de.ringsmp.frosch.ui.Icons;
 import de.ringsmp.frosch.FroschClient;
 import de.ringsmp.frosch.FroschConfig;
 import de.ringsmp.frosch.ui.Toasts;
@@ -48,7 +49,7 @@ public final class StarterPacks {
 
     public record Pack(String id, String slug, String title, String author, String desc, Group group, Item icon) {
         public ItemStack stack() {
-            return new ItemStack(icon);
+            return Icons.of(icon);
         }
 
         public String url() {
@@ -58,7 +59,7 @@ public final class StarterPacks {
 
     public record Preset(String id, String name, String desc, Item icon, List<String> packs) {
         public ItemStack stack() {
-            return new ItemStack(icon);
+            return Icons.of(icon);
         }
     }
 
@@ -323,7 +324,7 @@ public final class StarterPacks {
             ResourcePacks.set(on, List.of());
         }
         if (downloaded > 0) {
-            Toasts.show("Starter packs ready", "Pick a look in the Frosch menu (" + readyCount() + "/" + PACKS.size() + " packs)", new ItemStack(Items.PAINTING));
+            Toasts.show("Starter packs ready", "Pick a look in the Frosch menu (" + readyCount() + "/" + PACKS.size() + " packs)", Icons.of(Items.PAINTING));
         }
     }
 

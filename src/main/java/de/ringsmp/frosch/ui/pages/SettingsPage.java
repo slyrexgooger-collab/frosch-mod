@@ -11,13 +11,13 @@ import de.ringsmp.frosch.ui.Module;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Toasts;
 import de.ringsmp.frosch.ui.Ui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 
 /** Theme, menu sounds and animations, starter packs. */
 public class SettingsPage extends Page {
     @Override
-    public int render(GuiGraphics g, int y) {
+    public int render(GuiGraphicsExtractor g, int y) {
         FroschConfig c = FroschConfig.get();
         int half = half();
         int rx = x1 + half + 8;

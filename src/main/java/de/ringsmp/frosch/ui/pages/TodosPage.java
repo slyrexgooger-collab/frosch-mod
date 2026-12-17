@@ -4,7 +4,7 @@ import de.ringsmp.frosch.FroschConfig;
 import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 
 import java.util.List;
@@ -34,7 +34,7 @@ public class TodosPage extends Page {
     }
 
     @Override
-    public int render(GuiGraphics g, int y) {
+    public int render(GuiGraphicsExtractor g, int y) {
         Ui.field(g, input, x1, y, w() - 96);
         Ui.primary(g, x2 - 90, y, 90, 18, "Add", this::add);
         y += 26;

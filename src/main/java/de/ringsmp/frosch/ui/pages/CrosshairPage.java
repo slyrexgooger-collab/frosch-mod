@@ -6,7 +6,7 @@ import de.ringsmp.frosch.feature.Outline;
 import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Crosshair shape and color, plus the block outline. */
 public class CrosshairPage extends Page {
@@ -14,7 +14,7 @@ public class CrosshairPage extends Page {
     private static final int[] PREVIEW_PX = {1, 1, 2, 2, 3};
 
     @Override
-    public int render(GuiGraphics g, int y) {
+    public int render(GuiGraphicsExtractor g, int y) {
         FroschConfig c = FroschConfig.get();
         int pw = w() >= 480 ? 130 : 100;
         int x = x1 + pw + 10;

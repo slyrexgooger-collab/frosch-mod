@@ -1,5 +1,6 @@
 package de.ringsmp.frosch.feature;
 
+import de.ringsmp.frosch.ui.Icons;
 import de.ringsmp.frosch.FroschConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -63,7 +64,7 @@ public final class Kits {
         Map<String, Integer> have = new HashMap<>(current());
         for (Map.Entry<String, Integer> e : kit.entrySet()) {
             int h = have.getOrDefault(e.getKey(), 0);
-            if (h < e.getValue()) list.add(new Missing(new ItemStack(item(e.getKey())), h, e.getValue()));
+            if (h < e.getValue()) list.add(new Missing(Icons.of(item(e.getKey())), h, e.getValue()));
         }
         return list;
     }

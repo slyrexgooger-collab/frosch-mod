@@ -5,7 +5,7 @@ import de.ringsmp.frosch.ui.Gfx;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -20,7 +20,7 @@ public final class SecondChatHud {
     private SecondChatHud() {
     }
 
-    public static void render(GuiGraphics g, DeltaTracker delta) {
+    public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (!FroschConfig.get().secondChat || mc.options.hideGui || ChatFeatures.SECOND_CHAT.isEmpty()) return;
         boolean open = mc.screen instanceof ChatScreen;
@@ -53,7 +53,7 @@ public final class SecondChatHud {
         int y = bottom - 10;
         for (int i = 0; i < lines.size(); i++) {
             int a = Math.max(5, alphas.get(i));
-            g.drawString(font, lines.get(i), x + 6, y, (a << 24) | 0xFFFFFF, true);
+            g.text(font, lines.get(i), x + 6, y, (a << 24) | 0xFFFFFF, true);
             y -= 9;
         }
     }

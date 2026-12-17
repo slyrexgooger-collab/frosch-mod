@@ -2,7 +2,7 @@ package de.ringsmp.frosch.ui;
 
 import de.ringsmp.frosch.FroschConfig;
 import de.ringsmp.frosch.feature.Keystrokes;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -48,13 +48,13 @@ public class HudEditorScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
-        if (minecraft != null && minecraft.level == null) renderPanorama(g, delta);
+    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
+        if (minecraft != null && minecraft.level == null) extractPanorama(g, delta);
         g.fill(0, 0, width, height, 0x38000000);
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
         FroschConfig c = FroschConfig.get();
         // positions
         FroschHud.Layout l = minecraft != null ? FroschHud.build(minecraft) : null;
@@ -95,10 +95,10 @@ public class HudEditorScreen extends Screen {
         String hint = "Drag the boxes with the mouse · Esc = done";
         Gfx.boldCentered(g, "Move HUD", width / 2, height / 2 - 22, Gfx.TEXT);
         Gfx.textCentered(g, hint, width / 2, height / 2 - 8, Gfx.MUTED);
-        super.render(g, mx, my, delta);
+        super.extractRenderState(g, mx, my, delta);
     }
 
-    private void frame(GuiGraphics g, int x, int y, int w, int h, String label, boolean on, int mx, int my, boolean active) {
+    private void frame(GuiGraphicsExtractor g, int x, int y, int w, int h, String label, boolean on, int mx, int my, boolean active) {
         boolean hover = mx >= x && mx < x + w && my >= y && my < y + h;
         int col = active ? Gfx.ACCENT : hover ? Gfx.alpha(Gfx.ACCENT, 0.8f) : 0x80FFFFFF;
         Gfx.outline(g, x - 2, y - 2, x + w + 2, y + h + 2, 4, col);

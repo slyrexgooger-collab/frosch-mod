@@ -1,5 +1,6 @@
 package de.ringsmp.frosch.ui.pages;
 
+import de.ringsmp.frosch.ui.Icons;
 import de.ringsmp.frosch.FroschConfig;
 import de.ringsmp.frosch.feature.Modrinth;
 import de.ringsmp.frosch.feature.Money;
@@ -9,7 +10,7 @@ import de.ringsmp.frosch.feature.StarterPacks;
 import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
@@ -23,7 +24,7 @@ import java.util.Map;
 
 /** Starter packs (download once, credit to the authors), one-click looks and the Modrinth search. */
 public class PacksPage extends Page {
-    private static final ItemStack PAINTING = new ItemStack(Items.PAINTING);
+    private static final ItemStack PAINTING = Icons.of(Items.PAINTING);
     private static final Map<String, ItemStack> STACKS = new HashMap<>();
     private static String query = "";
     private static boolean searched;
@@ -44,7 +45,7 @@ public class PacksPage extends Page {
     }
 
     @Override
-    public int render(GuiGraphics g, int y) {
+    public int render(GuiGraphicsExtractor g, int y) {
         y = intro(g, y) + 8;
         if (ResourcePacks.pending() > 0) y = pendingBar(g, y) + 8;
         y = Ui.section(g, x1, y, w(), "One-click looks");
@@ -59,7 +60,7 @@ public class PacksPage extends Page {
         return online(g, y);
     }
 
-    private int intro(GuiGraphics g, int y) {
+    private int intro(GuiGraphicsExtractor g, int y) {
         int h = 50;
         Ui.card(g, x1, y, x2, y + h);
         int bw = 0;
@@ -84,7 +85,7 @@ public class PacksPage extends Page {
         return y + h;
     }
 
-    private int pendingBar(GuiGraphics g, int y) {
+    private int pendingBar(GuiGraphicsExtractor g, int y) {
         int n = ResourcePacks.pending();
         Gfx.round(g, x1, y, x2, y + 24, 7, Gfx.alpha(Gfx.ACCENT, 0.18f));
         Gfx.outline(g, x1, y, x2, y + 24, 7, Gfx.alpha(Gfx.ACCENT, 0.6f));
@@ -94,7 +95,7 @@ public class PacksPage extends Page {
     }
 
     /** The look presets as cards (also used on the home page). */
-    public static int presets(GuiGraphics g, int x, int y, int w) {
+    public static int presets(GuiGraphicsExtractor g, int x, int y, int w) {
         FroschConfig c = FroschConfig.get();
         List<StarterPacks.Preset> list = StarterPacks.PRESETS;
         int cols = w >= 420 ? 4 : 2, gap = 6;
@@ -108,7 +109,7 @@ public class PacksPage extends Page {
             Gfx.round(g, px, py, px + cw, py + ch, 8, active ? Gfx.alpha(Gfx.ACCENT, 0.22f) : Gfx.lerpColor(Gfx.CARD, Gfx.CARD_HOVER, a));
             Gfx.outline(g, px, py, px + cw, py + ch, 8, active ? Gfx.ACCENT : Gfx.lerpColor(Gfx.STROKE_SOFT, Gfx.STROKE, a));
             Gfx.round(g, px + 6, py + 6, px + 26, py + 26, 6, 0x40000000);
-            g.renderItem(STACKS.computeIfAbsent(p.id(), k -> p.stack()), px + 8, py + 8);
+            g.item(STACKS.computeIfAbsent(p.id(), k -> p.stack()), px + 8, py + 8);
             Gfx.bold(g, Gfx.clip(p.name(), cw - 40), px + 32, py + 8, Gfx.TEXT);
             Gfx.small(g, p.packs().isEmpty() ? "your own packs" : p.packs().size() + " packs", px + 32, py + 19, Gfx.MUTED);
             boolean loading = false;
@@ -124,7 +125,7 @@ public class PacksPage extends Page {
         return y + ((list.size() + cols - 1) / cols) * (ch + gap);
     }
 
-    private int packRow(GuiGraphics g, int y, StarterPacks.Pack p) {
+    private int packRow(GuiGraphicsExtractor g, int y, StarterPacks.Pack p) {
         int h = 34;
         if (!Ui.visible(y, y + h)) return y + h + 4;
         boolean hover = Ui.over(x1, y, x2, y + h);
@@ -134,7 +135,7 @@ public class PacksPage extends Page {
         Gfx.round(g, x1 + 5, y + 5, x1 + 29, y + 29, 5, 0x40000000);
         Identifier icon = StarterPacks.icon(p);
         if (icon != null) g.blit(RenderPipelines.GUI_TEXTURED, icon, x1 + 5, y + 5, 0, 0, 24, 24, 24, 24, 24, 24);
-        else g.renderItem(STACKS.computeIfAbsent(p.id(), k -> p.stack()), x1 + 9, y + 9);
+        else g.item(STACKS.computeIfAbsent(p.id(), k -> p.stack()), x1 + 9, y + 9);
 
         int rightW = 112;
         int tx = x1 + 36;
@@ -177,7 +178,7 @@ public class PacksPage extends Page {
         return y + h + 4;
     }
 
-    private int online(GuiGraphics g, int y) {
+    private int online(GuiGraphicsExtractor g, int y) {
         y = Ui.section(g, x1, y + 4, w(), "More packs from Modrinth");
         Ui.field(g, box, x1, y, w() - 196);
         Ui.primary(g, x2 - 190, y, 90, 18, "Search", () -> {
@@ -208,7 +209,7 @@ public class PacksPage extends Page {
             Gfx.outline(g, tx, ty, tx + tw, ty + th, 7, Gfx.STROKE_SOFT);
             Gfx.round(g, tx + 5, ty + 5, tx + 41, ty + 41, 6, 0x40000000);
             if (hit.icon != null) g.blit(RenderPipelines.GUI_TEXTURED, hit.icon, tx + 7, ty + 7, 0, 0, 32, 32, 32, 32, 32, 32);
-            else g.renderItem(PAINTING, tx + 15, ty + 15);
+            else g.item(PAINTING, tx + 15, ty + 15);
             int textW = tw - 48 - 82;
             Gfx.bold(g, Gfx.clip(hit.title, textW), tx + 46, ty + 6, Gfx.TEXT);
             Gfx.small(g, Gfx.clipSmall("by " + hit.author + " · " + Money.fmt(hit.downloads).replace("$", "") + " downloads", textW),

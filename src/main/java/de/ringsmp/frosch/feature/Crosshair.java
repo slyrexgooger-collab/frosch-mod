@@ -4,7 +4,7 @@ import de.ringsmp.frosch.FroschConfig;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Eigenes Fadenkreuz (Form, Farbe, Größe). */
 public final class Crosshair {
@@ -17,7 +17,7 @@ public final class Crosshair {
     public static HudElement replace(HudElement original) {
         return (g, delta) -> {
             if (!FroschConfig.get().crosshairCustom) {
-                original.render(g, delta);
+                original.extractRenderState(g, delta);
                 return;
             }
             Minecraft mc = Minecraft.getInstance();
@@ -28,7 +28,7 @@ public final class Crosshair {
     }
 
     /** Zeichnet das Fadenkreuz um (cx, cy) - auch für die Vorschau im Menü. */
-    public static void draw(GuiGraphics g, int cx, int cy) {
+    public static void draw(GuiGraphicsExtractor g, int cx, int cy) {
         FroschConfig c = FroschConfig.get();
         int t = Math.max(1, c.crosshairThickness);
         int s = Math.max(1, c.crosshairSize);
@@ -56,7 +56,7 @@ public final class Crosshair {
         }
     }
 
-    private static void rect(GuiGraphics g, int x1, int y1, int x2, int y2, int color, boolean outline) {
+    private static void rect(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int color, boolean outline) {
         if (outline) g.fill(x1 - 1, y1 - 1, x2 + 1, y2 + 1, 0xC0000000);
         g.fill(x1, y1, x2, y2, color);
     }

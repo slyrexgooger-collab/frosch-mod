@@ -5,7 +5,7 @@ import de.ringsmp.frosch.feature.ChatFeatures;
 import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 
 import java.util.ArrayList;
@@ -40,7 +40,7 @@ public class MessagesPage extends Page {
     }
 
     @Override
-    public int render(GuiGraphics g, int y) {
+    public int render(GuiGraphicsExtractor g, int y) {
         List<ChatFeatures.Conversation> convs = new ArrayList<>(ChatFeatures.CONVERSATIONS.values());
         Collections.reverse(convs);
         if (convs.isEmpty()) {

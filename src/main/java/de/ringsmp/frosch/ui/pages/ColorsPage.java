@@ -5,7 +5,7 @@ import de.ringsmp.frosch.feature.ColorCodes;
 import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 
@@ -34,7 +34,7 @@ public class ColorsPage extends Page {
     }
 
     @Override
-    public int render(GuiGraphics g, int y) {
+    public int render(GuiGraphicsExtractor g, int y) {
         FroschConfig c = FroschConfig.get();
         Gfx.text(g, "Text", x1, y + 5, Gfx.MUTED);
         Ui.field(g, input, x1 + 54, y, w() - 54);
@@ -52,7 +52,7 @@ public class ColorsPage extends Page {
         g.pose().pushMatrix();
         g.pose().translate(x1 + 10, y + 8);
         g.pose().scale(1.6f, 1.6f);
-        g.drawString(Gfx.font(), ColorCodes.preview(colorText.isEmpty() ? "…" : colorText, from, to, c.colorBold), 0, 0, 0xFFFFFFFF, true);
+        g.text(Gfx.font(), ColorCodes.preview(colorText.isEmpty() ? "…" : colorText, from, to, c.colorBold), 0, 0, 0xFFFFFFFF, true);
         g.pose().popMatrix();
         Gfx.text(g, Gfx.clip(result, w() - 20), x1 + 10, y + 26, Gfx.TEXT);
         boolean tooLong = result.length() > 256;
@@ -81,7 +81,7 @@ public class ColorsPage extends Page {
                 y += 22;
             }
             Gfx.pill(g, tx, y, tx + w, y + 18, Ui.over(tx, y, tx + w, y + 18) ? Gfx.CARD_HOVER : Gfx.CARD);
-            g.drawString(Gfx.font(), ColorCodes.preview(t.text, ColorCodes.parse(t.from, 0x3DDC84), ColorCodes.parse(t.to, 0xB8F5C8), t.bold),
+            g.text(Gfx.font(), ColorCodes.preview(t.text, ColorCodes.parse(t.from, 0x3DDC84), ColorCodes.parse(t.to, 0xB8F5C8), t.bold),
                     tx + 8, y + 5, 0xFFFFFFFF, true);
             final int idx = i;
             Ui.removeX(g, tx + w - 13, y + 5, () -> {
@@ -100,7 +100,7 @@ public class ColorsPage extends Page {
         return y + 24;
     }
 
-    private int colorRow(GuiGraphics g, int y, String label, EditBox hexBox, Consumer<String> set) {
+    private int colorRow(GuiGraphicsExtractor g, int y, String label, EditBox hexBox, Consumer<String> set) {
         Gfx.text(g, label, x1, y + 5, Gfx.MUTED);
         Ui.field(g, hexBox, x1 + 54, y, 70);
         int sx = x1 + 132;

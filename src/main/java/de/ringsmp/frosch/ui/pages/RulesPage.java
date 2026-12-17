@@ -2,7 +2,7 @@ package de.ringsmp.frosch.ui.pages;
 
 import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.Page;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** The RingSmp server rules. */
 public class RulesPage extends Page {
@@ -15,7 +15,7 @@ public class RulesPage extends Page {
     };
 
     @Override
-    public int render(GuiGraphics g, int y) {
+    public int render(GuiGraphicsExtractor g, int y) {
         int half = half();
         for (int i = 0; i < RULES.length; i++) {
             int x = x1 + (i < 7 ? 0 : half + 8);

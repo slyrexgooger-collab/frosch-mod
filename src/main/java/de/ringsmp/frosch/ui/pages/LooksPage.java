@@ -1,12 +1,13 @@
 package de.ringsmp.frosch.ui.pages;
 
+import de.ringsmp.frosch.ui.Icons;
 import de.ringsmp.frosch.FroschConfig;
 import de.ringsmp.frosch.feature.Looks;
 import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.Module;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -14,10 +15,10 @@ import java.util.Random;
 
 /** Hit color, totem pop colors and sky color. */
 public class LooksPage extends Page {
-    private static final ItemStack ZOMBIE = new ItemStack(Items.ZOMBIE_HEAD);
+    private static final ItemStack ZOMBIE = Icons.of(Items.ZOMBIE_HEAD);
 
     @Override
-    public int render(GuiGraphics g, int y) {
+    public int render(GuiGraphicsExtractor g, int y) {
         FroschConfig c = FroschConfig.get();
         int half = half();
         int rx = x1 + half + 8;
@@ -36,7 +37,7 @@ public class LooksPage extends Page {
             Looks.applyHitColor();
         });
         Gfx.round(g, x1, yl, x1 + half, yl + 36, 7, 0x30000000);
-        g.renderItem(ZOMBIE, x1 + 10, yl + 10);
+        g.item(ZOMBIE, x1 + 10, yl + 10);
         int tint = c.hitColorEnabled ? (Math.min(255, c.hitColorAlpha) << 24) | c.hitColor : 0xB2FF0000;
         g.fill(x1 + 10, yl + 10, x1 + 26, yl + 26, Gfx.alpha(tint, 0.6f));
         Gfx.text(g, "This is how a hit looks", x1 + 34, yl + 14, Gfx.MUTED);

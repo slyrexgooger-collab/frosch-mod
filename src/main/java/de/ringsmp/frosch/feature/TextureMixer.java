@@ -1,5 +1,6 @@
 package de.ringsmp.frosch.feature;
 
+import de.ringsmp.frosch.ui.Icons;
 import com.mojang.blaze3d.platform.NativeImage;
 import de.ringsmp.frosch.FroschClient;
 import de.ringsmp.frosch.FroschConfig;
@@ -52,7 +53,7 @@ public final class TextureMixer {
 
     public record Category(String id, String group, String name, Item icon, String preview, Pattern files) {
         public ItemStack stack() {
-            return new ItemStack(icon);
+            return Icons.of(icon);
         }
     }
 
@@ -350,7 +351,7 @@ public final class TextureMixer {
 
     /** Sky box preview: the band of side views (lower half of the OptiFine picture) of the pack's biggest sky picture. */
     private static NativeImage skyPreview(String pack) throws IOException {
-        Set<String> files = PACK_FILES.get(pack);
+        Set<String> files = packFiles(pack);
         if (files == null) return null;
         byte[] best = null;
         for (String f : files) {
@@ -773,7 +774,7 @@ public final class TextureMixer {
             byte[] data = readFromPack(style.substring(5), c.preview());
             if (data == null) {
                 // irgendein passendes Bild aus dem Pack
-                Set<String> files = PACK_FILES.get(style.substring(5));
+                Set<String> files = packFiles(style.substring(5));
                 if (files != null) {
                     for (String f : files) {
                         if (f.endsWith(".png") && c.files().matcher(f).matches()) {
@@ -899,6 +900,19 @@ public final class TextureMixer {
 
     /** Another build was requested while one was running. */
     private static volatile boolean rebuildAfter;
+
+    /** After a Minecraft update the old Frosch Mix has the wrong pack format and Minecraft turns it off: build it again. */
+    public static void rebuildIfOutdated() {
+        if (FroschConfig.get().textureMix.isEmpty()) return;
+        Path meta = Minecraft.getInstance().getResourcePackDirectory().resolve(MIX_NAME).resolve("pack.mcmeta");
+        int format = net.minecraft.SharedConstants.getCurrentVersion().packVersion(PackType.CLIENT_RESOURCES).major();
+        try {
+            if (Files.readString(meta).contains("\"pack_format\":" + format + ",")) return;
+        } catch (IOException ignored) {
+            // missing: build it
+        }
+        buildAsync();
+    }
 
     public static void buildAsync() {
         if (building) {
@@ -1045,8 +1059,25 @@ public final class TextureMixer {
      * pack has (a "smaller_util" parent model of a small totem) come along under a name with the
      * category in it, so two packs with different files of the same name cannot overwrite each other.
      */
-    private static int copyPack(Category c, String pack, Path assets) throws IOException {
+    /** The files of a pack; reads them itself when the packs were not scanned yet (e.g. a rebuild at start). */
+    private static Set<String> packFiles(String pack) {
         Set<String> files = PACK_FILES.get(pack);
+        if (files != null) return files;
+        if (crewSky().containsKey(pack)) files = new TreeSet<>(crewSky().get(pack).keySet());
+        else if (crew().containsKey(pack)) files = new TreeSet<>(crew().get(pack).keySet());
+        else {
+            try {
+                files = listPack(Minecraft.getInstance().getResourcePackDirectory().resolve(pack));
+            } catch (Exception e) {
+                return null;
+            }
+        }
+        if (files != null && !files.isEmpty()) PACK_FILES.put(pack, files);
+        return files;
+    }
+
+    private static int copyPack(Category c, String pack, Path assets) throws IOException {
+        Set<String> files = packFiles(pack);
         if (files == null) return 0;
         ArrayDeque<String> todo = new ArrayDeque<>();
         Map<String, String> target = new HashMap<>(); // path in the pack -> path in Frosch Mix

@@ -5,7 +5,7 @@ import de.ringsmp.frosch.feature.Kits;
 import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 
 import java.util.ArrayList;
@@ -36,7 +36,7 @@ public class KitsPage extends Page {
     }
 
     @Override
-    public int render(GuiGraphics g, int y) {
+    public int render(GuiGraphicsExtractor g, int y) {
         FroschConfig c = FroschConfig.get();
         y = Gfx.wrap(g, "Put your full kit in your inventory, give it a name and save it. Later the kit shows exactly "
                 + "what is missing (also in the HUD). It only reads your inventory - nothing is moved or bought.", x1, y, w(), Gfx.MUTED) + 4;
@@ -90,7 +90,7 @@ public class KitsPage extends Page {
             int tx = x1 + (i % cols) * (tw + gap);
             int ty = y + (i / cols) * 26;
             Gfx.round(g, tx, ty, tx + tw, ty + 22, 6, Gfx.CARD);
-            g.renderItem(m.stack(), tx + 3, ty + 3);
+            g.item(m.stack(), tx + 3, ty + 3);
             String n = m.have() + " / " + m.need();
             Gfx.text(g, Gfx.clip(m.stack().getHoverName().getString(), tw - 32 - Gfx.widthBold(n)), tx + 23, ty + 7, Gfx.TEXT);
             Gfx.bold(g, n, tx + tw - 6 - Gfx.widthBold(n), ty + 7, m.have() == 0 ? Gfx.RED : Gfx.GOLD);

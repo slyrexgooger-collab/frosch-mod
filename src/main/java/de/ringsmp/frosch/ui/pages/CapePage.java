@@ -6,14 +6,14 @@ import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.Module;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 /** The Frosch cape: drawn by the mod, only visible on your own screen. */
 public class CapePage extends Page {
     @Override
-    public int render(GuiGraphics g, int y) {
+    public int render(GuiGraphicsExtractor g, int y) {
         FroschConfig c = FroschConfig.get();
         y = Ui.toggle(g, x1, y, w(), "Show my Frosch cape", c.capeEnabled, v -> c.capeEnabled = v);
         y = Gfx.wrap(g, "Only you can see it: in F5, in your inventory and on your elytra. Nothing is sent to the server, "
@@ -30,7 +30,7 @@ public class CapePage extends Page {
     }
 
     /** A tile for each style from (inclusive) to to (exclusive); returns the y below them. */
-    private int tiles(GuiGraphics g, int y, int from, int to) {
+    private int tiles(GuiGraphicsExtractor g, int y, int from, int to) {
         FroschConfig c = FroschConfig.get();
         int n = Cape.STYLES.length;
         int cols = Math.max(2, (w() + 6) / 92);

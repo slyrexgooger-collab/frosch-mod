@@ -9,13 +9,13 @@ import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(FogRenderer.class)
 public class FogRendererMixin {
     @Inject(method = "computeFogColor", at = @At("RETURN"))
     private void frosch$fogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance, float darken,
-                                 CallbackInfoReturnable<Vector4f> cir) {
-        if (camera.getFluidInCamera() == FogType.NONE && cir.getReturnValue() != null) Looks.blendFog(cir.getReturnValue());
+                                 Vector4f dest, CallbackInfo ci) {
+        if (camera.getFluidInCamera() == FogType.NONE) Looks.blendFog(dest);
     }
 }

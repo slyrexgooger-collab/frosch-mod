@@ -189,6 +189,23 @@ public final class FroschConfig {
     /** Gewinner pro Tag (Datum im Format JJJJ-MM-TT), falls keine Adresse gesetzt ist. */
     public Map<String, String> giveawayWinners = new LinkedHashMap<>();
 
+    // ---------- Item model ----------
+    /** Size and position per item, key is the item id like "minecraft:totem_of_undying". */
+    public Map<String, ItemLook> itemLooks = new LinkedHashMap<>();
+
+    public static final class ItemLook {
+        /** Percent. */
+        public int ground = 100, hand = 100;
+        /** Hundredths of a block. */
+        public int handX, handY, handZ;
+        /** Degrees. */
+        public int tiltX, tiltY, tiltZ;
+
+        public boolean isDefault() {
+            return ground == 100 && hand == 100 && handX == 0 && handY == 0 && handZ == 0 && tiltX == 0 && tiltY == 0 && tiltZ == 0;
+        }
+    }
+
     // ---------- To-dos ----------
     public List<Todo> todos = new ArrayList<>();
 
@@ -249,6 +266,7 @@ public final class FroschConfig {
         if (c.soundVolumes == null) c.soundVolumes = d.soundVolumes;
         if (c.colorTemplates == null) c.colorTemplates = d.colorTemplates;
         if (c.textureMix == null) c.textureMix = d.textureMix;
+        if (c.itemLooks == null) c.itemLooks = d.itemLooks;
         if (c.msgCommand == null) c.msgCommand = d.msgCommand;
         if (c.kits == null) c.kits = d.kits;
         if (c.activeKit == null) c.activeKit = "";

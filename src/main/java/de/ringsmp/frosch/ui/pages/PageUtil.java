@@ -3,7 +3,7 @@ package de.ringsmp.frosch.ui.pages;
 import de.ringsmp.frosch.FroschConfig;
 import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.Ui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -17,7 +17,7 @@ final class PageUtil {
     }
 
     /** Text box with an Add button, then the words as removable chips. */
-    static int wordList(GuiGraphics g, int x1, int x2, int y, EditBox input, List<String> list) {
+    static int wordList(GuiGraphicsExtractor g, int x1, int x2, int y, EditBox input, List<String> list) {
         Ui.field(g, input, x1, y, x2 - x1 - 96);
         Ui.primary(g, x2 - 90, y, 90, 18, "Add", () -> addWord(input, list));
         y += 24;

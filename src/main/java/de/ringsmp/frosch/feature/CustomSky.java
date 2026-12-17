@@ -3,6 +3,7 @@ package de.ringsmp.frosch.feature;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.DestFactor;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -104,7 +105,7 @@ public final class CustomSky implements ResourceManagerReloadListener {
     private static GpuBuffer box;
 
     public static void register() {
-        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloader(FroschClient.id("custom_sky"), new CustomSky());
+        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(FroschClient.id("custom_sky"), new CustomSky());
     }
 
     /** True while a sky pack is active (the menu shows it). */
@@ -288,8 +289,7 @@ public final class CustomSky implements ResourceManagerReloadListener {
                 .withVertexShader("core/position_tex_color")
                 .withFragmentShader("core/position_tex_color")
                 .withSampler("Sampler0")
-                .withBlend(blend)
-                .withDepthWrite(false)
+                .withColorTargetState(new ColorTargetState(blend))
                 .withCull(false)
                 .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
                 .build());
@@ -303,7 +303,7 @@ public final class CustomSky implements ResourceManagerReloadListener {
         if (list.isEmpty() || level == null) return;
         float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float rain = level.getRainLevel(pt), thunder = level.getThunderLevel(pt);
-        long dayTime = level.getDayTime();
+        long dayTime = level.getOverworldClockTime();
         int time = (int) Math.floorMod(dayTime, 24000L);
         long day = Math.floorDiv(dayTime + 18000L, 24000L);
         if (box == null) box = buildBox();

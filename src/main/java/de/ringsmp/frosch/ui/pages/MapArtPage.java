@@ -1,10 +1,11 @@
 package de.ringsmp.frosch.ui.pages;
 
+import de.ringsmp.frosch.ui.Icons;
 import de.ringsmp.frosch.feature.MapArt;
 import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
@@ -18,7 +19,7 @@ public class MapArtPage extends Page {
     private static String file = "";
 
     @Override
-    public int render(GuiGraphics g, int y) {
+    public int render(GuiGraphicsExtractor g, int y) {
         y = Gfx.wrap(g, "Put a picture (PNG or JPG) into the map art folder, choose it and build a plan. You get a "
                 + "128 × 128 preview and the exact number of blocks for a flat map art. You place the blocks yourself.",
                 x1, y, w(), Gfx.MUTED) + 4;
@@ -57,9 +58,9 @@ public class MapArtPage extends Page {
             MapArt.Need n = MapArt.NEEDS.get(i);
             int tx = lx + (i % 2) * (colW + 6);
             int ty = y + (i / 2) * 22;
-            ItemStack st = new ItemStack(n.item());
+            ItemStack st = Icons.of(n.item());
             Gfx.round(g, tx, ty, tx + colW, ty + 20, 5, Gfx.CARD);
-            g.renderItem(st, tx + 2, ty + 2);
+            g.item(st, tx + 2, ty + 2);
             String cnt = n.count() + "  (" + (n.count() / 64) + "×64)";
             Gfx.text(g, Gfx.clip(st.getHoverName().getString(), colW - 30 - Gfx.smallWidth(cnt)), tx + 21, ty + 6, Gfx.TEXT);
             Gfx.small(g, cnt, tx + colW - 5 - Gfx.smallWidth(cnt), ty + 7, Gfx.MUTED);

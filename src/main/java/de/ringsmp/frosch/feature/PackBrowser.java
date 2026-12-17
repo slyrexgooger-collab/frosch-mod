@@ -1,5 +1,6 @@
 package de.ringsmp.frosch.feature;
 
+import de.ringsmp.frosch.ui.Icons;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -141,7 +142,7 @@ public final class PackBrowser {
                 h.state = "Installed";
                 h.progress = -1;
                 Minecraft.getInstance().execute(TextureMixer::scanAsync);
-                Toasts.show("Pack installed", h.title, new ItemStack(Items.PAINTING));
+                Toasts.show("Pack installed", h.title, Icons.of(Items.PAINTING));
             } catch (Exception e) {
                 h.state = "Failed";
                 h.progress = -1;

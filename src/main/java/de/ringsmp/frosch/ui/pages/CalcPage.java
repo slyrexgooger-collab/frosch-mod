@@ -4,7 +4,7 @@ import de.ringsmp.frosch.Calc;
 import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 
 import java.util.ArrayList;
@@ -55,7 +55,7 @@ public class CalcPage extends Page {
     }
 
     @Override
-    public int render(GuiGraphics g, int y) {
+    public int render(GuiGraphicsExtractor g, int y) {
         Ui.field(g, input, x1, y, w());
         y += 26;
         Gfx.glass(g, x1, y, x2, y + 34, 8, 0x40000000, Gfx.STROKE_SOFT);

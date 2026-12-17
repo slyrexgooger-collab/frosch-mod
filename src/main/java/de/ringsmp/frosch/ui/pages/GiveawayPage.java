@@ -5,7 +5,7 @@ import de.ringsmp.frosch.Giveaway;
 import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -14,7 +14,7 @@ import java.util.List;
 /** The daily giveaway for Frosch Mod players. */
 public class GiveawayPage extends Page {
     @Override
-    public int render(GuiGraphics g, int y) {
+    public int render(GuiGraphicsExtractor g, int y) {
         FroschConfig c = FroschConfig.get();
         Gfx.bold(g, c.giveawayPrize + " for 1 player every day · draw daily at " + Giveaway.timeLabel(), x1, y, Gfx.ACCENT);
         y += 16;

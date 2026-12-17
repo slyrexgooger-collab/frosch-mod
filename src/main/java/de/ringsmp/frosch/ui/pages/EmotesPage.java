@@ -5,7 +5,7 @@ import de.ringsmp.frosch.feature.Emotes;
 import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 
 import java.util.Locale;
@@ -39,7 +39,7 @@ public class EmotesPage extends Page {
     }
 
     @Override
-    public int render(GuiGraphics g, int y) {
+    public int render(GuiGraphicsExtractor g, int y) {
         FroschConfig c = FroschConfig.get();
         y = Ui.toggle(g, x1, y, w(), "Replace :name: in my own messages", c.emotes, v -> c.emotes = v);
         y = Gfx.wrap(g, "Write e.g. \"gg :heart:\" in chat - when you press Enter it is sent as \"gg ❤\". "
@@ -53,7 +53,7 @@ public class EmotesPage extends Page {
             boolean hover = Ui.over(tx, ty, tx + tw, ty + 30);
             Gfx.round(g, tx, ty, tx + tw, ty + 30, 6, hover ? Gfx.CARD_HOVER : Gfx.CARD);
             String sym = e.getValue();
-            g.drawString(Gfx.font(), Gfx.clip(sym, tw - 10), tx + 6, ty + 5, 0xFFFFFFFF, true);
+            g.text(Gfx.font(), Gfx.clip(sym, tw - 10), tx + 6, ty + 5, 0xFFFFFFFF, true);
             Gfx.small(g, ":" + e.getKey() + ":", tx + 6, ty + 19, Gfx.MUTED);
             if (c.customEmotes.containsKey(e.getKey())) {
                 Ui.removeX(g, tx + tw - 10, ty + 3, () -> {

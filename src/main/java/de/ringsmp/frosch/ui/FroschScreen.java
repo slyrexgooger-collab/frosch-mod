@@ -6,9 +6,9 @@ import de.ringsmp.frosch.Giveaway;
 import de.ringsmp.frosch.feature.ChatFeatures;
 import de.ringsmp.frosch.feature.ResourcePacks;
 import de.ringsmp.frosch.feature.TextureMixer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -26,7 +26,7 @@ import java.util.function.Supplier;
 
 /** The Frosch menu (Right Shift): glass window with a sidebar and one page at a time. */
 public class FroschScreen extends Screen {
-    public static final String VERSION = "2.1";
+    public static final String VERSION = "2.2";
 
     /** Remembered while the game runs. */
     private static Module current = Module.HOME;
@@ -179,7 +179,7 @@ public class FroschScreen extends Screen {
     // =====================================================================
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
         Ui.begin((int) (mx / uiScale), (int) (my / uiScale));
         for (EditBox b : boxes) if (b != search) b.visible = false;
         if (firstFrame) {
@@ -212,7 +212,7 @@ public class FroschScreen extends Screen {
     }
 
     /** Slowly rising bubbles behind the window. */
-    private void bubbles(GuiGraphics g, float open) {
+    private void bubbles(GuiGraphicsExtractor g, float open) {
         if (!FroschConfig.get().uiAnimations) return;
         long t = System.currentTimeMillis();
         Random r = new Random(7);
@@ -256,7 +256,7 @@ public class FroschScreen extends Screen {
         return out;
     }
 
-    private void renderSidebar(GuiGraphics g, float delta) {
+    private void renderSidebar(GuiGraphicsExtractor g, float delta) {
         int x1 = left, x2 = left + sbW;
         Gfx.round(g, x1 + 1, top + 1, x2, top + winH - 1, 11, Gfx.PANEL);
         g.fill(x2, top + 12, x2 + 1, top + winH - 12, Gfx.STROKE_SOFT);
@@ -280,7 +280,7 @@ public class FroschScreen extends Screen {
         search.setY(sy + 5);
         search.setWidth(sbW - 44);
         search.setHeight(10);
-        search.render(g, Ui.mx, Ui.my, delta);
+        search.extractRenderState(g, Ui.mx, Ui.my, delta);
 
         // navigation
         List<NavItem> items = layoutNav();
@@ -356,7 +356,7 @@ public class FroschScreen extends Screen {
         PlayerSkin skin = skin();
         if (skin != null) {
             Gfx.round(g, x1 + 11, py + 1, x1 + 31, py + 21, 4, 0x40000000);
-            PlayerFaceRenderer.draw(g, skin, x1 + 13, py + 3, 16);
+            PlayerFaceExtractor.extractRenderState(g, skin, x1 + 13, py + 3, 16);
         }
         String name = minecraft != null ? minecraft.getUser().getName() : "Player";
         Gfx.bold(g, Gfx.clip(name, sbW - 48), x1 + 37, py + 3, Gfx.TEXT);
@@ -385,7 +385,7 @@ public class FroschScreen extends Screen {
 
     // ---------- header ----------
 
-    private void renderHeader(GuiGraphics g) {
+    private void renderHeader(GuiGraphicsExtractor g) {
         Module m = current;
         Gfx.big(g, m.title, cx1, top + 13, 1.4f, Gfx.TEXT);
         String sub = m == Module.HOME ? "Welcome back, " + (minecraft != null ? minecraft.getUser().getName() : "Frosch") + "!" : m.sub;
@@ -409,7 +409,7 @@ public class FroschScreen extends Screen {
 
     // ---------- content ----------
 
-    private void renderContent(GuiGraphics g, float delta) {
+    private void renderContent(GuiGraphicsExtractor g, float delta) {
         float pa = Gfx.easeOut(Gfx.anim("page", 1f, 9f));
         int slide = Math.round((1 - pa) * 10);
         page.area(cx1, cx2, cy1, cy2);
@@ -431,8 +431,8 @@ public class FroschScreen extends Screen {
         g.pose().popMatrix();
     }
 
-    private void renderBoxes(GuiGraphics g, float delta) {
-        for (EditBox b : boxes) if (b.visible && b != search) b.render(g, Ui.mx, Ui.my, delta);
+    private void renderBoxes(GuiGraphicsExtractor g, float delta) {
+        for (EditBox b : boxes) if (b.visible && b != search) b.extractRenderState(g, Ui.mx, Ui.my, delta);
     }
 
     // =====================================================================

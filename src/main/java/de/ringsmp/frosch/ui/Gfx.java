@@ -4,7 +4,7 @@ import de.ringsmp.frosch.FroschClient;
 import de.ringsmp.frosch.FroschConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.FormattedText;
@@ -95,36 +95,36 @@ public final class Gfx {
         return font().width(b(s));
     }
 
-    public static void text(GuiGraphics g, String s, int x, int y, int color) {
-        g.drawString(font(), t(s), x, y, color, false);
+    public static void text(GuiGraphicsExtractor g, String s, int x, int y, int color) {
+        g.text(font(), t(s), x, y, color, false);
     }
 
-    public static void bold(GuiGraphics g, String s, int x, int y, int color) {
-        g.drawString(font(), b(s), x, y, color, false);
+    public static void bold(GuiGraphicsExtractor g, String s, int x, int y, int color) {
+        g.text(font(), b(s), x, y, color, false);
     }
 
-    public static void textCentered(GuiGraphics g, String s, int cx, int y, int color) {
+    public static void textCentered(GuiGraphicsExtractor g, String s, int cx, int y, int color) {
         text(g, s, cx - width(s) / 2, y, color);
     }
 
-    public static void boldCentered(GuiGraphics g, String s, int cx, int y, int color) {
+    public static void boldCentered(GuiGraphicsExtractor g, String s, int cx, int y, int color) {
         bold(g, s, cx - widthBold(s) / 2, y, color);
     }
 
     /** Small text (78 %). */
-    public static void small(GuiGraphics g, String s, int x, int y, int color) {
+    public static void small(GuiGraphicsExtractor g, String s, int x, int y, int color) {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         g.pose().scale(0.78f, 0.78f);
-        g.drawString(font(), t(s), 0, 0, color, false);
+        g.text(font(), t(s), 0, 0, color, false);
         g.pose().popMatrix();
     }
 
-    public static void smallBold(GuiGraphics g, String s, int x, int y, int color) {
+    public static void smallBold(GuiGraphicsExtractor g, String s, int x, int y, int color) {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         g.pose().scale(0.78f, 0.78f);
-        g.drawString(font(), b(s), 0, 0, color, false);
+        g.text(font(), b(s), 0, 0, color, false);
         g.pose().popMatrix();
     }
 
@@ -137,11 +137,11 @@ public final class Gfx {
     }
 
     /** Big bold text (scale factor). */
-    public static void big(GuiGraphics g, String s, int x, int y, float scale, int color) {
+    public static void big(GuiGraphicsExtractor g, String s, int x, int y, float scale, int color) {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         g.pose().scale(scale, scale);
-        g.drawString(font(), b(s), 0, 0, color, false);
+        g.text(font(), b(s), 0, 0, color, false);
         g.pose().popMatrix();
     }
 
@@ -168,10 +168,10 @@ public final class Gfx {
     }
 
     /** Draws wrapped text and returns the new y position. */
-    public static int wrap(GuiGraphics g, String s, int x, int y, int w, int color) {
+    public static int wrap(GuiGraphicsExtractor g, String s, int x, int y, int w, int color) {
         List<FormattedCharSequence> lines = font().split(FormattedText.of(s, Style.EMPTY.withFont(INTER)), w);
         for (FormattedCharSequence line : lines) {
-            g.drawString(font(), line, x, y, color, false);
+            g.text(font(), line, x, y, color, false);
             y += 10;
         }
         return y;
@@ -189,7 +189,7 @@ public final class Gfx {
     }
 
     /** Filled rectangle with round corners. */
-    public static void round(GuiGraphics g, int x1, int y1, int x2, int y2, int r, int color) {
+    public static void round(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int color) {
         if ((color >>> 24) == 0 || x2 <= x1 || y2 <= y1) return;
         r = Math.max(0, Math.min(r, Math.min((x2 - x1) / 2, (y2 - y1) / 2)));
         if (r == 0) {
@@ -205,7 +205,7 @@ public final class Gfx {
     }
 
     /** 1 pixel border with round corners. */
-    public static void outline(GuiGraphics g, int x1, int y1, int x2, int y2, int r, int color) {
+    public static void outline(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int color) {
         if ((color >>> 24) == 0 || x2 <= x1 || y2 <= y1) return;
         r = Math.max(0, Math.min(r, Math.min((x2 - x1) / 2, (y2 - y1) / 2)));
         g.fill(x1 + r, y1, x2 - r, y1 + 1, color);
@@ -231,14 +231,14 @@ public final class Gfx {
     }
 
     /** Glass surface: see-through, round corners, a light edge and a soft shine on top. */
-    public static void glass(GuiGraphics g, int x1, int y1, int x2, int y2, int r, int fill, int stroke) {
+    public static void glass(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int fill, int stroke) {
         round(g, x1, y1, x2, y2, r, fill);
         round(g, x1 + 1, y1 + 1, x2 - 1, y1 + Math.min(12, (y2 - y1) / 3), Math.max(0, r - 1), 0x0AFFFFFF);
         outline(g, x1, y1, x2, y2, r, stroke);
     }
 
     /** Soft shadow around a box. */
-    public static void shadow(GuiGraphics g, int x1, int y1, int x2, int y2, int r, float strength) {
+    public static void shadow(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, float strength) {
         for (int i = 4; i >= 1; i--) {
             int a = Math.round(strength * (22 - i * 4));
             if (a <= 0) continue;
@@ -246,16 +246,16 @@ public final class Gfx {
         }
     }
 
-    public static void pill(GuiGraphics g, int x1, int y1, int x2, int y2, int fill) {
+    public static void pill(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int fill) {
         round(g, x1, y1, x2, y2, (y2 - y1) / 2, fill);
     }
 
-    public static void circle(GuiGraphics g, int cx, int cy, int r, int color) {
+    public static void circle(GuiGraphicsExtractor g, int cx, int cy, int r, int color) {
         round(g, cx - r, cy - r, cx + r, cy + r, r, color);
     }
 
     /** Horizontal gradient (left to right), drawn in thin strips. */
-    public static void gradientH(GuiGraphics g, int x1, int y1, int x2, int y2, int from, int to) {
+    public static void gradientH(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int from, int to) {
         int w = x2 - x1;
         if (w <= 0) return;
         int step = 3;
@@ -266,15 +266,15 @@ public final class Gfx {
     }
 
     /** Item icon at any size (16 = normal). */
-    public static void item(GuiGraphics g, ItemStack stack, int x, int y, float size) {
+    public static void item(GuiGraphicsExtractor g, ItemStack stack, int x, int y, float size) {
         if (Math.abs(size - 16f) < 0.01f) {
-            g.renderItem(stack, x, y);
+            g.item(stack, x, y);
             return;
         }
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         g.pose().scale(size / 16f, size / 16f);
-        g.renderItem(stack, 0, 0);
+        g.item(stack, 0, 0);
         g.pose().popMatrix();
     }
 

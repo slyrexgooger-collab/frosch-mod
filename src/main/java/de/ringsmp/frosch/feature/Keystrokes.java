@@ -8,7 +8,7 @@ import de.ringsmp.frosch.ui.HudLayout;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -47,7 +47,7 @@ public final class Keystrokes {
         return HudLayout.place(c.keysX, c.keysY, width(), height(), sw, sh, sw - width() - 5, 54);
     }
 
-    public static void render(GuiGraphics g, DeltaTracker delta) {
+    public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (!FroschConfig.get().keystrokes || mc.options.hideGui || mc.player == null) return;
         if (mc.screen instanceof FroschScreen || mc.screen instanceof HudEditorScreen) return;
@@ -55,7 +55,7 @@ public final class Keystrokes {
         draw(g, p[0], p[1]);
     }
 
-    public static void draw(GuiGraphics g, int x, int y) {
+    public static void draw(GuiGraphicsExtractor g, int x, int y) {
         Minecraft mc = Minecraft.getInstance();
         poll(mc);
         FroschConfig c = FroschConfig.get();
@@ -78,7 +78,7 @@ public final class Keystrokes {
         }
     }
 
-    private static void key(GuiGraphics g, int x, int y, int w, int h, KeyMapping mapping, String anim) {
+    private static void key(GuiGraphicsExtractor g, int x, int y, int w, int h, KeyMapping mapping, String anim) {
         boolean down = mapping.isDown();
         float a = Gfx.anim("ks:" + anim, down ? 1f : 0f, 22f);
         Gfx.round(g, x, y, x + w, y + h, 4, Gfx.lerpColor(0x9A0A1410, Gfx.ACCENT, a));
@@ -88,7 +88,7 @@ public final class Keystrokes {
         Gfx.bold(g, label, x + w / 2 - Gfx.widthBold(label) / 2, y + (h - 8) / 2 + 1, Gfx.lerpColor(Gfx.TEXT, Gfx.ON_ACCENT, a));
     }
 
-    private static void mouse(GuiGraphics g, int x, int y, int w, String label, int cps, boolean down, boolean showCps, String anim) {
+    private static void mouse(GuiGraphicsExtractor g, int x, int y, int w, String label, int cps, boolean down, boolean showCps, String anim) {
         float a = Gfx.anim("ks:" + anim, down ? 1f : 0f, 22f);
         Gfx.round(g, x, y, x + w, y + KEY, 4, Gfx.lerpColor(0x9A0A1410, Gfx.ACCENT, a));
         Gfx.outline(g, x, y, x + w, y + KEY, 4, Gfx.lerpColor(0x26FFFFFF, Gfx.ACCENT, a));

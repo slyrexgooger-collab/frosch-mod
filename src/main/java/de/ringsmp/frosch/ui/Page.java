@@ -1,7 +1,7 @@
 package de.ringsmp.frosch.ui;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 
 import java.util.function.Consumer;
@@ -28,7 +28,7 @@ public abstract class Page {
     }
 
     /** Draws the page from y and returns the y of its end (for scrolling). */
-    public abstract int render(GuiGraphics g, int y);
+    public abstract int render(GuiGraphicsExtractor g, int y);
 
     /** True if the page fills the content area itself and does its own scrolling. */
     public boolean fixedLayout() {

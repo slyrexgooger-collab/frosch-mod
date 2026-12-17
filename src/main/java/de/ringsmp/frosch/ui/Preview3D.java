@@ -3,7 +3,7 @@ package de.ringsmp.frosch.ui;
 import de.ringsmp.frosch.feature.TextureMixer;
 import de.ringsmp.frosch.feature.TextureMixer.Category;
 import de.ringsmp.frosch.feature.TextureMixer.Preview;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3x2f;
@@ -31,7 +31,7 @@ public final class Preview3D {
     }
 
     /** Draws the 3D preview of a style; false when the category has none (the flat picture is used). */
-    public static boolean draw(GuiGraphics g, Category c, String style, int cx, int cy, int size) {
+    public static boolean draw(GuiGraphicsExtractor g, Category c, String style, int cx, int cy, int size) {
         float t = (System.currentTimeMillis() % 3_600_000L) / 1000f;
         String p = c.preview();
         Preview3D s;
@@ -186,7 +186,7 @@ public final class Preview3D {
         faces.add(new Face((b[2] + c[2]) / 2, tex, a, b, c, u, v, w, h, texW, texH, color, twoSided));
     }
 
-    private void render(GuiGraphics g, int cx, int cy, float scale) {
+    private void render(GuiGraphicsExtractor g, int cx, int cy, float scale) {
         faces.sort(Comparator.comparingDouble(Face::z));
         for (Face f : faces) {
             float ax = cx + f.tl[0] * scale, ay = cy - f.tl[1] * scale;

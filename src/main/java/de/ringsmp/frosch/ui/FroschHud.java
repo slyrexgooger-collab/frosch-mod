@@ -6,7 +6,7 @@ import de.ringsmp.frosch.feature.Kits;
 import de.ringsmp.frosch.feature.Warnings;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -20,9 +20,9 @@ import java.util.List;
 /** Glass HUD panel: FPS, position, time, totems, giveaway, kit and armor. */
 public final class FroschHud {
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
-    private static final ItemStack FPS = new ItemStack(Items.REDSTONE), XYZ = new ItemStack(Items.COMPASS),
-            TIME = new ItemStack(Items.CLOCK), TOTEM = new ItemStack(Items.TOTEM_OF_UNDYING),
-            KIT = new ItemStack(Items.CHEST), GIFT = new ItemStack(Items.GOLD_INGOT);
+    private static final ItemStack FPS = Icons.of(Items.REDSTONE), XYZ = Icons.of(Items.COMPASS),
+            TIME = Icons.of(Items.CLOCK), TOTEM = Icons.of(Items.TOTEM_OF_UNDYING),
+            KIT = Icons.of(Items.CHEST), GIFT = Icons.of(Items.GOLD_INGOT);
 
     private record Row(ItemStack icon, String label, String value, int color) {
     }
@@ -88,7 +88,7 @@ public final class FroschHud {
         return HudLayout.place(c.hudX, c.hudY, l.w(), l.h(), sw, sh, defX, defY);
     }
 
-    public static void render(GuiGraphics g, DeltaTracker delta) {
+    public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (!FroschConfig.get().hudEnabled || mc.options.hideGui || mc.player == null) return;
         if (mc.screen instanceof FroschScreen || mc.screen instanceof HudEditorScreen) return;
@@ -98,7 +98,7 @@ public final class FroschHud {
         draw(g, l, p[0], p[1]);
     }
 
-    public static void draw(GuiGraphics g, Layout l, int x, int y) {
+    public static void draw(GuiGraphicsExtractor g, Layout l, int x, int y) {
         int boxW = l.w(), boxH = l.h();
         Gfx.glass(g, x, y, x + boxW, y + boxH, 6, 0xA0000000 | (Gfx.GLASS & 0xFFFFFF), 0x26FFFFFF);
         FroschTheme.frog(g, x + 6, y + 4, 1);
@@ -124,7 +124,7 @@ public final class FroschHud {
             g.fill(x + 6, ry, x + boxW - 6, ry + 1, 0x18FFFFFF);
             int ax = x + 6;
             for (ItemStack s : l.armor()) {
-                g.renderItem(s, ax + 2, ry + 3);
+                g.item(s, ax + 2, ry + 3);
                 int pct = Warnings.percent(s);
                 int col = pct > 50 ? Gfx.ACCENT : pct > 20 ? Gfx.GOLD : Gfx.RED;
                 if (s.isDamageableItem()) {

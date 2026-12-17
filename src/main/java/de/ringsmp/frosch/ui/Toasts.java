@@ -3,7 +3,7 @@ package de.ringsmp.frosch.ui;
 import de.ringsmp.frosch.FroschConfig;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
@@ -35,12 +35,12 @@ public final class Toasts {
     }
 
     /** HUD hook while no screen is open (screens draw toasts on top of themselves). */
-    public static void renderHud(GuiGraphics g, DeltaTracker delta) {
+    public static void renderHud(GuiGraphicsExtractor g, DeltaTracker delta) {
         if (Minecraft.getInstance().screen != null) return;
         render(g);
     }
 
-    public static void render(GuiGraphics g) {
+    public static void render(GuiGraphicsExtractor g) {
         if (LIST.isEmpty()) return;
         long now = System.currentTimeMillis();
         int y = 8;
@@ -60,7 +60,7 @@ public final class Toasts {
             int x = sw - 8 - Math.round(w * a);
             Gfx.shadow(g, x, y, x + w, y + h, 7, 0.6f * a);
             Gfx.glass(g, x, y, x + w, y + h, 7, 0xE60A100D, Gfx.alpha(Gfx.ACCENT, 0.55f));
-            if (t.icon() != null && !t.icon().isEmpty()) g.renderItem(t.icon(), x + 7, y + (h - 16) / 2);
+            if (t.icon() != null && !t.icon().isEmpty()) g.item(t.icon(), x + 7, y + (h - 16) / 2);
             else FroschTheme.frog(g, x + 8, y + (h - 10) / 2, 1);
             int tx = x + 29;
             Gfx.bold(g, Gfx.clip(t.title(), w - 36), tx, y + (t.text().isEmpty() ? 7 : 5), Gfx.TEXT);

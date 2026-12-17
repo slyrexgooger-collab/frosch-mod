@@ -10,6 +10,7 @@ import de.ringsmp.frosch.ui.pages.EmotesPage;
 import de.ringsmp.frosch.ui.pages.GiveawayPage;
 import de.ringsmp.frosch.ui.pages.HomePage;
 import de.ringsmp.frosch.ui.pages.HudPage;
+import de.ringsmp.frosch.ui.pages.ItemModelPage;
 import de.ringsmp.frosch.ui.pages.KeystrokesPage;
 import de.ringsmp.frosch.ui.pages.KitsPage;
 import de.ringsmp.frosch.ui.pages.LooksPage;
@@ -38,6 +39,7 @@ public enum Module {
     LOOKS("Colors & sky", "Hit color, totem colors and sky", Cat.LOOKS, Items.TOTEM_OF_UNDYING, LooksPage::new, false),
     CROSSHAIR("Crosshair & outline", "Crosshair and block outline", Cat.LOOKS, Items.SPYGLASS, CrosshairPage::new, false),
     CAPE("Frosch cape", "A cape that only you can see", Cat.LOOKS, Items.GREEN_BANNER, CapePage::new, true),
+    ITEM_MODEL("Item model", "Item size on the ground and in your hand", Cat.LOOKS, Items.DIAMOND_SWORD, ItemModelPage::new, true),
     PARTICLES("Particles & effects", "Particles, fire and totem animation", Cat.LOOKS, Items.BLAZE_POWDER, ParticlesPage::new, false),
 
     HUD("HUD & warnings", "Info panel, armor and totem counter", Cat.PVP, Items.CLOCK, HudPage::new, false),
@@ -90,7 +92,7 @@ public enum Module {
     }
 
     public ItemStack stack() {
-        if (stack == null) stack = new ItemStack(icon);
+        if (stack == null) stack = Icons.of(icon);
         return stack;
     }
 

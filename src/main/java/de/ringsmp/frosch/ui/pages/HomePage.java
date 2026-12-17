@@ -1,5 +1,7 @@
 package de.ringsmp.frosch.ui.pages;
 
+import de.ringsmp.frosch.ui.FroschScreen;
+import de.ringsmp.frosch.ui.Icons;
 import de.ringsmp.frosch.FroschConfig;
 import de.ringsmp.frosch.Giveaway;
 import de.ringsmp.frosch.feature.Looks;
@@ -9,7 +11,7 @@ import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.Module;
 import de.ringsmp.frosch.ui.Page;
 import de.ringsmp.frosch.ui.Ui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -24,30 +26,30 @@ public class HomePage extends Page {
     }
 
     private static final List<Quick> QUICK = List.of(
-            new Quick("Crosshair", new ItemStack(Items.SPYGLASS), Module.CROSSHAIR,
+            new Quick("Crosshair", Icons.of(Items.SPYGLASS), Module.CROSSHAIR,
                     () -> FroschConfig.get().crosshairCustom, v -> FroschConfig.get().crosshairCustom = v),
-            new Quick("Keystrokes", new ItemStack(Items.TARGET), Module.KEYSTROKES,
+            new Quick("Keystrokes", Icons.of(Items.TARGET), Module.KEYSTROKES,
                     () -> FroschConfig.get().keystrokes, v -> FroschConfig.get().keystrokes = v),
-            new Quick("Block outline", new ItemStack(Items.GLASS), Module.CROSSHAIR,
+            new Quick("Block outline", Icons.of(Items.GLASS), Module.CROSSHAIR,
                     () -> FroschConfig.get().outlineEnabled, v -> FroschConfig.get().outlineEnabled = v),
-            new Quick("Frosch cape", new ItemStack(Items.GREEN_BANNER), Module.CAPE,
+            new Quick("Frosch cape", Icons.of(Items.GREEN_BANNER), Module.CAPE,
                     () -> FroschConfig.get().capeEnabled, v -> FroschConfig.get().capeEnabled = v),
-            new Quick("Hit color", new ItemStack(Items.RED_DYE), Module.LOOKS,
+            new Quick("Hit color", Icons.of(Items.RED_DYE), Module.LOOKS,
                     () -> FroschConfig.get().hitColorEnabled, v -> {
                 FroschConfig.get().hitColorEnabled = v;
                 Looks.applyHitColor();
             }),
-            new Quick("Custom sky", new ItemStack(Items.SUNFLOWER), Module.LOOKS,
+            new Quick("Custom sky", Icons.of(Items.SUNFLOWER), Module.LOOKS,
                     () -> FroschConfig.get().skyEnabled, v -> FroschConfig.get().skyEnabled = v),
-            new Quick("HUD panel", new ItemStack(Items.CLOCK), Module.HUD,
+            new Quick("HUD panel", Icons.of(Items.CLOCK), Module.HUD,
                     () -> FroschConfig.get().hudEnabled, v -> FroschConfig.get().hudEnabled = v),
-            new Quick("Frosch chat", new ItemStack(Items.PAPER), Module.CHAT,
+            new Quick("Frosch chat", Icons.of(Items.PAPER), Module.CHAT,
                     () -> FroschConfig.get().secondChat, v -> FroschConfig.get().secondChat = v)
     );
-    private static final ItemStack GOLD = new ItemStack(Items.GOLD_INGOT);
+    private static final ItemStack GOLD = Icons.of(Items.GOLD_INGOT);
 
     @Override
-    public int render(GuiGraphics g, int y) {
+    public int render(GuiGraphicsExtractor g, int y) {
         y = hero(g, y) + 10;
         y = giveaway(g, y);
         y = Ui.section(g, x1, y, w(), "Quick toggles");
@@ -56,7 +58,7 @@ public class HomePage extends Page {
         return PacksPage.presets(g, x1, y, w());
     }
 
-    private int hero(GuiGraphics g, int y) {
+    private int hero(GuiGraphicsExtractor g, int y) {
         int h = 74;
         Gfx.round(g, x1, y, x2, y + h, 10, Gfx.alpha(Gfx.ACCENT, 0.14f));
         Gfx.outline(g, x1, y, x2, y + h, 10, Gfx.alpha(Gfx.ACCENT, 0.45f));
@@ -70,7 +72,7 @@ public class HomePage extends Page {
         int bob = Math.round((float) Math.sin(t / 700.0) * 1.5f);
         FroschTheme.frogAnimated(g, x1 + 14, y + 17 + bob, 4);
         int tx = x1 + 76;
-        Gfx.big(g, "Frosch Mod 2.0", tx, y + 14, 1.6f, Gfx.TEXT);
+        Gfx.big(g, "Frosch Mod " + FroschScreen.VERSION, tx, y + 14, 1.6f, Gfx.TEXT);
         Gfx.text(g, Gfx.clip("Clean looks, PvP tools and the RingSmp giveaway.", x2 - tx - 10), tx, y + 34, Gfx.MUTED);
         if (StarterPacks.busy()) {
             Gfx.small(g, StarterPacks.activity(), tx, y + 50, Gfx.ACCENT);
@@ -82,7 +84,7 @@ public class HomePage extends Page {
         return y + h;
     }
 
-    private int giveaway(GuiGraphics g, int y) {
+    private int giveaway(GuiGraphicsExtractor g, int y) {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime next = Giveaway.nextDraw(now);
         if (next == null) return y;
@@ -91,7 +93,7 @@ public class HomePage extends Page {
         float a = Gfx.anim("homeGift", hover ? 1f : 0f, 18f);
         Gfx.round(g, x1, y, x2, y + h, 8, Gfx.lerpColor(0x24FFD166, 0x3CFFD166, a));
         Gfx.outline(g, x1, y, x2, y + h, 8, Gfx.alpha(Gfx.GOLD, 0.35f + 0.35f * a));
-        g.renderItem(GOLD, x1 + 9, y + 9);
+        g.item(GOLD, x1 + 9, y + 9);
         FroschConfig c = FroschConfig.get();
         Gfx.bold(g, c.giveawayPrize + " giveaway", x1 + 32, y + 7, Gfx.TEXT);
         String status = Giveaway.joinStatus(mc());
@@ -104,7 +106,7 @@ public class HomePage extends Page {
         return y + h + 10;
     }
 
-    private int quick(GuiGraphics g, int y) {
+    private int quick(GuiGraphicsExtractor g, int y) {
         int cols = w() >= 520 ? 4 : 2, gap = 6;
         int cw = (w() - gap * (cols - 1)) / cols, ch = 42;
         for (int i = 0; i < QUICK.size(); i++) {
@@ -117,7 +119,7 @@ public class HomePage extends Page {
             Gfx.round(g, x, yy, x + cw, yy + ch, 8, Gfx.lerpColor(Gfx.CARD, Gfx.CARD_HOVER, a));
             Gfx.outline(g, x, yy, x + cw, yy + ch, 8, Gfx.lerpColor(Gfx.STROKE_SOFT, Gfx.alpha(Gfx.ACCENT, 0.7f), o));
             Gfx.round(g, x + 6, yy + 6, x + 26, yy + 26, 6, 0x40000000);
-            g.renderItem(q.icon(), x + 8, yy + 8);
+            g.item(q.icon(), x + 8, yy + 8);
             Gfx.bold(g, Gfx.clip(q.title(), cw - 68), x + 32, yy + 8, Gfx.TEXT);
             Gfx.small(g, on ? "On" : "Off", x + 32, yy + 19, on ? Gfx.ACCENT : Gfx.DIM);
             Ui.switchAt(g, x + cw - 30, yy + 8, on, "quick" + i);

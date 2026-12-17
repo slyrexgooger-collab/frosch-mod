@@ -3,7 +3,8 @@ package de.ringsmp.frosch.feature;
 import de.ringsmp.frosch.FroschClient;
 import de.ringsmp.frosch.FroschConfig;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.multiplayer.chat.GuiMessageSource;
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -54,7 +55,12 @@ public final class ChatFeatures {
     }
 
     /** Wird für jede Chatzeile aufgerufen. true = Zeile nicht im Hauptchat zeigen. */
-    public static boolean onMessage(ChatComponent chat, Component message, MessageSignature sig, GuiMessageTag tag) {
+    /** Lets the mod add a line the same way Minecraft does (implemented by ChatComponentMixin). */
+    public interface Access {
+        void frosch$add(Component message, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag);
+    }
+
+    public static boolean onMessage(ChatComponent chat, Component message, MessageSignature sig, GuiMessageSource source, GuiMessageTag tag) {
         if (reentry) return false;
         FroschConfig c = FroschConfig.get();
         String plain = ChatFormatting.stripFormatting(message.getString());
@@ -82,7 +88,7 @@ public final class ChatFeatures {
             out.append(message);
             reentry = true;
             try {
-                chat.addMessage(out, sig, tag);
+                ((Access) chat).frosch$add(out, sig, source, tag);
             } finally {
                 reentry = false;
             }
