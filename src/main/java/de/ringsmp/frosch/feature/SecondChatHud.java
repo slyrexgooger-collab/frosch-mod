@@ -22,8 +22,8 @@ public final class SecondChatHud {
 
     public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (!FroschConfig.get().secondChat || mc.options.hideGui || ChatFeatures.SECOND_CHAT.isEmpty()) return;
-        boolean open = mc.screen instanceof ChatScreen;
+        if (!FroschConfig.get().secondChat || mc.gui.hud.isHidden() || ChatFeatures.SECOND_CHAT.isEmpty()) return;
+        boolean open = mc.gui.screen() instanceof ChatScreen;
         long now = System.currentTimeMillis();
         Font font = mc.font;
 

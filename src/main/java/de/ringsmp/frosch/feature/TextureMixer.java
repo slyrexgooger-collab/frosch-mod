@@ -1,5 +1,6 @@
 package de.ringsmp.frosch.feature;
 
+import net.minecraft.world.item.DyeColor;
 import de.ringsmp.frosch.ui.Icons;
 import com.mojang.blaze3d.platform.NativeImage;
 import de.ringsmp.frosch.FroschClient;
@@ -125,11 +126,11 @@ public final class TextureMixer {
                 "textures/block/cobweb\\.png.*");
         cat("rails", "World", "Rails", Items.RAIL, "textures/block/rail.png",
                 "textures/block/((activator|detector|powered)_rail(_on)?|rail(_corner)?)\\.png.*");
-        cat("custom_sky", "Sky", "Sky box", Items.LIGHT_BLUE_STAINED_GLASS, "optifine/sky/world0/sky1.png",
+        cat("custom_sky", "Sky", "Sky box", Items.STAINED_GLASS.pick(DyeColor.LIGHT_BLUE), "optifine/sky/world0/sky1.png",
                 "optifine/sky/.*\\.(png|properties)");
         cat("sun_moon", "Sky", "Sun & moon", Items.SUNFLOWER, "textures/environment/celestial/sun.png",
                 "textures/environment/celestial/.*");
-        cat("clouds", "Sky", "Clouds", Items.WHITE_WOOL, "textures/environment/clouds.png",
+        cat("clouds", "Sky", "Clouds", Items.WOOL.pick(DyeColor.WHITE), "textures/environment/clouds.png",
                 "textures/environment/clouds\\.png.*");
         cat("weather", "Sky", "Rain & snow", Items.WATER_BUCKET, "textures/environment/rain.png",
                 "textures/environment/(rain|snow)\\.png.*");

@@ -50,7 +50,7 @@ public final class AhPrices {
     /** Called a few times a second: reads the prices of an open AH or orders menu. */
     public static void tick(Minecraft mc) {
         load();
-        if (mc.screen instanceof AbstractContainerScreen<?> screen) {
+        if (mc.gui.screen() instanceof AbstractContainerScreen<?> screen) {
             String title = screen.getTitle().getString().toLowerCase(Locale.ROOT);
             Boolean isOrder = title.contains("order") || title.contains("auftr") ? Boolean.TRUE
                     : title.matches(".*\\b(ah|auction|auktion)s?\\b.*") ? Boolean.FALSE : null;

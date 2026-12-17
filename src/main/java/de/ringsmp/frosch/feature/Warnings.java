@@ -78,7 +78,7 @@ public final class Warnings {
 
     public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (active.isEmpty() || mc.options.hideGui) return;
+        if (active.isEmpty() || mc.gui.hud.isHidden()) return;
         boolean blink = (System.currentTimeMillis() / 500) % 2 == 0;
         int y = g.guiHeight() / 2 - 40;
         for (String line : active) {

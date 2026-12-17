@@ -1,5 +1,6 @@
 package de.ringsmp.frosch.ui.pages;
 
+import net.minecraft.world.item.DyeColor;
 import de.ringsmp.frosch.ui.FroschScreen;
 import de.ringsmp.frosch.ui.Icons;
 import de.ringsmp.frosch.FroschConfig;
@@ -32,9 +33,9 @@ public class HomePage extends Page {
                     () -> FroschConfig.get().keystrokes, v -> FroschConfig.get().keystrokes = v),
             new Quick("Block outline", Icons.of(Items.GLASS), Module.CROSSHAIR,
                     () -> FroschConfig.get().outlineEnabled, v -> FroschConfig.get().outlineEnabled = v),
-            new Quick("Frosch cape", Icons.of(Items.GREEN_BANNER), Module.CAPE,
+            new Quick("Frosch cape", Icons.of(Items.BANNER.pick(DyeColor.GREEN)), Module.CAPE,
                     () -> FroschConfig.get().capeEnabled, v -> FroschConfig.get().capeEnabled = v),
-            new Quick("Hit color", Icons.of(Items.RED_DYE), Module.LOOKS,
+            new Quick("Hit color", Icons.of(Items.DYE.pick(DyeColor.RED)), Module.LOOKS,
                     () -> FroschConfig.get().hitColorEnabled, v -> {
                 FroschConfig.get().hitColorEnabled = v;
                 Looks.applyHitColor();

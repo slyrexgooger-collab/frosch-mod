@@ -41,9 +41,9 @@ public class SettingsPage extends Page {
 
         int yr = Ui.section(g, rx, y, half, "Menu & HUD");
         String key = FroschClient.openKey() == null ? "?" : FroschClient.openKey().getTranslatedKeyMessage().getString();
-        Ui.button(g, rx, yr, half, 20, "Menu key: " + key + " · change", () -> mc().setScreen(new KeyBindsScreen(s, mc().options)));
+        Ui.button(g, rx, yr, half, 20, "Menu key: " + key + " · change", () -> mc().gui.setScreen(new KeyBindsScreen(s, mc().options)));
         yr += 24;
-        Ui.button(g, rx, yr, half, 20, "Move HUD and keystrokes", () -> mc().setScreen(new HudEditorScreen(s)));
+        Ui.button(g, rx, yr, half, 20, "Move HUD and keystrokes", () -> mc().gui.setScreen(new HudEditorScreen(s)));
         yr += 24;
         Ui.button(g, rx, yr, half, 20, "Reset HUD positions", () -> {
             c.hudX = c.hudY = c.keysX = c.keysY = -1;

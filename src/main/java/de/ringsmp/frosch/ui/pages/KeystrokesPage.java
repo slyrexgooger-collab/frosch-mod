@@ -25,7 +25,7 @@ public class KeystrokesPage extends Page {
         yy = Ui.toggle(g, x, yy, w, "Clicks per second (CPS)", c.keystrokesCps, v -> c.keystrokesCps = v);
         yy = Ui.toggle(g, x, yy, w, "Space bar", c.keystrokesSpace, v -> c.keystrokesSpace = v);
         int bw = (w - 6) / 2;
-        Ui.primary(g, x, yy, bw, 20, "Move on screen", () -> mc().setScreen(new HudEditorScreen(s)));
+        Ui.primary(g, x, yy, bw, 20, "Move on screen", () -> mc().gui.setScreen(new HudEditorScreen(s)));
         Ui.button(g, x + bw + 6, yy, w - bw - 6, 20, "Reset position", () -> {
             c.keysX = c.keysY = -1;
             FroschConfig.save();

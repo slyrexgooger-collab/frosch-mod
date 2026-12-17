@@ -32,7 +32,7 @@ public class FroschButton extends AbstractWidget {
 
     @Override
     public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        Minecraft.getInstance().setScreen(new FroschScreen(parent));
+        Minecraft.getInstance().gui.setScreen(new FroschScreen(parent));
     }
 
     @Override

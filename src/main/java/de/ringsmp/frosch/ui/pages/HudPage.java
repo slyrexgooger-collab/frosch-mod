@@ -16,7 +16,7 @@ public class HudPage extends Page {
         FroschConfig c = FroschConfig.get();
         int half = half();
         int bw = (w() - 6) / 2;
-        Ui.primary(g, x1, y, bw, 20, "Move HUD on screen", () -> mc().setScreen(new HudEditorScreen(s)));
+        Ui.primary(g, x1, y, bw, 20, "Move HUD on screen", () -> mc().gui.setScreen(new HudEditorScreen(s)));
         Ui.button(g, x1 + bw + 6, y, w() - bw - 6, 20, "Reset position", () -> {
             c.hudX = c.hudY = -1;
             FroschConfig.save();

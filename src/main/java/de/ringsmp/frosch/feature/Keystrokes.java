@@ -49,8 +49,8 @@ public final class Keystrokes {
 
     public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (!FroschConfig.get().keystrokes || mc.options.hideGui || mc.player == null) return;
-        if (mc.screen instanceof FroschScreen || mc.screen instanceof HudEditorScreen) return;
+        if (!FroschConfig.get().keystrokes || mc.gui.hud.isHidden() || mc.player == null) return;
+        if (mc.gui.screen() instanceof FroschScreen || mc.gui.screen() instanceof HudEditorScreen) return;
         int[] p = position(g.guiWidth(), g.guiHeight());
         draw(g, p[0], p[1]);
     }

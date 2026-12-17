@@ -162,7 +162,7 @@ public class FroschScreen extends Screen {
 
     @Override
     public void onClose() {
-        if (minecraft != null) minecraft.setScreen(parent);
+        if (minecraft != null) minecraft.gui.setScreen(parent);
     }
 
     @Override
@@ -378,7 +378,7 @@ public class FroschScreen extends Screen {
 
     private String serverName() {
         if (minecraft == null) return "Main menu";
-        if (minecraft.isSingleplayer()) return "Singleplayer";
+        if (minecraft.hasSingleplayerServer()) return "Singleplayer";
         if (minecraft.getCurrentServer() != null) return minecraft.getCurrentServer().name;
         return "Main menu";
     }

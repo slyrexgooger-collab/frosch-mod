@@ -1,5 +1,6 @@
 package de.ringsmp.frosch.feature;
 
+import net.minecraft.world.item.DyeColor;
 import de.ringsmp.frosch.ui.Icons;
 import de.ringsmp.frosch.FroschClient;
 import de.ringsmp.frosch.FroschConfig;
@@ -69,7 +70,7 @@ public final class StarterPacks {
             new Pack("BpaObV8j", "short-pvp-swords", "PvP Swords", "achrp", "Shorter swords in your hand", Group.PVP, Items.DIAMOND_SWORD),
             new Pack("ZmyjTSjb", "mini-items-pack", "Mini Items", "ewanhowell5195", "Half-size items in your hand", Group.PVP, Items.ENDER_PEARL),
             new Pack("XsLCz9bM", "almost-vanilla-potions", "Almost Vanilla Potions", "Delled", "Every potion type looks different", Group.PVP, Items.SPLASH_POTION),
-            new Pack("6SLU7tS5", "default-dark-mode", "Default Dark Mode", "nebulr", "Dark menus and inventories", Group.CLEAN, Items.BLACK_CONCRETE),
+            new Pack("6SLU7tS5", "default-dark-mode", "Default Dark Mode", "nebulr", "Dark menus and inventories", Group.CLEAN, Items.CONCRETE.pick(DyeColor.BLACK)),
             new Pack("uvpymuxq", "better-leaves", "Better Leaves", "Motschen", "Bushy, fuller leaves", Group.CLEAN, Items.OAK_LEAVES),
             new Pack("dspVZXKP", "fast-better-grass", "Fast Better Grass", "Fabulously Optimized", "Grass on the sides of blocks", Group.CLEAN, Items.GRASS_BLOCK),
             new Pack("6udpuGCH", "even-better-enchants", "Even Better Enchants", "mythitorium", "Every enchanted book looks different", Group.CLEAN, Items.ENCHANTED_BOOK),

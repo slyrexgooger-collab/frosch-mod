@@ -21,7 +21,7 @@ public final class Crosshair {
                 return;
             }
             Minecraft mc = Minecraft.getInstance();
-            if (mc.options.hideGui || !mc.options.getCameraType().isFirstPerson()) return;
+            if (mc.gui.hud.isHidden() || !mc.options.getCameraType().isFirstPerson()) return;
             if (mc.player != null && mc.player.isSpectator()) return;
             draw(g, g.guiWidth() / 2, g.guiHeight() / 2);
         };

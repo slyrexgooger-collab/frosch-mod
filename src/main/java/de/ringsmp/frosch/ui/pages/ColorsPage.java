@@ -60,7 +60,7 @@ public class ColorsPage extends Page {
         y += 56;
         int bw = (w() - 12) / 3;
         Ui.primary(g, x1, y, bw, 18, "Copy", () -> mc().keyboardHandler.setClipboard(result));
-        Ui.button(g, x1 + bw + 6, y, bw, 18, "Put in chat", () -> mc().setScreen(new ChatScreen(result, false)));
+        Ui.button(g, x1 + bw + 6, y, bw, 18, "Put in chat", () -> mc().gui.setScreen(new ChatScreen(result, false)));
         Ui.button(g, x1 + 2 * (bw + 6), y, bw, 18, "Save as template", () -> {
             if (colorText.isBlank()) return;
             c.colorTemplates.add(new FroschConfig.ColorTemplate(colorText, c.colorFrom, c.colorTo, c.colorBold));

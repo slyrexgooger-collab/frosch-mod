@@ -103,7 +103,7 @@ public final class FroschClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (openKey.consumeClick()) {
-                if (mc.screen == null) mc.setScreen(new FroschScreen());
+                if (mc.gui.screen() == null) mc.gui.setScreen(new FroschScreen());
             }
             tickCounter++;
             if (tickCounter % 2 == 0) Cape.tick();

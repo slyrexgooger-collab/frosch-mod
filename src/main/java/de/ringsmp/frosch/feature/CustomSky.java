@@ -5,24 +5,24 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.DestFactor;
+import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.platform.SourceFactor;
+import com.mojang.blaze3d.platform.BlendFactor;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import de.ringsmp.frosch.FroschClient;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.Identifier;
@@ -46,6 +46,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Properties;
@@ -66,13 +67,13 @@ public final class CustomSky implements ResourceManagerReloadListener {
     private static final class Pipes {
         static final RenderPipeline[] ALL = {
                 pipeline("alpha", BlendFunction.TRANSLUCENT),
-                pipeline("add", new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE)),
-                pipeline("subtract", new BlendFunction(SourceFactor.ONE_MINUS_DST_COLOR, DestFactor.ZERO)),
-                pipeline("multiply", new BlendFunction(SourceFactor.DST_COLOR, DestFactor.ONE_MINUS_SRC_ALPHA)),
-                pipeline("dodge", new BlendFunction(SourceFactor.ONE, DestFactor.ONE)),
-                pipeline("burn", new BlendFunction(SourceFactor.ZERO, DestFactor.ONE_MINUS_SRC_COLOR)),
-                pipeline("screen", new BlendFunction(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_COLOR)),
-                pipeline("overlay", new BlendFunction(SourceFactor.DST_COLOR, DestFactor.SRC_COLOR)),
+                pipeline("add", new BlendFunction(BlendFactor.SRC_ALPHA, BlendFactor.ONE)),
+                pipeline("subtract", new BlendFunction(BlendFactor.ONE_MINUS_DST_COLOR, BlendFactor.ZERO)),
+                pipeline("multiply", new BlendFunction(BlendFactor.DST_COLOR, BlendFactor.ONE_MINUS_SRC_ALPHA)),
+                pipeline("dodge", new BlendFunction(BlendFactor.ONE, BlendFactor.ONE)),
+                pipeline("burn", new BlendFunction(BlendFactor.ZERO, BlendFactor.ONE_MINUS_SRC_COLOR)),
+                pipeline("screen", new BlendFunction(BlendFactor.ONE, BlendFactor.ONE_MINUS_SRC_COLOR)),
+                pipeline("overlay", new BlendFunction(BlendFactor.DST_COLOR, BlendFactor.SRC_COLOR)),
         };
     }
 
@@ -284,14 +285,16 @@ public final class CustomSky implements ResourceManagerReloadListener {
     // ---------- drawing ----------
 
     private static RenderPipeline pipeline(String name, BlendFunction blend) {
-        return RenderPipelines.register(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+        return RenderPipelines.register(RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+                .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
                 .withLocation(FroschClient.id("pipeline/sky_" + name))
                 .withVertexShader("core/position_tex_color")
                 .withFragmentShader("core/position_tex_color")
-                .withSampler("Sampler0")
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
                 .withColorTargetState(new ColorTargetState(blend))
                 .withCull(false)
-                .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+                .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+                .withPrimitiveTopology(PrimitiveTopology.QUADS)
                 .build());
     }
 
@@ -307,14 +310,14 @@ public final class CustomSky implements ResourceManagerReloadListener {
         int time = (int) Math.floorMod(dayTime, 24000L);
         long day = Math.floorDiv(dayTime + 18000L, 24000L);
         if (box == null) box = buildBox();
-        RenderSystem.AutoStorageIndexBuffer seq = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+        RenderSystem.AutoStorageIndexBuffer seq = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         GpuBuffer indices = seq.getBuffer(36);
-        GpuTextureView color = mc.getMainRenderTarget().getColorTextureView();
-        GpuTextureView depth = mc.getMainRenderTarget().getDepthTextureView();
+        GpuTextureView color = mc.gameRenderer.mainRenderTarget().getColorTextureView();
+        GpuTextureView depth = mc.gameRenderer.mainRenderTarget().getDepthTextureView();
         for (Layer l : list) {
             float b = l.brightness(time, rain, thunder);
             if (b < 1e-4f) continue;
-            Matrix4f mv = new Matrix4f(RenderSystem.getModelViewMatrix()).rotateY((float) Math.toRadians(-90));
+            Matrix4f mv = RenderSystem.getModelViewMatrixCopy().rotateY((float) Math.toRadians(-90));
             if (l.rotate()) {
                 // a speed like 0.5 also moves the start a bit further every day, as in OptiFine
                 double dayStart = l.speed() != Math.round(l.speed()) ? (day * (l.speed() % 1.0)) % 1.0 : 0;
@@ -327,14 +330,14 @@ public final class CustomSky implements ResourceManagerReloadListener {
             };
             GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(mv, mod, new Vector3f(), new Matrix4f());
             try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
-                    .createRenderPass(() -> "Frosch sky", color, OptionalInt.empty(), depth, OptionalDouble.empty())) {
+                    .createRenderPass(() -> "Frosch sky", color, Optional.empty(), depth, OptionalDouble.empty())) {
                 pass.setPipeline(Pipes.ALL[l.blend()]);
                 RenderSystem.bindDefaultUniforms(pass);
                 pass.setUniform("DynamicTransforms", transform);
                 pass.bindTexture("Sampler0", l.tex().getTextureView(), l.tex().getSampler());
-                pass.setVertexBuffer(0, box);
+                pass.setVertexBuffer(0, box.slice());
                 pass.setIndexBuffer(indices, seq.type());
-                pass.drawIndexed(0, 0, 36, 1);
+                pass.drawIndexed(36, 1, 0, 0, 0);
             }
         }
     }
@@ -342,7 +345,7 @@ public final class CustomSky implements ResourceManagerReloadListener {
     /** The six sides of OptiFine's sky box, each a third by a half of the picture. */
     private static GpuBuffer buildBox() {
         try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(24 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
-            BufferBuilder b = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            BufferBuilder b = new BufferBuilder(bytes, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             float q = (float) (Math.PI / 2);
             Matrix4f m0 = new Matrix4f().rotationX(q).rotateZ(-q);
             side(b, new Matrix4f(m0), 4);
@@ -373,7 +376,7 @@ public final class CustomSky implements ResourceManagerReloadListener {
         SkyTexture(NativeImage img) {
             try (img) {
                 GpuDevice device = RenderSystem.getDevice();
-                texture = device.createTexture(() -> "frosch-sky", 5, TextureFormat.RGBA8, img.getWidth(), img.getHeight(), 1, 1);
+                texture = device.createTexture(() -> "frosch-sky", 5, GpuFormat.RGBA8_UNORM, img.getWidth(), img.getHeight(), 1, 1);
                 textureView = device.createTextureView(texture);
                 sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
                 device.createCommandEncoder().writeToTexture(texture, img);

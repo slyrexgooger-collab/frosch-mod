@@ -36,7 +36,7 @@ public final class Toasts {
 
     /** HUD hook while no screen is open (screens draw toasts on top of themselves). */
     public static void renderHud(GuiGraphicsExtractor g, DeltaTracker delta) {
-        if (Minecraft.getInstance().screen != null) return;
+        if (Minecraft.getInstance().gui.screen() != null) return;
         render(g);
     }
 

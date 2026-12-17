@@ -9,12 +9,12 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 /** Block outline: color and thickness. */
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
-    @ModifyVariable(method = "renderHitOutline", at = @At("HEAD"), argsOnly = true)
+    @ModifyVariable(method = "submitHitOutline", at = @At("HEAD"), argsOnly = true)
     private int frosch$outlineColor(int color) {
         return Outline.color(color);
     }
 
-    @ModifyVariable(method = "renderHitOutline", at = @At("HEAD"), argsOnly = true)
+    @ModifyVariable(method = "submitHitOutline", at = @At("HEAD"), argsOnly = true)
     private float frosch$outlineWidth(float width) {
         return Outline.width(width);
     }
