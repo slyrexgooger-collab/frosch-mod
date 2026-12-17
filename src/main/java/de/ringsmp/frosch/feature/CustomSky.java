@@ -1,19 +1,18 @@
 package de.ringsmp.frosch.feature;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.platform.BlendFactor;
-import com.mojang.blaze3d.systems.GpuDevice;
-import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.renderpearl.api.pipeline.BlendFactor;
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -286,7 +285,8 @@ public final class CustomSky implements ResourceManagerReloadListener {
 
     private static RenderPipeline pipeline(String name, BlendFunction blend) {
         return RenderPipelines.register(RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
-                .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
                 .withLocation(FroschClient.id("pipeline/sky_" + name))
                 .withVertexShader("core/position_tex_color")
                 .withFragmentShader("core/position_tex_color")
@@ -298,8 +298,8 @@ public final class CustomSky implements ResourceManagerReloadListener {
                 .build());
     }
 
-    /** Draws the layers; called before the sun, moon and stars. */
-    public static void render(float sunAngle) {
+    /** Draws the layers into the sky pass; called before the sun, moon and stars. */
+    public static void render(RenderPass pass, float sunAngle) {
         List<Layer> list = layers;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
@@ -312,8 +312,6 @@ public final class CustomSky implements ResourceManagerReloadListener {
         if (box == null) box = buildBox();
         RenderSystem.AutoStorageIndexBuffer seq = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         GpuBuffer indices = seq.getBuffer(36);
-        GpuTextureView color = mc.gameRenderer.mainRenderTarget().getColorTextureView();
-        GpuTextureView depth = mc.gameRenderer.mainRenderTarget().getDepthTextureView();
         for (Layer l : list) {
             float b = l.brightness(time, rain, thunder);
             if (b < 1e-4f) continue;
@@ -329,16 +327,14 @@ public final class CustomSky implements ResourceManagerReloadListener {
                 default -> new Vector4f(b, b, b, 1);
             };
             GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(mv, mod, new Vector3f(), new Matrix4f());
-            try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
-                    .createRenderPass(() -> "Frosch sky", color, Optional.empty(), depth, OptionalDouble.empty())) {
-                pass.setPipeline(Pipes.ALL[l.blend()]);
-                RenderSystem.bindDefaultUniforms(pass);
-                pass.setUniform("DynamicTransforms", transform);
-                pass.bindTexture("Sampler0", l.tex().getTextureView(), l.tex().getSampler());
-                pass.setVertexBuffer(0, box.slice());
-                pass.setIndexBuffer(indices, seq.type());
-                pass.drawIndexed(36, 1, 0, 0, 0);
-            }
+            pass.pushDebugGroup(() -> "Frosch sky");
+            pass.setPipeline(RenderSystem.getCompiledPipeline(Pipes.ALL[l.blend()]));
+            pass.setUniform("DynamicTransforms", transform);
+            pass.setUniform("Sampler0", l.tex().getTextureView(), l.tex().getSampler());
+            pass.setVertexBuffer(0, box.slice());
+            pass.setIndexBuffer(indices, seq.type());
+            pass.drawIndexed(36, 1, 0, 0, 0);
+            pass.popDebugGroup();
         }
     }
 

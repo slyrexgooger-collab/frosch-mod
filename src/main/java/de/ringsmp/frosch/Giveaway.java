@@ -207,7 +207,7 @@ public final class Giveaway {
         joining = true;
 
         net.minecraft.client.User user = mc.getUser();
-        com.mojang.authlib.minecraft.MinecraftSessionService sessions = mc.services().sessionService();
+        var sessions = mc.services().sessionService();
         String url = serverBase() + "/join";
         java.util.concurrent.CompletableFuture.runAsync(() -> {
             try {

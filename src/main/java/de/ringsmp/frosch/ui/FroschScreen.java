@@ -1,5 +1,6 @@
 package de.ringsmp.frosch.ui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import de.ringsmp.frosch.FroschClient;
 import de.ringsmp.frosch.FroschConfig;
 import de.ringsmp.frosch.Giveaway;
@@ -14,7 +15,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.PlayerSkin;
-import org.lwjgl.glfw.GLFW;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -447,7 +447,7 @@ public class FroschScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         event = scaled(event);
-        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && Ui.click(event.x(), event.y())) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && Ui.click(event.x(), event.y())) {
             for (EditBox b : boxes) b.setFocused(false);
             return true;
         }
@@ -488,7 +488,7 @@ public class FroschScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         int key = event.key();
-        boolean enter = key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER;
+        boolean enter = key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER;
         if (enter && search.isFocused()) {
             String q = searchText.trim().toLowerCase(Locale.ROOT);
             if (!q.isEmpty()) {

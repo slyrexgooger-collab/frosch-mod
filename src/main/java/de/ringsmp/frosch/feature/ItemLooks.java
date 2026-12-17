@@ -62,9 +62,9 @@ public final class ItemLooks {
         int side = ctx == ItemDisplayContext.FIRST_PERSON_LEFT_HAND ? -1 : 1;
         pose.pushPose();
         pose.translate(side * l.handX / 100f, l.handY / 100f, l.handZ / 100f);
-        pose.mulPose(Axis.XP.rotationDegrees(l.tiltX));
-        pose.mulPose(Axis.YP.rotationDegrees(side * l.tiltY));
-        pose.mulPose(Axis.ZP.rotationDegrees(side * l.tiltZ));
+        pose.rotate(Axis.XP.rotationDegrees(l.tiltX));
+        pose.rotate(Axis.YP.rotationDegrees(side * l.tiltY));
+        pose.rotate(Axis.ZP.rotationDegrees(side * l.tiltZ));
         float s = l.hand / 100f;
         pose.scale(s, s, s);
         return true;

@@ -1,5 +1,6 @@
 package de.ringsmp.frosch.ui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import de.ringsmp.frosch.FroschConfig;
 import de.ringsmp.frosch.feature.Keystrokes;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -7,7 +8,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 /** Drag the HUD panel and the keystrokes to where you want them. */
 public class HudEditorScreen extends Screen {
@@ -110,7 +110,7 @@ public class HudEditorScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (super.mouseClicked(event, doubleClick)) return true;
-        if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return false;
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
         double mx = event.x(), my = event.y();
         if (mx >= keyX && mx < keyX + Keystrokes.width() && my >= keyY && my < keyY + Keystrokes.height()) {
             dragging = 2;

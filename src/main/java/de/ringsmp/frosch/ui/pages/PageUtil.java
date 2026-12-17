@@ -63,7 +63,7 @@ final class PageUtil {
 
     /** Opens a web page after Minecraft's own "open this link?" question. */
     static void openUrl(Screen parent, String url) {
-        ConfirmLinkScreen.confirmLinkNow(parent, url);
+        ConfirmLinkScreen.confirmLinkNow(parent, java.net.URI.create(url));
     }
 
     static int nextStep(int[] steps, int value) {

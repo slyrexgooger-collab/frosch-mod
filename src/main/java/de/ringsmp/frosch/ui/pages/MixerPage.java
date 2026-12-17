@@ -1,5 +1,6 @@
 package de.ringsmp.frosch.ui.pages;
 
+import com.mojang.blaze3d.Blaze3D;
 import de.ringsmp.frosch.art.Art;
 import de.ringsmp.frosch.feature.TextureMixer;
 import de.ringsmp.frosch.ui.Gfx;
@@ -103,7 +104,7 @@ public class MixerPage extends Page {
             int hw = (side - 4) / 2;
             int by = listBottom + 6;
             Ui.button(g, x1, by, hw, 18, "Reset", TextureMixer::resetAll);
-            Ui.button(g, x1 + hw + 4, by, hw, 18, "Folder", () -> Util.getPlatform().openPath(mc().getResourcePackDirectory()));
+            Ui.button(g, x1 + hw + 4, by, hw, 18, "Folder", () -> Blaze3D.openPath(mc().getResourcePackDirectory()));
             by += 22;
             Ui.button(g, x1, by, hw, 18, "Rescan", TextureMixer::scanAsync);
             Ui.button(g, x1 + hw + 4, by, hw, 18, "Dupes", TextureMixer::removeDuplicatePacksAsync);
@@ -132,7 +133,7 @@ public class MixerPage extends Page {
         by += 24;
         int hw = (rx2 - rx1 - 4) / 2;
         Ui.button(g, rx1, by, hw, 18, "Reset all", TextureMixer::resetAll);
-        Ui.button(g, rx1 + hw + 4, by, hw, 18, "Folder", () -> Util.getPlatform().openPath(mc().getResourcePackDirectory()));
+        Ui.button(g, rx1 + hw + 4, by, hw, 18, "Folder", () -> Blaze3D.openPath(mc().getResourcePackDirectory()));
         by += 22;
         Ui.button(g, rx1, by, hw, 18, "Rescan", TextureMixer::scanAsync);
         Ui.button(g, rx1 + hw + 4, by, hw, 18, "Remove dupes", TextureMixer::removeDuplicatePacksAsync);

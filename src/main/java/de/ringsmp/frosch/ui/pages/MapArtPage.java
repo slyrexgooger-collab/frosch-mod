@@ -1,5 +1,6 @@
 package de.ringsmp.frosch.ui.pages;
 
+import com.mojang.blaze3d.Blaze3D;
 import de.ringsmp.frosch.ui.Icons;
 import de.ringsmp.frosch.feature.MapArt;
 import de.ringsmp.frosch.ui.Gfx;
@@ -24,7 +25,7 @@ public class MapArtPage extends Page {
                 + "128 × 128 preview and the exact number of blocks for a flat map art. You place the blocks yourself.",
                 x1, y, w(), Gfx.MUTED) + 4;
         List<String> images = MapArt.images();
-        Ui.button(g, x1, y, 110, 18, "Open folder", () -> Util.getPlatform().openPath(MapArt.DIR));
+        Ui.button(g, x1, y, 110, 18, "Open folder", () -> Blaze3D.openPath(MapArt.DIR));
         int x = x1 + 116;
         if (images.isEmpty()) Gfx.text(g, "No images in the folder yet.", x + 4, y + 5, Gfx.DIM);
         for (String img : images) {

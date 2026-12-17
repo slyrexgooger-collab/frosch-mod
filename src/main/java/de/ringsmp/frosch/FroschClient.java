@@ -33,7 +33,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -67,7 +66,7 @@ public final class FroschClient implements ClientModInitializer {
 
         KeyMapping.Category category = KeyMapping.Category.register(id("main"));
         openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.froschmod.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
+                "key.froschmod.open", InputConstants.Type.KEYBOARD, InputConstants.KEY_RSHIFT, category));
 
         HudElementRegistry.addLast(id("hud"), FroschHud::render);
         HudElementRegistry.addLast(id("warnings"), Warnings::render);

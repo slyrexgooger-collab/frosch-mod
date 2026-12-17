@@ -527,7 +527,7 @@ public final class TextureMixer {
     // =====================================================================
 
     private static IoSupplier<InputStream> vanilla(String path) {
-        return Minecraft.getInstance().getVanillaPackResources()
+        return Minecraft.getInstance().getVanillaPackResources().fullResources()
                 .getResource(PackType.CLIENT_RESOURCES, Identifier.withDefaultNamespace(path));
     }
 
@@ -1036,7 +1036,7 @@ public final class TextureMixer {
             if (!r.sourcePackId().equals(MIX_ID)) top = r;
         }
         if (top == null || !top.sourcePackId().startsWith("file/")) return;
-        IoSupplier<InputStream> in = mc.getVanillaPackResources().getResource(PackType.CLIENT_RESOURCES, id);
+        IoSupplier<InputStream> in = mc.getVanillaPackResources().fullResources().getResource(PackType.CLIENT_RESOURCES, id);
         if (in == null) return;
         try {
             if (keepIf != null) {
@@ -1126,7 +1126,7 @@ public final class TextureMixer {
 
     private static int tintVanilla(Category c, String style, Path assets) {
         int[] count = {0};
-        var vanilla = Minecraft.getInstance().getVanillaPackResources();
+        var vanilla = Minecraft.getInstance().getVanillaPackResources().fullResources();
         String root = c.preview().substring(0, c.preview().indexOf('/', "textures/".length()) + 1);
         vanilla.listResources(PackType.CLIENT_RESOURCES, "minecraft", root.substring(0, root.length() - 1), (id, sup) -> {
             String path = id.getPath();

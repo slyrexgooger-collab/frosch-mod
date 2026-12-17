@@ -1,5 +1,6 @@
 package de.ringsmp.frosch.ui.pages;
 
+import com.mojang.blaze3d.Blaze3D;
 import de.ringsmp.frosch.ui.Icons;
 import de.ringsmp.frosch.FroschConfig;
 import de.ringsmp.frosch.feature.Modrinth;
@@ -64,7 +65,7 @@ public class PacksPage extends Page {
         int h = 50;
         Ui.card(g, x1, y, x2, y + h);
         int bw = 0;
-        Ui.button(g, x2 - 70, y + 8, 62, 18, "Folder", () -> Util.getPlatform().openPath(mc().getResourcePackDirectory()));
+        Ui.button(g, x2 - 70, y + 8, 62, 18, "Folder", () -> Blaze3D.openPath(mc().getResourcePackDirectory()));
         bw += 70;
         int missing = StarterPacks.PACKS.size() - StarterPacks.installedCount();
         if (missing > 0 && !StarterPacks.busy()) {
