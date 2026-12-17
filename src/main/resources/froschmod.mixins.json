@@ -8,6 +8,8 @@
     "ChatComponentMixin",
     "FogRendererMixin",
     "GameRendererMixin",
+    "ItemModelResolverMixin",
+    "ItemStackRenderStateMixin",
     "LevelRendererMixin",
     "OverlayTextureMixin",
     "ParticleEngineMixin",

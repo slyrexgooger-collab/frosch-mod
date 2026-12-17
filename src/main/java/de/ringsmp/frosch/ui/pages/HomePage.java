@@ -4,6 +4,7 @@ import de.ringsmp.frosch.FroschConfig;
 import de.ringsmp.frosch.Giveaway;
 import de.ringsmp.frosch.feature.Looks;
 import de.ringsmp.frosch.feature.StarterPacks;
+import de.ringsmp.frosch.ui.FroschScreen;
 import de.ringsmp.frosch.ui.FroschTheme;
 import de.ringsmp.frosch.ui.Gfx;
 import de.ringsmp.frosch.ui.Module;
@@ -70,7 +71,7 @@ public class HomePage extends Page {
         int bob = Math.round((float) Math.sin(t / 700.0) * 1.5f);
         FroschTheme.frogAnimated(g, x1 + 14, y + 17 + bob, 4);
         int tx = x1 + 76;
-        Gfx.big(g, "Frosch Mod 2.0", tx, y + 14, 1.6f, Gfx.TEXT);
+        Gfx.big(g, "Frosch Mod " + FroschScreen.VERSION, tx, y + 14, 1.6f, Gfx.TEXT);
         Gfx.text(g, Gfx.clip("Clean looks, PvP tools and the RingSmp giveaway.", x2 - tx - 10), tx, y + 34, Gfx.MUTED);
         if (StarterPacks.busy()) {
             Gfx.small(g, StarterPacks.activity(), tx, y + 50, Gfx.ACCENT);
