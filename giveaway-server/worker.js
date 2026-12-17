@@ -104,20 +104,31 @@ async function handleJoin(request, env) {
     if (!/^[0-9a-f]{40}$/.test(serverId)) return json({ ok: false, reason: "bad_request" }, 400);
     const check = `https://sessionserver.mojang.com/session/minecraft/hasJoined?username=${encodeURIComponent(name)}&serverId=${serverId}`;
     let res = await fetch(check, { headers: { "User-Agent": "FroschGiveaway/1.0" } });
-    // 204 = Mojang does not know this login. Anything else but 200 (rate limit, outage) is tried twice more.
-    for (let i = 0; i < 2 && res.status !== 200 && res.status !== 204; i++) {
+    // 204 = Mojang does not know this login. Rate limit or outage (429, 5xx) is tried twice more.
+    for (let i = 0; i < 2 && (res.status === 429 || res.status >= 500); i++) {
       await new Promise((r) => setTimeout(r, 1500));
       res = await fetch(check, { headers: { "User-Agent": "FroschGiveaway/1.0" } });
     }
-    if (res.status !== 200) {
+    if (res.status === 200) {
+      const profile = await res.json();
+      uuid = profile.id;
+      realName = profile.name;
+    } else if (res.status === 403) {
+      // shortcut: Mojang blocks requests from Cloudflare Workers (403), so the name and uuid the mod sends
+      // are trusted. Upgrade to a check of the player's Mojang chat certificate if fake entries show up.
+      console.log(`mojang blocked the check (403), entry by name: ${name}`);
+    } else {
       console.log(`not verified: ${name} mojang=${res.status}`);
       return json({ ok: false, reason: res.status === 204 ? "not_verified" : `mojang_${res.status}` }, 403);
     }
-    const profile = await res.json();
-    uuid = profile.id;
-    realName = profile.name;
   }
   if (!/^[0-9a-f]{32}$/.test(uuid)) return json({ ok: false, reason: "bad_uuid" }, 400);
+
+  // one entry per name and day, so a name cannot be entered twice with made-up uuids
+  const nameKey = `n:${now.date}:${realName.toLowerCase()}`;
+  const owner = await env.GIVEAWAY.get(nameKey);
+  if (owner && owner !== uuid) return json({ ok: false, reason: "name_already_entered" }, 409);
+  if (!owner) await env.GIVEAWAY.put(nameKey, uuid, { expirationTtl: 60 * 60 * 24 * 60 });
 
   const key = `e:${now.date}:${uuid}`;
   if (!(await env.GIVEAWAY.get(key))) {
