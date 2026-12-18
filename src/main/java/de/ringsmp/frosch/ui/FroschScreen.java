@@ -26,7 +26,7 @@ import java.util.function.Supplier;
 
 /** The Frosch menu (Right Shift): glass window with a sidebar and one page at a time. */
 public class FroschScreen extends Screen {
-    public static final String VERSION = "2.2";
+    public static final String VERSION = "2.3";
 
     /** Remembered while the game runs. */
     private static Module current = Module.HOME;
