@@ -21,6 +21,7 @@ import de.ringsmp.frosch.ui.pages.MixerPage;
 import de.ringsmp.frosch.ui.pages.PacksPage;
 import de.ringsmp.frosch.ui.pages.ParticlesPage;
 import de.ringsmp.frosch.ui.pages.RulesPage;
+import de.ringsmp.frosch.ui.pages.ScamPage;
 import de.ringsmp.frosch.ui.pages.SettingsPage;
 import de.ringsmp.frosch.ui.pages.SoundsPage;
 import de.ringsmp.frosch.ui.pages.TodosPage;
@@ -53,6 +54,7 @@ public enum Module {
     COLORS("Color codes", "Gradients for names and chat", Cat.CHAT, Items.NAME_TAG, ColorsPage::new, false),
     EMOTES("Emotes", "Type :heart: and send ❤", Cat.CHAT, Items.POPPY, EmotesPage::new, false),
     TPA("TPA guard", "Warns about requests from strangers", Cat.CHAT, Items.ENDER_PEARL, TpaPage::new, false),
+    SCAM("Scammer check", "Look up players, vote fair or scammer", Cat.CHAT, Items.SHIELD, ScamPage::new, true),
 
     GIVEAWAY("Giveaway", "Daily 10m for Frosch Mod players", Cat.EXTRAS, Items.GOLD_INGOT, GiveawayPage::new, false),
     MAPART("Map art", "Turn an image into a block list", Cat.EXTRAS, Items.FILLED_MAP, MapArtPage::new, false),
