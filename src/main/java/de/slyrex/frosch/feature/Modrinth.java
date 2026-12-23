@@ -137,11 +137,22 @@ public final class Modrinth {
         return s.isEmpty() ? "pack" : s;
     }
 
+    /** Pack pictures are often 512 pixels wide and more, but the menu shows them small. */
+    private static NativeImage shrink(NativeImage img) {
+        int size = 96, w = img.getWidth(), h = img.getHeight();
+        if (w <= size && h <= size) return img;
+        float k = size / (float) Math.max(w, h);
+        NativeImage out = new NativeImage(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), false);
+        img.resizeSubRectTo(0, 0, w, h, out);
+        img.close();
+        return out;
+    }
+
     /** Registers PNG bytes as a GUI texture (on the main thread) and hands back the id. */
     public static void registerPng(byte[] png, Identifier id, Consumer<Identifier> done) {
         if (png == null || png.length < 8 || (png[0] & 0xFF) != 0x89 || png[1] != 'P') return;
         try {
-            NativeImage img = NativeImage.read(png);
+            NativeImage img = shrink(NativeImage.read(png));
             Minecraft.getInstance().execute(() -> {
                 RuntimeTextures.register(id, "frosch-icon", img);
                 done.accept(id);

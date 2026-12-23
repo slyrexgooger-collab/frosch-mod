@@ -108,12 +108,12 @@ public class HudEditorScreen extends Screen {
         return to;
     }
 
-    /** Panel in the middle: every part with its switch, reset and done. It steps back while something is moved. */
+    /** Panel below the middle: every part with its switch, reset and done. It steps back while something is moved. */
     private void bar() {
         float hide = Anim.on(Anim.id("hudBar"), held != null);
         int half = (Hud.PARTS.size() + 1) / 2;
         List<List<HudPart>> rows = List.of(Hud.PARTS.subList(0, half), Hud.PARTS.subList(half, Hud.PARTS.size()));
-        int w = Math.max(236, 24 + Math.max(chips(rows.get(0)), chips(rows.get(1)))), h = 92, x = (width - w) / 2, y = (height - h) / 2, cy = y + 9;
+        int w = Math.max(236, 24 + Math.max(chips(rows.get(0)), chips(rows.get(1)))), h = 92, x = (width - w) / 2, y = Math.min(height - h - 4, height / 2 + 24), cy = y + 9;
         float old = Gfx.fade(1 - 0.88f * hide);
         Ui.panel(x, y, x + w, y + h, 10);
         if (held == null) Ui.hitSilent(x, y, x + w, y + h, () -> {

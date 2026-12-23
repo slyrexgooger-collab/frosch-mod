@@ -2,14 +2,20 @@ package de.slyrex.frosch;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import de.slyrex.frosch.cosmetic.KillShow;
+import de.slyrex.frosch.cosmetic.TrailShow;
 import de.slyrex.frosch.cosmetic.Outfits;
 import de.slyrex.frosch.feature.AhPrices;
 import de.slyrex.frosch.feature.Cape;
+import de.slyrex.frosch.feature.ChatFeatures;
 import de.slyrex.frosch.feature.Crosshair;
 import de.slyrex.frosch.feature.CustomSky;
 import de.slyrex.frosch.feature.Emotes;
+import de.slyrex.frosch.feature.Hits;
 import de.slyrex.frosch.feature.ItemInfo;
+import de.slyrex.frosch.feature.Looks;
+import de.slyrex.frosch.feature.MyLooks;
 import de.slyrex.frosch.feature.Places;
+import de.slyrex.frosch.feature.PrivateChats;
 import de.slyrex.frosch.feature.Session;
 import de.slyrex.frosch.feature.StarterPacks;
 import de.slyrex.frosch.feature.TextureMixer;
@@ -18,8 +24,8 @@ import de.slyrex.frosch.feature.Warnings;
 import de.slyrex.frosch.feature.Zoom;
 import de.slyrex.frosch.hud.Hud;
 import de.slyrex.frosch.ui.CalcOverlay;
+import de.slyrex.frosch.ui.ChatOverlay;
 import de.slyrex.frosch.ui.ContentsTooltip;
-import de.slyrex.frosch.ui.EmojiOverlay;
 import de.slyrex.frosch.ui.FroschButton;
 import de.slyrex.frosch.ui.FroschScreen;
 import de.slyrex.frosch.ui.Gfx;
@@ -31,6 +37,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -77,6 +84,8 @@ public final class FroschClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         FroschConfig.load();
+        MyLooks.addReady();
+        PrivateChats.load();
         Gfx.applyTheme();
         CustomSky.register();
 
@@ -90,6 +99,9 @@ public final class FroschClient implements ClientModInitializer {
 
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> onScreen(screen));
         ClientSendMessageEvents.MODIFY_CHAT.register(Emotes::apply);
+        ClientSendMessageEvents.COMMAND.register(PrivateChats::command);
+        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || ChatFeatures.receive(message));
+        ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signed, sender, type, time) -> ChatFeatures.receive(message));
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> ItemInfo.tooltip(stack, lines));
         ClientTooltipComponentCallback.EVENT.register(data -> data instanceof ItemInfo.Contents box ? new ContentsTooltip(box) : null);
         AttackEntityCallback.EVENT.register(KillShow::attack);
@@ -102,6 +114,8 @@ public final class FroschClient implements ClientModInitializer {
             Gfx.measure(true, Gfx.BODY, "Frosch");
             Module.values();
         });
+
+        ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> PrivateChats.save(true));
 
         Thread t = new Thread(FroschClient::loadClasses, "Frosch-Classes");
         t.setDaemon(true);
@@ -132,7 +146,7 @@ public final class FroschClient implements ClientModInitializer {
         boolean menu = screen instanceof TitleScreen || screen instanceof PauseScreen pause && pause.showsPauseMenu();
         if (menu && FroschConfig.get().menuButton) Screens.getWidgets(screen).add(new FroschButton(6, 6, screen));
         if (screen instanceof AbstractContainerScreen<?> container && CalcOverlay.wanted(container)) CalcOverlay.attach(container);
-        if (screen instanceof ChatScreen chat) EmojiOverlay.attach(chat);
+        if (screen instanceof ChatScreen chat) ChatOverlay.attach(chat);
         ScreenEvents.afterExtract(screen).register((s, g) -> {
             // the calculator is drawn earlier, so that tooltips and the item on the cursor stay above it
             if (s instanceof ChatScreen) Overlay.render(s, g);
@@ -147,8 +161,12 @@ public final class FroschClient implements ClientModInitializer {
         ticks++;
         Session.tick(mc);
         Places.tick(mc);
+        Looks.tick();
+        PrivateChats.tick();
         Cape.tick();
         KillShow.tick(mc);
+        Hits.tick(mc);
+        TrailShow.tick(mc);
         if (ticks % 5 == 0) AhPrices.tick(mc);
         if (ticks % 10 == 0) {
             Warnings.tick(mc);

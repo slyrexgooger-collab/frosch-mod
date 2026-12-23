@@ -15,21 +15,29 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Turns a picture into a plan for a flat map art. The player places the blocks. */
+/** Turns a picture into a plan for a map art, flat or with several levels. The player places the blocks. */
 public class MapArtPage extends Page {
     private static final int SECTION = 16;
+    /** Color of the extra row, which can be any block. */
+    private static final int NORTH = 0xFF6B7280;
     private static int block;
-    private static boolean dither = true;
+    private static boolean dither = true, stairs;
     private static String file = "";
     /** The part of the plan that is shown big. */
     private static int column, row;
+    /** The column that is shown from the side, inside of that part. */
+    private static int side;
     private final Map<Object, ItemStack> stacks = new HashMap<>();
     private List<String> images = List.of();
     private long looked;
 
     private void pick(String image) {
         file = image;
-        MapArt.build(file, block, dither);
+        MapArt.build(file, block, dither, stairs);
+    }
+
+    private void again() {
+        if (!file.isEmpty()) pick(file);
     }
 
     @Override
@@ -52,13 +60,17 @@ public class MapArtPage extends Page {
         }
         y += 24;
         int half = half(), rx = x1 + half + 8;
-        Ui.choice(x1, y, half, "Blocks", new String[]{"Carpet", "Wool", "Concrete"}, block, v -> {
+        int left = Ui.choice(x1, y, half, "Blocks", new String[]{"Carpet", "Wool", "Concrete", "Many"}, block, v -> {
             block = v;
-            if (!file.isEmpty()) pick(file);
+            again();
         });
         y = Ui.toggle(rx, y, half, "Mix colors", "Mixes two blocks where one color does not fit well. Turn it off for logos and pixel art.", dither, v -> {
             dither = v;
-            if (!file.isEmpty()) pick(file);
+            again();
+        });
+        y = Ui.toggle(x1, Math.max(y, left), w(), "Several levels", "Higher and lower blocks give every color three shades. Much more detail, but more work to build.", stairs, v -> {
+            stairs = v;
+            again();
         });
         if (!MapArt.status.isEmpty()) {
             Gfx.text(Gfx.clip(MapArt.status, w()), x1 + 2, y + 2, Gfx.GOLD);
@@ -84,12 +96,12 @@ public class MapArtPage extends Page {
         }
         Icon.IMAGE.draw(cx, cy - 23 - 2 * (float) Math.sin(Anim.time() * 2.4f), 22, Gfx.ACCENT);
         Gfx.boldCentered("Drop a picture onto this window", cx, cy - 6, Gfx.TEXT);
-        Gfx.smallCentered("A png or jpg becomes a plan for a flat map art", cx, cy + 6, Gfx.MUTED);
+        Gfx.smallCentered("A png or jpg becomes a plan for a map art, flat or with several levels", cx, cy + 6, Gfx.MUTED);
         Ui.button(Math.round(cx) - 46, cy + 20, 92, 18, Icon.FOLDER, "Open folder", () -> Blaze3D.openPath(MapArt.DIR));
         return y + h;
     }
 
-    /** The whole picture on the left, 16 x 16 blocks of it on the right. */
+    /** The whole picture on the left, 16 x 16 blocks of it next to it. With several levels every block says how high it is. */
     private int plan(int y) {
         int size = MapArt.SIZE, parts = size / SECTION;
         Gfx.round(x1, y, x1 + size + 8, y + size + 8, 8, Gfx.WELL);
@@ -101,32 +113,54 @@ public class MapArtPage extends Page {
             column = Math.max(0, Math.min(parts - 1, (int) (mx - px) / SECTION));
             row = Math.max(0, Math.min(parts - 1, (int) (my - py) / SECTION));
         });
+        Gfx.smallCentered("The top is north", px + size / 2f, y + size + 13, Gfx.DIM);
 
-        int bx = x1 + size + 18, room = x2 - bx, cell = Math.max(4, Math.min(8, Math.min(room, size) / SECTION));
-        Gfx.round(bx, y, bx + cell * SECTION + 8, y + cell * SECTION + 8, 8, Gfx.WELL);
-        MapArt.Need under = null;
-        int ux = 0, uy = 0;
-        for (int r = 0; r < SECTION; r++) {
+        boolean high = MapArt.levels > 1;
+        int bx = x1 + size + 18, room = x2 - bx;
+        int cell = high ? Math.max(8, Math.min(13, (room - 130) / SECTION)) : Math.max(4, Math.min(8, Math.min(room, size) / SECTION));
+        // the first row is compared with one more row north of it
+        int first = high && row == 0 ? -1 : 0, h = (SECTION - first) * cell + 8;
+        Gfx.round(bx, y, bx + cell * SECTION + 8, y + h, 8, Gfx.WELL);
+        for (int r = first; r < SECTION; r++) {
             for (int c = 0; c < SECTION; c++) {
-                int mx = column * SECTION + c, my = row * SECTION + r;
-                MapArt.Need n = MapArt.at(mx, my);
-                if (n == null) continue;
-                float cx = bx + 4 + c * cell, cy = y + 4 + r * cell;
-                Gfx.fill(cx, cy, cx + cell - 0.4f, cy + cell - 0.4f, 0xFF000000 | n.color());
+                int mx = column * SECTION + c, my = row * SECTION + r, color = my < 0 ? NORTH : MapArt.color(mx, my);
+                float cx = bx + 4 + c * cell, cy = y + 4 + (r - first) * cell;
+                Gfx.fill(cx, cy, cx + cell - 0.4f, cy + cell - 0.4f, color);
+                if (high) Gfx.centered(false, 6, String.valueOf(MapArt.height(mx, my) + 1), cx + cell / 2f, cy + cell / 2f - 3, Gfx.luminance(color) > 0.45f ? 0xD0000000 : 0xE0FFFFFF);
                 if (!Ui.over(cx, cy, cx + cell, cy + cell)) continue;
-                under = n;
-                ux = mx;
-                uy = my;
+                side = c;
                 Gfx.outline(cx - 0.5f, cy - 0.5f, cx + cell, cy + cell, 1, 1, 0xFFFFFFFF);
+                String what = my < 0 ? "Any block, one row north of the picture" : stack(MapArt.at(mx, my)).getHoverName().getString() + "\nblock " + (mx + 1) + " from the left, " + (my + 1) + " from the top";
+                Ui.tooltip(high ? what + "\nlevel " + (MapArt.height(mx, my) + 1) : what);
             }
         }
-        if (under != null) Ui.tooltip(stack(under).getHoverName().getString() + "\nblock " + (ux + 1) + " from the left, " + (uy + 1) + " from the top");
         int tx = bx + cell * SECTION + 18;
         if (x2 - tx > 70) {
             Gfx.bold("Part " + (column + 1) + ", " + (row + 1), tx, y + 4, Gfx.TEXT);
-            Gfx.wrapSmall("Click on the picture to see 16 × 16 blocks of it. Point at a block to read its name.", tx, y + 17, x2 - tx, Gfx.MUTED);
+            int below = Gfx.wrapSmall(high ? "The numbers are the levels, 1 is the lowest one. The highest one is " + MapArt.levels + "."
+                    : "Click on the picture to see 16 × 16 blocks of it. Point at a block to read its name.", tx, y + 17, x2 - tx, Gfx.MUTED);
+            if (high) profile(tx, below + 8, x2 - tx, y + h - below - 8, first);
         }
-        return y + size + 14;
+        return y + Math.max(size + 24, h + 6);
+    }
+
+    /** One column of the part seen from the side, with north on the left. */
+    private void profile(int x, int y, int w, int h, int first) {
+        int mx = column * SECTION + side, n = SECTION - first, low = Integer.MAX_VALUE, top = 0;
+        for (int r = first; r < SECTION; r++) {
+            low = Math.min(low, MapArt.height(mx, row * SECTION + r));
+            top = Math.max(top, MapArt.height(mx, row * SECTION + r));
+        }
+        float cell = Math.min(14, Math.min(w / (float) n, (h - 14f) / (top - low + 1)));
+        Gfx.small("Column " + (mx + 1) + " from the side, north is on the left", x, y, Gfx.MUTED);
+        float ground = y + 13 + (top - low + 1) * cell;
+        for (int r = first; r < SECTION; r++) {
+            int my = row * SECTION + r;
+            float cx = x + (r - first) * cell, cy = ground - (MapArt.height(mx, my) - low + 1) * cell;
+            Gfx.fill(cx, cy + cell, cx + cell - 0.4f, ground, 0x12FFFFFF);
+            Gfx.fill(cx, cy, cx + cell - 0.4f, cy + cell - 0.4f, my < 0 ? NORTH : MapArt.color(mx, my));
+        }
+        Gfx.rule(x, x + n * cell, ground, 0x40FFFFFF);
     }
 
     private ItemStack stack(MapArt.Need n) {
@@ -135,6 +169,7 @@ public class MapArtPage extends Page {
 
     private int needs(int y) {
         y = Ui.section(x1, y, w(), "Blocks you need");
+        if (MapArt.levels > 1) y = Gfx.wrapSmall("Also 128 blocks of any kind for one row north of the picture, so the first row gets its shade too." + (block == 0 ? " Every carpet needs a block below it." : ""), x1 + 2, y, w() - 4, Gfx.MUTED) + 5;
         int cols = w() >= 440 ? 3 : 2, gap = 6;
         float cw = (w() - gap * (cols - 1)) / (float) cols;
         for (int i = 0; i < MapArt.NEEDS.size(); i++) {

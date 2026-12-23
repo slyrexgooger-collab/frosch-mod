@@ -383,6 +383,25 @@ public final class Ui {
         if (NOTES.size() > 4) NOTES.remove(0);
     }
 
+    /** What the next click on its trash button really deletes, and until when. */
+    private static Object doomed;
+    private static long doomedUntil;
+
+    /** A trash button for something that is gone for good: only the second click within three seconds deletes it. */
+    public static void deleteButton(float x, float y, Object what, String hint, Runnable delete) {
+        boolean sure = doomed == what && Anim.millis() < doomedUntil;
+        iconButton(x, y, 18, Icon.TRASH, sure ? Gfx.RED : Gfx.MUTED, hint, () -> {
+            if (sure) {
+                doomed = null;
+                delete.run();
+                return;
+            }
+            doomed = what;
+            doomedUntil = Anim.millis() + 3000;
+            note("Click again to delete");
+        });
+    }
+
     /** Copies a text to the clipboard and says so. */
     public static void copy(String text) {
         Minecraft.getInstance().keyboardHandler.setClipboard(text);
@@ -470,6 +489,11 @@ public final class Ui {
         popupY = y + p.height() + 4 > screenH ? Math.max(4, y - p.height() - ROW - 4) : y;
         Anim.set("popup", 0);
         Anim.set("popupHeight", p.height());
+    }
+
+    /** Opens the color picker. */
+    public static void pick(int rgb, float x, float y, IntConsumer set) {
+        popup(new ColorPicker(rgb, set), x, y);
     }
 
     public static void closePopup() {

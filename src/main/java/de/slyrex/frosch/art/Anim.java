@@ -1,7 +1,7 @@
 package de.slyrex.frosch.art;
 
 /**
- * How the square frames of an animated texture play: step i shows frame order[i]
+ * How the frames of an animated texture play: step i shows frame order[i]
  * for ticks[i] game ticks (20 ticks = 1 second), then the loop starts again.
  */
 public record Anim(int[] order, int[] ticks) {
@@ -22,8 +22,8 @@ public record Anim(int[] order, int[] ticks) {
     }
 
     /** The .mcmeta text Minecraft reads next to the texture. */
-    public String json() {
-        StringBuilder sb = new StringBuilder("{\"animation\":{\"frames\":[");
+    public String json(int w, int h) {
+        StringBuilder sb = new StringBuilder("{\"animation\":{\"width\":").append(w).append(",\"height\":").append(h).append(",\"frames\":[");
         for (int i = 0; i < order.length; i++) {
             if (i > 0) sb.append(',');
             sb.append("{\"index\":").append(order[i]).append(",\"time\":").append(ticks[i]).append('}');

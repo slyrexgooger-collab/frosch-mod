@@ -45,9 +45,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalDouble;
-import java.util.OptionalInt;
 import java.util.Properties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -102,7 +99,8 @@ public final class CustomSky implements ResourceManagerReloadListener {
 
     private static List<Layer> layers = List.of();
     private static final List<SkyTexture> loaded = new ArrayList<>();
-    private static GpuBuffer box;
+    /** Size of one side of the picture in pixels -> the box for it. */
+    private static final Map<Integer, GpuBuffer> BOXES = new HashMap<>();
 
     public static void register() {
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(FroschClient.id("custom_sky"), new CustomSky());
@@ -150,11 +148,16 @@ public final class CustomSky implements ResourceManagerReloadListener {
         return m.matches() ? Integer.parseInt(m.group(1)) : Integer.MAX_VALUE;
     }
 
-    /** OptiFine paths: "./x" next to the file, "~/x" under optifine/, else from assets/minecraft/. */
-    private static String source(String s, int n) {
+    /**
+     * OptiFine paths: "./x" next to the file, "~/x" under optifine/, else from assets/minecraft/. A picture
+     * in another folder of assets/ ("skybox:day.png") becomes "../skybox/day.png".
+     */
+    static String source(String s, int n) {
         if (s == null || s.isBlank()) return DIR + "sky" + n + ".png";
         s = s.trim().replace('\\', '/');
         if (s.startsWith("minecraft:")) s = s.substring(10);
+        int colon = s.indexOf(':');
+        if (colon > 0) s = "../" + s.substring(0, colon) + "/" + s.substring(colon + 1);
         if (s.startsWith("assets/minecraft/")) s = s.substring(17);
         if (s.startsWith("./")) s = DIR + s.substring(2);
         else if (s.startsWith("~/")) s = "optifine/" + s.substring(2);
@@ -165,7 +168,8 @@ public final class CustomSky implements ResourceManagerReloadListener {
     }
 
     private static SkyTexture texture(ResourceManager rm, String path) {
-        Identifier id = Identifier.tryBuild("minecraft", path);
+        int slash = path.indexOf('/', 3);
+        Identifier id = path.startsWith("../") ? Identifier.tryBuild(path.substring(3, slash), path.substring(slash + 1)) : Identifier.tryBuild("minecraft", path);
         if (id == null) return null;
         Resource r = rm.getResource(id).orElse(null);
         if (r == null) {
@@ -176,7 +180,7 @@ public final class CustomSky implements ResourceManagerReloadListener {
             byte[] data = in.readAllBytes();
             NativeImage img = isPng(data) ? NativeImage.read(data) : decode(data);
             if (img == null) return null;
-            SkyTexture t = new SkyTexture(img);
+            SkyTexture t = new SkyTexture(img, 0);
             loaded.add(t);
             return t;
         } catch (Exception e) {
@@ -295,78 +299,87 @@ public final class CustomSky implements ResourceManagerReloadListener {
 
     /** Draws the layers into the sky pass; called before the sun, moon and stars. */
     public static void render(RenderPass pass, float sunAngle) {
-        List<Layer> list = layers;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
-        if (list.isEmpty() || level == null) return;
+        if (level == null) return;
         float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float rain = level.getRainLevel(pt), thunder = level.getThunderLevel(pt);
         long dayTime = level.getOverworldClockTime();
         int time = (int) Math.floorMod(dayTime, 24000L);
+        float painted = PaintedSky.strength(time, rain);
         long day = Math.floorDiv(dayTime + 18000L, 24000L);
-        if (box == null) box = buildBox();
-        RenderSystem.AutoStorageIndexBuffer seq = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
-        GpuBuffer indices = seq.getBuffer(36);
-        for (Layer l : list) {
+        for (Layer l : painted > 0.99f ? List.<Layer>of() : layers) {
             float b = l.brightness(time, rain, thunder);
             if (b < 1e-4f) continue;
-            Matrix4f mv = RenderSystem.getModelViewMatrixCopy().rotateY((float) Math.toRadians(-90));
+            Matrix4f turned = new Matrix4f();
             if (l.rotate()) {
                 // a speed like 0.5 also moves the start a bit further every day, as in OptiFine
                 double dayStart = l.speed() != Math.round(l.speed()) ? (day * (l.speed() % 1.0)) % 1.0 : 0;
-                mv.rotate((float) (dayStart * Math.PI * 2 + sunAngle * l.speed()), l.axis());
+                turned.rotate((float) (dayStart * Math.PI * 2 + sunAngle * l.speed()), l.axis());
             }
-            Vector4f mod = switch (l.blend()) {
-                case 0, 1 -> new Vector4f(1, 1, 1, b);
-                case 3 -> new Vector4f(b, b, b, b);
-                default -> new Vector4f(b, b, b, 1);
-            };
-            GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(mv, mod, new Vector3f(), new Matrix4f());
-            pass.pushDebugGroup(() -> "Frosch sky");
-            pass.setPipeline(RenderSystem.getCompiledPipeline(Pipes.ALL[l.blend()], pass.activeSubpass()));
-            pass.setUniform("DynamicTransforms", transform);
-            pass.setUniform("Sampler0", l.tex().getTextureView(), l.tex().getSampler());
-            pass.setVertexBuffer(0, box.slice());
-            pass.setIndexBuffer(indices, seq.type());
-            pass.drawIndexed(36, 1, 0, 0, 0);
-            pass.popDebugGroup();
+            draw(pass, l.tex(), l.blend(), b, turned);
         }
+        if (painted > 0.004f) PaintedSky.draw(pass);
+    }
+
+    /** Draws one box around the player; b is how strong it is. */
+    static void draw(RenderPass pass, SkyTexture tex, int blend, float b, Matrix4f turned) {
+        GpuBuffer box = BOXES.computeIfAbsent(tex.side, CustomSky::buildBox);
+        RenderSystem.AutoStorageIndexBuffer seq = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
+        GpuBuffer indices = seq.getBuffer(36);
+        Matrix4f mv = RenderSystem.getModelViewMatrixCopy().rotateY((float) Math.toRadians(-90)).mul(turned);
+        Vector4f mod = switch (blend) {
+            case 0, 1 -> new Vector4f(1, 1, 1, b);
+            case 3 -> new Vector4f(b, b, b, b);
+            default -> new Vector4f(b, b, b, 1);
+        };
+        GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(mv, mod, new Vector3f(), new Matrix4f());
+        pass.pushDebugGroup(() -> "Frosch sky");
+        pass.setPipeline(RenderSystem.getCompiledPipeline(Pipes.ALL[blend], pass.activeSubpass()));
+        pass.setUniform("DynamicTransforms", transform);
+        pass.setUniform("Sampler0", tex.getTextureView(), tex.getSampler());
+        pass.setVertexBuffer(0, box.slice());
+        pass.setIndexBuffer(indices, seq.type());
+        pass.drawIndexed(36, 1, 0, 0, 0);
+        pass.popDebugGroup();
+    }
+
+    /** How the parts of the picture are turned: each one lies flat under the player before that. */
+    static Matrix4f[] sides() {
+        float q = (float) (Math.PI / 2);
+        Matrix4f m = new Matrix4f().rotationX(q).rotateZ(-q);
+        return new Matrix4f[]{new Matrix4f(m).rotateX(-q), new Matrix4f(m).rotateX(q), new Matrix4f(m).rotateZ(2 * q), new Matrix4f(m).rotateZ(3 * q), new Matrix4f(m), new Matrix4f(m).rotateZ(q)};
     }
 
     /** The six sides of OptiFine's sky box, each a third by a half of the picture. */
-    private static GpuBuffer buildBox() {
+    private static GpuBuffer buildBox(int size) {
         try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(24 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
             BufferBuilder b = new BufferBuilder(bytes, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            float q = (float) (Math.PI / 2);
-            Matrix4f m0 = new Matrix4f().rotationX(q).rotateZ(-q);
-            side(b, new Matrix4f(m0), 4);
-            side(b, new Matrix4f(m0).rotateX(q), 1);
-            side(b, new Matrix4f(m0).rotateX(-q), 0);
-            Matrix4f m = new Matrix4f(m0).rotateZ(q);
-            side(b, m, 5);
-            m.rotateZ(q);
-            side(b, m, 2);
-            m.rotateZ(q);
-            side(b, m, 3);
+            Matrix4f[] sides = sides();
+            for (int i = 0; i < 6; i++) side(b, sides[i], i, size == 0 ? 0 : 0.5f / size);
             try (MeshData mesh = b.buildOrThrow()) {
                 return RenderSystem.getDevice().createBuffer(() -> "Frosch sky box", 40, mesh.vertexBuffer());
             }
         }
     }
 
-    private static void side(BufferBuilder b, Matrix4f m, int side) {
-        float tx = side % 3 / 3f, ty = side / 3 / 2f, w = 1 / 3f;
-        b.addVertex(m, -100, -100, -100).setUv(tx, ty).setColor(-1);
-        b.addVertex(m, -100, -100, 100).setUv(tx, ty + 0.5f).setColor(-1);
-        b.addVertex(m, 100, -100, 100).setUv(tx + w, ty + 0.5f).setColor(-1);
-        b.addVertex(m, 100, -100, -100).setUv(tx + w, ty).setColor(-1);
+    /** in is how far the picture starts inside of its part: painted skies stay away from the other parts, so that no line shows at the edges. */
+    private static void side(BufferBuilder b, Matrix4f m, int side, float in) {
+        float u1 = (side % 3 + in) / 3, v1 = (side / 3 + in) / 2, u2 = (side % 3 + 1 - in) / 3, v2 = (side / 3 + 1 - in) / 2;
+        b.addVertex(m, -100, -100, -100).setUv(u1, v1).setColor(-1);
+        b.addVertex(m, -100, -100, 100).setUv(u1, v2).setColor(-1);
+        b.addVertex(m, 100, -100, 100).setUv(u2, v2).setColor(-1);
+        b.addVertex(m, 100, -100, -100).setUv(u2, v1).setColor(-1);
     }
 
     /** A sky picture on the graphics card only: smooth and clamped, without a copy in memory. */
-    private static final class SkyTexture implements AutoCloseable {
+    static final class SkyTexture implements AutoCloseable {
+        /** Size of one side in pixels when all pixels at its edge fit to the next side; 0 for the pictures of packs. */
+        final int side;
         private final TextureResources gpu;
 
-        SkyTexture(NativeImage img) {
+        SkyTexture(NativeImage img, int side) {
+            this.side = side;
             try (img) {
                 gpu = TextureResources.from2dImage(() -> "frosch-sky", img, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             }

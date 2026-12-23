@@ -2,6 +2,7 @@ package de.slyrex.frosch.feature;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -24,6 +25,15 @@ public final class RuntimeTextures {
         TextureResources gpu = TextureResources.from2dImage(() -> label, img);
         Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(gpu));
         close(ALL.put(id, new Entry(gpu, img)), img);
+    }
+
+    /** Shows img under id, smooth and clamped, without a copy in memory. */
+    public static void smooth(Identifier id, String label, NativeImage img) {
+        try (img) {
+            TextureResources gpu = TextureResources.from2dImage(() -> label, img, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(gpu));
+            close(ALL.put(id, new Entry(gpu, img)), img);
+        }
     }
 
     /** The kept image, to change and then {@link #upload}; null if unknown. */

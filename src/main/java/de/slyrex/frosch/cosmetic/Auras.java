@@ -168,16 +168,15 @@ final class Auras {
             b.turnY(t * p[i][3] + i * 80).move(0, 0, p[i][0]).turnY(t * 60).turnX(18);
             float s = p[i][4];
             b.bright(true).skin(GRAIN);
-            b.cube(0, 0, 0, s, c[i]);
-            b.cube(0, 0, 0, s * 1.16f, s * 0.7f, s * 0.7f, c[i]).cube(0, 0, 0, s * 0.7f, s * 1.16f, s * 0.7f, c[i]).cube(0, 0, 0, s * 0.7f, s * 0.7f, s * 1.16f, c[i]);
-            b.cube(s * 0.2f, s * 0.14f, 0, s * 0.72f, s * 0.42f, s * 1.2f, d[i]).cube(-s * 0.1f, -s * 0.3f, 0, s * 1.19f, s * 0.2f, s * 0.5f, d[i]);
+            int l = mix(c[i], d[i], 0.5f);
+            b.ball(0, 0, 0, s * 0.62f, d[i], c[i], l, c[i], d[i], c[i], l, c[i]);
             if (i == 3) {
                 b.turnX(16);
                 b.disc(20, 0, s * 0.95f, 0xE0F3DCAE, s * 1.5f, 0x70D9B783);
             }
             if (i == 1) {
                 b.turnY(t * 160).move(0, 0.6f, 4);
-                b.cube(0, 0, 0, 0.8f, 0xDDDDDD);
+                b.ball(0, 0, 0, 0.5f, 0xDDDDDD);
             }
             b.bright(false).pop();
         }
@@ -419,5 +418,247 @@ final class Auras {
         }, 34, 3.3f, 0x1F9E74, 0xFFE3A0, 0x7CFFD2, 0.6f);
         wall(b, 16, 6, 0x3FF0B0, 0.25f);
         rise(b, t, 16, 10, 18, 30, 0.6f, 0x7CFFD2, 0xFFE3A0, 120);
+    }
+
+    // ---------- new in 3.2 ----------
+
+    static void bubbles(Brush b, float t, Motion m) {
+        // rings on water that nobody sees otherwise
+        for (int i = 0; i < 3; i++) {
+            float p = fract(t * 0.35f + i / 3f);
+            b.bright(true).disc(32, 0.3f, 9 + p * 11, 0x0180E0FF, 10.4f + p * 11, alpha(0x9BE8FF, 0.5f * (1 - p)));
+        }
+        b.skin(SMOOTH);
+        for (int i = 0; i < 20; i++) {
+            float p = fract(t * rnd(i, 0.13f, 0.24f) + rnd(i * 3)), pop = part(p, 0.93f, 1), a = i * 137.5f + 50 * sin(p * 360 + i * 40), r = 11 + 6 * rnd(i + 9), s = (1.1f + 1.7f * rnd(i + 5)) * Math.min(1, p * 9);
+            float x = sin(a) * r, y = 1 + p * (26 + 10 * rnd(i + 2)), z = cos(a) * r;
+            b.bright(true);
+            if (pop > 0) {
+                // it bursts into drops
+                for (int k = 0; k < 6; k++) b.cube(x + sin(k * 60) * s * (1 + pop), y + 0.6f * (k % 3 - 1) * s, z + cos(k * 60) * s * (1 + pop), 0.45f * (1 - pop), 0xD8F6FF);
+                continue;
+            }
+            float w = 0.09f * wave(t + i * 0.3f, 0.9f);
+            int c = mix(mix(0x8FE4FF, 0xFFB8F2, 0.5f + 0.5f * wave(t * 0.4f + i * 0.21f, 0.5f)), 0xD8FFE0, 0.3f * rnd(i));
+            b.ball(x, y, z, s * (1 + w), s * (1 - w), s * (1 + w), alpha(c, 0.3f), alpha(c, 0.2f), alpha(c, 0.24f), alpha(0xFFFFFF, 0.42f));
+            for (int k = -1; k <= 1; k += 2) b.push().move(x, y, z).turnY(a).turnX(-34 * k).turnY(-24).move(0, 0, s * 0.99f).ball(0, 0, 0, s * (k > 0 ? 0.24f : 0.13f), s * (k > 0 ? 0.13f : 0.08f), 0.05f, 0xE8FFFFFF).pop();
+        }
+        b.bright(false).skin(GRAIN);
+        wall(b, 14, 4, 0x6FD8FF, 0.25f);
+    }
+
+    /** A ball of light made of many small plates; waves run over it. */
+    static void shield(Brush b, float t, Motion m) {
+        int c = m.color, l = mix(c, 0xFFFFFF, 0.55f), n = 92, hit = (int) (t / 1.7f);
+        float since = fract(t / 1.7f) * 1.7f, ha = rnd(hit) * 360, hy = rnd(hit + 5) * 1.2f - 0.3f, hq = (float) Math.sqrt(1 - hy * hy);
+        b.push().move(0, 16.5f, 0).size(20.5f, 20, 20.5f).bright(true).skin(SMOOTH);
+        for (int i = 0; i < n; i++) {
+            float y = 1 - 2 * (i + 0.5f) / n, q = (float) Math.sqrt(1 - y * y), a = i * 137.508f + t * 6;
+            float x = sin(a) * q, z = cos(a) * q;
+            // how far away from the last hit
+            float far = (float) Math.toDegrees(Math.acos(Math.max(-1, Math.min(1, x * sin(ha) * hq + y * hy + z * cos(ha) * hq))));
+            float ring = Math.max(0, 1 - Math.abs(far - since * 150) / 26) * Math.max(0, 1 - since / 1.3f), soft = 0.5f + 0.5f * wave(t * 0.5f - y * 0.8f, 0.7f), on = 0.16f + 0.16f * soft + 0.75f * ring;
+            b.push().turnY(a).turnX(-(float) Math.toDegrees(Math.asin(y))).move(0, 0, 1 - 0.04f * ring).turnX(90);
+            b.light(true).lathe(6, false, new float[]{0.185f, 0, 0.155f, 0.003f}, alpha(mix(c, l, ring), on));
+            b.lathe(6, false, new float[]{0.15f, 0, 0, 0.003f}, alpha(c, 0.05f + 0.32f * ring)).light(false);
+            b.pop();
+        }
+        b.pop();
+        if (since < 0.5f) b.glow(sin(ha) * hq * 20.5f, 16.5f + hy * 20, cos(ha) * hq * 20.5f, 20 * (1 - since * 2), l, 1 - since * 2);
+        b.push().turnY(t * 30);
+        b.flat(CIRCLE, 0.35f, 34, c);
+        b.pop().bright(false).skin(GRAIN);
+        wall(b, 14.5f, 5, c, 0.28f);
+    }
+
+    static void butterflies(Brush b, float t, Motion m) {
+        int[][] c = {{0x4FA8FF, 0xBFE4FF}, {0xFF8A3C, 0xFFE09A}, {0xC77BFF, 0xF0D6FF}, {0x4ADE80, 0xD4FFDF}, {0xFF6FA8, 0xFFD2E4}, {0xFFD23C, 0xFFF6C0}};
+        for (int i = 0; i < 12; i++) {
+            float speed = rnd(i, 26, 44) * (i % 3 == 0 ? -1 : 1), a = t * speed + i * 137.5f, r = 13 + 5 * rnd(i + 7) + 2.4f * wave(t + i * 0.4f, 0.23f);
+            float y = 6 + 25 * rnd(i + 3) + 4 * wave(t + i * 0.7f, 0.31f) + 0.7f * wave(t + i * 0.3f, 2.1f);
+            b.push().move(sin(a) * r, y, cos(a) * r).turnY(a + (speed > 0 ? 90 : -90) + 24 * wave(t + i, 0.4f)).turnX(-16 - 14 * wave(t + i * 0.7f + 0.8f, 0.31f)).size(1.15f + 0.45f * rnd(i + 11));
+            Hats.butterfly(b, t * 1.15f + i * 0.37f, c[i % 6][0], c[i % 6][1]);
+            b.pop();
+        }
+        b.bright(true).skin(SMOOTH);
+        for (int i = 0; i < 26; i++) {
+            float p = fract(t * rnd(i, 0.14f, 0.26f) + rnd(i * 3)), a = i * 137.5f + p * 60, r = 11 + 8 * rnd(i + 9), old = b.fade(hill(p));
+            b.cube(sin(a) * r, 32 - p * 24 * rnd(i + 4, 0.5f, 1.2f), cos(a) * r, 0.42f, c[i % 6][1]);
+            b.unfade(old);
+        }
+        b.bright(false).skin(GRAIN);
+        wall(b, 14, 4, 0xBFA0FF, 0.2f);
+    }
+
+    /** Two koi that swim around each other. */
+    static void koi(Brush b, float t, Motion m) {
+        b.bright(true);
+        for (int i = 0; i < 4; i++) {
+            float p = fract(t * 0.28f + i / 4f);
+            b.disc(36, 0.3f + i * 0.03f, 7 + p * 14, 0x0160D8FF, 8.6f + p * 14, alpha(0x8FE8FF, 0.55f * hill(p)));
+        }
+        b.push().turnY(t * 26).flat(SWIRL, 0.4f, 40, 0x5FC8F0);
+        b.pop().bright(false);
+        for (int i = 0; i < 2; i++) {
+            int body = i == 0 ? 0xFFF7EE : 0x2A2630, spot = i == 0 ? 0xFF5A2A : 0xF7F0E6;
+            float a = t * 62 + i * 180, y = 7 + 4.5f * wave(t + i * 1.6f, 0.23f), r = 15.4f;
+            float[] way = new float[8 * 4], w = {1.35f, 2.25f, 2.7f, 2.45f, 1.85f, 1.15f, 0.6f, 0.35f};
+            for (int k = 0; k < 8; k++) {
+                float u = a - k * 7.2f, s = r + 0.35f * k * wave(t - k * 0.1f + i * 0.5f, 0.9f);
+                way[k * 4] = sin(u) * s;
+                way[k * 4 + 1] = y - 0.12f * k * wave(t - k * 0.06f, 0.23f);
+                way[k * 4 + 2] = cos(u) * s;
+                way[k * 4 + 3] = w[k];
+            }
+            b.skin(SCALES).pipe(12, way, body, spot, spot, body, spot, body, body);
+            b.skin(SMOOTH).push().move(way[0], way[1], way[2]).turnY(a + 90);
+            b.ball(0, 0, 0.5f, 1.45f, 1.4f, 1.7f, spot);
+            for (int s = -1; s <= 1; s += 2) {
+                b.ball(s * 1.22f, 0.45f, 1, 0.34f, 0.42f, 0.42f, 0x14121A);
+                b.pipe(4, new float[]{s * 0.6f, -0.5f, 2, 0.14f, s * 1.2f, -1.1f, 2.6f, 0.1f, s * 1.5f, -1.8f + 0.3f * wave(t + s, 0.8f), 2.2f, 0}, body);
+                // the front fins
+                b.push().move(s * 1.7f, -0.6f, -3).turnY(s * 40).turnZ(-s * (16 + 24 * wave(t + s * 0.15f, 0.8f)));
+                b.ball(s * 1.9f, 0, -0.6f, 2.2f, 0.12f, 1.2f, alpha(mix(spot, 0xFFFFFF, 0.4f), 0.85f));
+                b.pop();
+            }
+            b.push().move(0, 2.3f, -4.6f).turnX(-22).ball(0, 0.7f, -0.6f, 0.14f, 1.5f, 2.6f, alpha(mix(spot, 0xFFFFFF, 0.35f), 0.9f)).pop();
+            b.pop();
+            // the tail
+            b.push().move(way[28], way[29], way[30]).turnY(a + 90 - 7.2f * 7 + 26 * wave(t - 0.7f + i * 0.5f, 0.9f));
+            for (int s = -1; s <= 1; s += 2) b.push().turnX(s * 28).ball(0, 0, -2.6f, 0.13f, 1.05f, 3, alpha(mix(spot, 0xFFFFFF, 0.35f), 0.88f)).pop();
+            b.pop();
+            b.glow(way[8], y, way[10], 11, i == 0 ? 0xFFB08A : 0x6FD8FF, 0.35f);
+        }
+        rise(b, t, 16, 8, 19, 20, 0.6f, 0xBFF2FF, 0xFFFFFF, 150);
+        b.skin(GRAIN);
+    }
+
+    /** A big clock on the ground and small gears in the air. */
+    static void clock(Brush b, float t, Motion m) {
+        int c = 0xFFC94A, l = 0xFFF0BE;
+        b.bright(true).skin(SMOOTH);
+        b.hoop(40, 0.3f, 21, 0.45f, c).hoop(40, 0.3f, 18.4f, 0.2f, c).hoop(24, 0.3f, 7.5f, 0.24f, c);
+        for (int i = 0; i < 60; i++) {
+            if (i % 5 == 0) b.push().turnY(i * 6).box(-0.45f, 0.2f, 14.6f, 0.9f, 0.3f, 3.4f, i % 15 == 0 ? l : c).pop();
+            else if (i % 5 == 2 || i % 5 == 3) b.push().turnY(i * 6 + (i % 5 == 2 ? -0.0f : 0)).box(-0.14f, 0.2f, 19, 0.28f, 0.2f, 1.6f, c).pop();
+        }
+        // the hands jump like in a real clock
+        float tick = (float) Math.floor(t * 2) + back(fract(t * 2) * 3.2f);
+        b.push().turnY(-tick * 6).box(-0.2f, 0.7f, -3.4f, 0.4f, 0.25f, 20.6f, 0xFF6A4A).pop();
+        b.push().turnY(-t * 24).box(-0.5f, 0.5f, -1.5f, 1, 0.25f, 17, l).pop();
+        b.push().turnY(-t * 2 - 60).box(-0.7f, 0.35f, -1.5f, 1.4f, 0.25f, 11.5f, l).pop();
+        b.bright(false).skin(METAL);
+        for (int i = 0; i < 7; i++) {
+            float a = i * 51.4f + t * 21, r = 15.5f + 2 * wave(t + i, 0.13f), y = 7 + 24 * rnd(i + 2) + 2 * wave(t + i * 0.5f, 0.24f), s = 2 + 1.7f * rnd(i + 6);
+            int teeth = 8 + i % 3 * 2;
+            b.push().move(sin(a) * r, y, cos(a) * r).turnY(a).turnX(90 + 14 * wave(t + i, 0.2f)).turnY(t * (i % 2 == 0 ? 70 : -92));
+            b.lathe(16, false, new float[]{s * 0.36f, -0.42f, s * 0.86f, -0.42f, s * 0.86f, 0.42f, s * 0.36f, 0.42f, s * 0.36f, -0.42f}, i % 2 == 0 ? 0xD99A2E : 0xB87A3A);
+            for (int k = 0; k < teeth; k++) b.push().turnY(360f * k / teeth).box(-s * 0.13f, -0.36f, s * 0.8f, s * 0.26f, 0.72f, s * 0.3f, i % 2 == 0 ? 0xF0B648 : 0xD09552).pop();
+            b.pop();
+        }
+        b.skin(GRAIN);
+        wall(b, 21, 7, c, 0.3f);
+        // time runs backwards
+        rise(b, -t, 18, 8, 20, 30, 0.6f, c, l, 170);
+    }
+
+    static void ghosts(Brush b, float t, Motion m) {
+        for (int i = 0; i < 4; i++) {
+            float a = t * -38 + i * 90 + 10 * wave(t + i, 0.17f), r = 16 + 1.8f * wave(t + i * 0.6f, 0.21f), y = 8 + 7 * i % 13 + 5 * wave(t + i * 0.9f, 0.16f), old = b.fade(0.62f + 0.3f * wave(t + i * 0.4f, 0.3f));
+            b.push().move(sin(a) * r, y, cos(a) * r).turnY(a - 90).turnZ(6 * wave(t + i, 0.5f)).size(0.85f);
+            // a tail of mist
+            b.bright(true);
+            for (int k = 0; k < 4; k++) b.push().move(0.6f * wave(t - k * 0.2f + i, 0.6f), 3.5f - k * 0.5f, -3 - k * 2.4f).turnY(180).pic(SOFT, 7 - k * 1.3f, 7 - k * 1.3f, alpha(0xBFE6FF, 0.4f - k * 0.09f));
+            for (int k = 0; k < 4; k++) b.pop();
+            b.bright(false);
+            Buddies.ghost(b, t + i * 1.7f, m);
+            b.pop();
+            b.unfade(old);
+        }
+        b.bright(true);
+        b.push().turnY(t * -18).flat(SWIRL, 0.35f, 42, 0x5F8FC8);
+        b.pop().bright(false);
+        wall(b, 17, 9, 0x8FC8FF, 0.26f);
+        rise(b, t, 16, 8, 19, 28, 0.6f, 0xCFEAFF, 0x7FB4FF, 190);
+    }
+
+    /** Northern lights: curtains of light that wave around the body. */
+    static void aurora(Brush b, float t, Motion m) {
+        b.light(true);
+        int n = 40;
+        for (int layer = 0; layer < 3; layer++) {
+            float r = 14.5f + layer * 3, turn = t * (9 - layer * 7) + layer * 50;
+            float[] x = new float[n + 1], z = new float[n + 1], low = new float[n + 1], high = new float[n + 1], on = new float[n + 1];
+            for (int i = 0; i <= n; i++) {
+                float a = 360f * i / n, q = r + 1.9f * sin(a * 3 + t * 50 + layer * 70) + 1.1f * sin(a * 5 - t * 77);
+                x[i] = sin(a + turn) * q;
+                z[i] = cos(a + turn) * q;
+                low[i] = 3 + layer * 2.5f + 2.6f * sin(a * 2 + t * 36 + layer * 90);
+                high[i] = low[i] + 17 + 8 * sin(a * 3 - t * 42 + layer * 40);
+                on[i] = 0.42f * smooth(0.55f + 0.6f * sin(a * 2 + t * 31 + layer * 120)) * (0.8f + 0.2f * sin(a * 11 + t * 160));
+            }
+            int c0 = layer == 0 ? 0x3CFFA0 : layer == 1 ? 0x35E8D8 : 0x5FA8FF, c1 = layer == 0 ? 0x2FC8FF : layer == 1 ? 0x8F6BFF : 0xE86BFF;
+            for (int i = 0; i < n; i++) {
+                float u = low[i] + (high[i] - low[i]) * 0.36f, v = low[i + 1] + (high[i + 1] - low[i + 1]) * 0.36f;
+                int none0 = 0x01000000 | c0, none1 = 0x01000000 | c1, a0 = alpha(c0, on[i]), a1 = alpha(c0, on[i + 1]), m0 = alpha(mix(c0, c1, 0.45f), on[i] * 0.55f), m1 = alpha(mix(c0, c1, 0.45f), on[i + 1] * 0.55f);
+                b.quad(x[i], low[i] - 1.6f, z[i], none0, x[i + 1], low[i + 1] - 1.6f, z[i + 1], none0, x[i + 1], low[i + 1], z[i + 1], a1, x[i], low[i], z[i], a0);
+                b.quad(x[i], low[i], z[i], a0, x[i + 1], low[i + 1], z[i + 1], a1, x[i + 1], v, z[i + 1], m1, x[i], u, z[i], m0);
+                b.quad(x[i], u, z[i], m0, x[i + 1], v, z[i + 1], m1, x[i + 1], high[i + 1], z[i + 1], none1, x[i], high[i], z[i], none1);
+            }
+        }
+        b.light(false);
+        for (int i = 0; i < 18; i++) Hats.glint(b, sin(i * 137.5f) * (12 + 9 * rnd(i)), 3 + 34 * rnd(i + 5), cos(i * 137.5f) * (12 + 9 * rnd(i)), 2.4f, t, i + 340, 0xE4FFF4);
+        wall(b, 16, 5, 0x3CFFB0, 0.22f);
+    }
+
+    /** Two vines with roses wind up around the body. */
+    static void roses(Brush b, float t, Motion m) {
+        for (int s = 0; s < 2; s++) {
+            int n = 18;
+            float[] way = new float[(n + 1) * 4];
+            for (int i = 0; i <= n; i++) {
+                float a = s * 180 + i * 34 + t * 9, r = 14.6f + 0.8f * wave(t + i * 0.12f + s, 0.23f) - i * 0.09f;
+                way[i * 4] = sin(a) * r;
+                way[i * 4 + 1] = 0.3f + i * 1.9f + 0.5f * wave(t + i * 0.2f, 0.31f);
+                way[i * 4 + 2] = cos(a) * r;
+                way[i * 4 + 3] = i == n ? 0 : 0.55f - i * 0.018f;
+            }
+            b.skin(WOOD).pipe(6, way, 0x3E7A32, 0x4C9040);
+            for (int i = 1; i < n; i++) {
+                float a = s * 180 + i * 34 + t * 9;
+                b.push().move(way[i * 4], way[i * 4 + 1], way[i * 4 + 2]).turnY(a);
+                if (i % 3 == 1) {
+                    float open = 0.86f + 0.14f * wave(t + i * 0.37f, 0.3f);
+                    b.turnX(-14).size(open);
+                    rose(b, i % 2 == 0 ? 0xE8234A : i % 4 == 1 ? 0xFF5C86 : 0xC41236);
+                } else {
+                    b.skin(SMOOTH).turnZ(i % 2 == 0 ? 52 : -52).turnX(-26 + 9 * wave(t + i * 0.3f, 0.5f)).size(1, 1, 0.24f);
+                    b.pipe(6, new float[]{0, 0.2f, 0, 0.12f, 0, 1.5f, 0, 0.92f, 0, 3.3f, 0, 0}, i % 2 == 0 ? 0x55A845 : 0x6CC257);
+                }
+                b.pop();
+            }
+        }
+        b.bright(true);
+        for (int i = 0; i < 14; i++) {
+            float p = fract(t * rnd(i, 0.12f, 0.2f) + rnd(i * 3)), a = i * 137.5f + p * 200, r = 12 + 6 * rnd(i + 9), k = 1.6f + rnd(i), old = b.fade(Math.min(1, hill(p) * 3));
+            b.push().move(sin(a) * r, 34 - p * 34, cos(a) * r).turnY(a + t * 70).turnX(t * 90 + i * 50).turnZ(i * 60);
+            b.pic(PETAL, k, k, i % 2 == 0 ? 0xFF5C86 : 0xE8234A);
+            b.pop();
+            b.unfade(old);
+        }
+        b.bright(false).skin(GRAIN);
+        wall(b, 13.5f, 4, 0xFF4D78, 0.2f);
+    }
+
+    /** A rose that looks to +z. */
+    private static void rose(Brush b, int color) {
+        // rings of five petals, each turned against the one around it
+        int d = mix(color, 0, 0.22f), l = mix(color, 0xFFFFFF, 0.1f);
+        b.skin(SMOOTH).push().move(0, 0, 0.4f).turnX(90);
+        b.lathe(5, false, new float[]{0.4f, -0.3f, 1.7f, 0.2f, 2.3f, 0.95f, 1.5f, 0.8f}, 0x3E7A32, color, l);
+        b.turnY(36).lathe(5, false, new float[]{1.55f, 0.6f, 1.8f, 1.4f, 1.1f, 1.2f}, d, color);
+        b.turnY(36).lathe(5, false, new float[]{1.1f, 0.9f, 1.3f, 1.8f, 0.7f, 1.6f}, d, l);
+        b.turnY(36).lathe(5, false, new float[]{0.6f, 1.3f, 0.8f, 2.15f, 0, 1.9f}, d, color);
+        b.pop();
     }
 }

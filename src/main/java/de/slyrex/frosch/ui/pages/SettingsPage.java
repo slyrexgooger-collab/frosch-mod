@@ -44,9 +44,9 @@ public class SettingsPage extends Page {
             Ui.note("Back in place");
         });
         yr = Ui.toggle(rx, yr + 48, half, "Starter packs on first start", "Downloads the starter packs from Modrinth when the mod is new", c.starterAutoInstall, v -> c.starterAutoInstall = v);
-        int missing = StarterPacks.PACKS.size() - StarterPacks.installedCount();
+        int missing = StarterPacks.missing();
         if (StarterPacks.busy()) Ui.busyButton(rx, yr, half, 20, StarterPacks.activity(), StarterPacks.activityProgress());
-        else if (missing > 0) Ui.button(rx, yr, half, 20, Icon.DOWNLOAD, "Install " + missing + " missing packs", StarterPacks::installAll);
+        else if (missing > 0) Ui.button(rx, yr, half, 20, Icon.DOWNLOAD, "Get " + missing + " starter packs", StarterPacks::installAll);
         else Ui.button(rx, yr, half, 20, Icon.IMAGE, "Texture packs", () -> s.open(Module.PACKS));
 
         return about(Math.max(yl, yr + 26));

@@ -230,8 +230,7 @@ final class Gear {
                 back = 0xFF5A0C1A;
             }
         }
-        Px img = new Px(64, 64);
-        // front face (1,1) 12x22
+        Px front = new Px(12, 22);
         for (int y = 0; y < 22; y++) {
             for (int x = 0; x < 12; x++) {
                 boolean outer = x == 0 || y == 0 || x == 11 || y == 21;
@@ -246,7 +245,7 @@ final class Gear {
                     case PVP -> x % 4 == 1 ? fillB : (x * 5 + y * 3) % 13 == 0 ? p.get('N') : fillA; // oak planks
                     default -> (y % 4 == 2 && x % 2 == 0) ? fillB : fillA; // stitched velvet
                 };
-                img.set(1 + x, 1 + y, c);
+                front.set(x, y, c);
             }
         }
         if (emblem) {
@@ -289,19 +288,33 @@ final class Gear {
                         "..ssss..",
                         "........");
             };
-            img.paste(e, 1 + 2, 1 + 7);
+            front.paste(e, 2, 7);
             if (st == Shield.ROYAL) {
-                for (int[] r : new int[][]{{3, 3}, {10, 3}, {3, 20}, {10, 20}}) img.set(r[0], r[1], p.get('U'));
+                for (int[] r : new int[][]{{2, 2}, {9, 2}, {2, 19}, {9, 19}}) front.set(r[0], r[1], p.get('U'));
             }
             if (st == Shield.PVP) {
-                for (int x = 3; x < 11; x++) {
-                    if (img.get(x, 11) != p.get('s') && img.get(x, 11) != p.get('v') && img.get(x, 11) != p.get('V') && img.get(x, 11) != p.get('S')) {
-                        img.set(x, 11, p.get('S'));
-                    }
+                for (int x = 2; x < 10; x++) {
+                    int c = front.get(x, 10);
+                    if (c != p.get('s') && c != p.get('v') && c != p.get('V')) front.set(x, 10, p.get('S'));
                 }
-                for (int[] r : new int[][]{{3, 3}, {10, 3}, {3, 20}, {10, 20}}) img.set(r[0], r[1], p.get('v'));
+                for (int[] r : new int[][]{{2, 2}, {9, 2}, {2, 19}, {9, 19}}) front.set(r[0], r[1], p.get('v'));
             }
         }
+        return shieldTexture(front, rimLight, rimDark, back);
+    }
+
+    /** A shield with its own front (12x22). Banner patterns go on a plain plate in the color blank. */
+    static Map<String, Px> shield(Px front, int rimLight, int rimDark, int back, int blank) {
+        Px plain = new Px(12, 22);
+        for (int y = 0; y < 22; y++) for (int x = 0; x < 12; x++) plain.set(x, y, x == 0 || y == 0 || x == 11 || y == 21 ? rimDark : x == 1 || y == 1 || x == 10 || y == 20 ? rimLight : blank);
+        Map<String, Px> out = new LinkedHashMap<>();
+        out.put("textures/entity/shield_base_nopattern.png", shieldTexture(front, rimLight, rimDark, back));
+        out.put("textures/entity/shield_base.png", shieldTexture(plain, rimLight, rimDark, back));
+        return out;
+    }
+
+    private static Px shieldTexture(Px front, int rimLight, int rimDark, int back) {
+        Px img = new Px(64, 64).paste(front, 1, 1);
         // back face (14,1) 12x22: rim and a plain plate
         for (int y = 0; y < 22; y++) {
             for (int x = 0; x < 12; x++) {
@@ -352,6 +365,31 @@ final class Gear {
         return out;
     }
 
+    interface SlotArt {
+        /** Ornaments on the 20x20 slot at (x0, y0). */
+        void draw(Px img, int x0, int y0, int index);
+    }
+
+    /** A hotbar with own ornaments. select gets the plain frame around the chosen slot and may return a moving one. */
+    static Map<String, Px> hotbar(int fill, int border, int light, SlotArt art, java.util.function.UnaryOperator<Px> select) {
+        Map<String, Px> out = new LinkedHashMap<>();
+        int[][] sizes = {{182, 22}, {29, 24}, {29, 24}};
+        String[] names = {"hotbar", "hotbar_offhand_left", "hotbar_offhand_right"};
+        for (int i = 0; i < 3; i++) {
+            Px img = new Px(sizes[i][0], sizes[i][1]);
+            for (int k = 0; k < (i == 0 ? 9 : 1); k++) {
+                int x = i == 2 ? 8 : 1 + k * 20, y = i == 0 ? 1 : 2;
+                slot(img, x, y, fill, border, light, 4, k);
+                art.draw(img, x, y, i + k);
+            }
+            out.put("textures/gui/sprites/hud/" + names[i] + ".png", img);
+        }
+        Px sel = new Px(24, 23);
+        selection(sel, border, light, 4);
+        out.put("textures/gui/sprites/hud/hotbar_selection.png", select.apply(sel));
+        return out;
+    }
+
     /** One 20x20 slot with a beveled 2 px border and the set's ornaments on it. */
     private static void slot(Px img, int x0, int y0, int fill, int border, int light, int style, int index) {
         final int n = 20;
@@ -365,6 +403,7 @@ final class Gear {
                     case 0 -> outer ? border : inner ? (lit ? Px.mix(border, light, 0.45f) : 0xFF0F4A28) : fill;
                     case 1 -> outer ? border : inner ? (lit ? 0x90FFFFFF : 0x70405A78) : fill;
                     case 2 -> outer ? 0xFF6A4006 : inner ? (lit ? light : border) : fill;
+                    case 4 -> outer ? border : inner ? Px.mix(border, lit ? light : 0xFF000000, 0.5f) : fill;
                     default -> outer || ((x == 1 || x == n - 2) && (y == 1 || y == n - 2)) ? border : fill;
                 };
                 img.set(x0 + x, y0 + y, c);
@@ -448,7 +487,7 @@ final class Gear {
     static Px hotbarPreview(Map<String, Px> tex) {
         Px bar = tex.get("textures/gui/sprites/hud/hotbar.png");
         Px out = bar.sub(0, 0, 42, 22);
-        return out.paste(tex.get("textures/gui/sprites/hud/hotbar_selection.png"), 19, 0);
+        return out.paste(tex.get("textures/gui/sprites/hud/hotbar_selection.png").frame(0), 19, 0);
     }
 
     // =====================================================================
@@ -480,6 +519,21 @@ final class Gear {
                         double k = 0.15 + 0.45 * s;
                         c = Px.rgb((int) (255 * k), (int) (190 * k), (int) (60 * k));
                     }
+                    case 4 -> { // embers: hot veins on a dark red haze
+                        double s1 = Math.pow(0.5 + 0.5 * Math.sin((u * 2 + 0.35 * Math.sin(v * Math.PI * 4)) * Math.PI * 4), 8);
+                        double k = 0.12 + 0.2 * Math.pow(0.5 + 0.5 * Math.sin(v * Math.PI * 2 + 1), 2);
+                        c = Px.rgb((int) (255 * Math.min(1, k + s1 * 0.75)), (int) (90 * k + 130 * s1), (int) (20 * k + 30 * s1));
+                    }
+                    case 5 -> { // nebula: violet and blue clouds
+                        double a = 0.5 + 0.5 * Math.sin(u * Math.PI * 4 + 1.4 * Math.sin(v * Math.PI * 2)), b = 0.5 + 0.5 * Math.sin((v + u) * Math.PI * 4 + 1.8 * Math.sin(u * Math.PI * 2));
+                        double k = 0.14 + 0.5 * a * a * b;
+                        c = Px.rgb((int) ((90 + 110 * b) * k), (int) ((70 + 70 * a) * k), (int) (255 * k));
+                    }
+                    case 6 -> { // soft pink bands
+                        double s1 = Math.pow(0.5 + 0.5 * Math.sin((u + 0.12 * Math.sin(v * Math.PI * 4)) * Math.PI * 4), 3);
+                        double k = 0.15 + 0.42 * s1;
+                        c = Px.rgb((int) (255 * k), (int) (120 * k), (int) (175 * k));
+                    }
                     default -> { // soft lavender, calm enough for fights
                         double s1 = Math.pow(0.5 + 0.5 * Math.sin(u * Math.PI * 4), 3);
                         double s2 = Math.pow(0.5 + 0.5 * Math.sin((u + v * 0.5) * Math.PI * 2 + 2), 4);
@@ -491,12 +545,14 @@ final class Gear {
             }
         }
         // sparkles (none for the calm PvP glint)
-        int n = style == 2 ? 160 : style == 3 ? 0 : 90;
+        int n = style == 2 ? 160 : style == 3 ? 0 : style == 5 ? 130 : 90;
         for (int i = 0; i < n; i++) {
             int x = rnd.nextInt(128), y = rnd.nextInt(128);
             int col = switch (style) {
                 case 0 -> 0xFFB8FFD0;
-                case 1 -> 0xFFFFFFFF;
+                case 1, 5 -> 0xFFFFFFFF;
+                case 4 -> 0xFFFFC040;
+                case 6 -> 0xFFFFD3E3;
                 default -> 0xFFFFE9A0;
             };
             img.set(x, y, col);

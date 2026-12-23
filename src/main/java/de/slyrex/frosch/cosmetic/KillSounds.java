@@ -101,6 +101,58 @@ public final class KillSounds {
         add("confetti", 0, SoundEvents.FIREWORK_ROCKET_BLAST, 1, 1.4f);
         add("confetti", 0.05f, SoundEvents.PLAYER_LEVELUP, 0.6f, 1.6f);
         add("confetti", 0.25f, SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.7f, 1.4f);
+
+        add("anvil", 0, SoundEvents.PHANTOM_FLAP, 0.7f, 0.5f);
+        add("anvil", 0.42f, SoundEvents.ANVIL_LAND, 1, 0.6f);
+        add("anvil", 0.42f, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, 0.7f);
+        add("anvil", 0.68f, SoundEvents.ANVIL_LAND, 0.4f, 0.9f);
+        for (int i = 0; i < 4; i++) add("anvil", 1 + i * 0.28f, SoundEvents.AMETHYST_BLOCK_CHIME, 0.9f, 1.3f + (i % 2) * 0.3f);
+
+        add("shark", 0.1f, SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE, 0.8f, 1);
+        add("shark", 0.8f, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1, 0.8f);
+        add("shark", 1.3f, SoundEvents.EVOKER_FANGS_ATTACK, 1, 0.7f);
+        add("shark", 1.86f, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1, 0.6f);
+
+        add("reaper", 0, SoundEvents.BELL_BLOCK, 1, 0.5f);
+        add("reaper", 0.1f, SoundEvents.WITHER_AMBIENT, 0.5f, 0.6f);
+        add("reaper", 0.96f, SoundEvents.PLAYER_ATTACK_SWEEP, 1, 0.6f);
+        add("reaper", 1, SoundEvents.TRIDENT_RETURN, 0.9f, 0.7f);
+        add("reaper", 1.25f, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, 1, 0.6f);
+        add("reaper", 2.5f, SoundEvents.ENDERMAN_TELEPORT, 0.6f, 0.5f);
+
+        add("kraken", 0, SoundEvents.SQUID_SQUIRT, 1, 0.6f);
+        add("kraken", 0.15f, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, 1, 0.6f);
+        add("kraken", 0.4f, SoundEvents.ELDER_GUARDIAN_CURSE, 0.35f, 0.7f);
+        add("kraken", 0.95f, SoundEvents.SLIME_SQUISH, 1, 0.5f);
+        add("kraken", 1.6f, SoundEvents.WARDEN_DIG, 0.7f, 1.4f);
+        add("kraken", 2.3f, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1, 0.5f);
+
+        add("tnt", 0.38f, SoundEvents.TNT_PRIMED, 1, 1);
+        add("tnt", 1.45f, SoundEvents.DRAGON_FIREBALL_EXPLODE, 1, 0.7f);
+        add("tnt", 1.45f, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, 0.5f);
+
+        add("glove", 0.05f, SoundEvents.PISTON_CONTRACT, 0.8f, 0.7f);
+        add("glove", 0.45f, SoundEvents.PISTON_EXTEND, 1, 1.3f);
+        add("glove", 0.62f, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1, 0.7f);
+        add("glove", 0.62f, SoundEvents.GOAT_RAM_IMPACT, 1, 0.8f);
+        add("glove", 0.7f, SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.5f, 1.5f);
+        add("glove", 1.4f, SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1.9f);
+
+        add("dust", 0.2f, SoundEvents.BRUSH_SAND_COMPLETED, 1, 0.8f);
+        add("dust", 0.6f, SoundEvents.BRUSH_SAND_COMPLETED, 1, 0.65f);
+        add("dust", 0.8f, SoundEvents.BREEZE_INHALE, 0.6f, 0.6f);
+        add("dust", 1.1f, SoundEvents.BRUSH_SAND_COMPLETED, 0.8f, 0.55f);
+
+        for (int i = 0; i < 3; i++) add("tree", 0.1f + i * 0.22f, SoundEvents.BONE_MEAL_USE, 1, 0.7f + i * 0.2f);
+        for (int i = 0; i < 6; i++) add("tree", 0.6f + i * 0.3f, SoundEvents.AMETHYST_BLOCK_CHIME, 0.9f, new float[]{1.12f, 1.33f, 1.5f, 1.68f, 1.5f, 1.33f}[i]);
+        add("tree", 2.4f, SoundEvents.ALLAY_AMBIENT_WITH_ITEM, 0.8f, 1);
+
+        for (int i = 0; i < 2; i++) add("gg", 0.4f + i * 0.28f, SoundEvents.MACE_SMASH_GROUND, 1, 1 + i * 0.2f);
+        for (int i = 0; i < 2; i++) add("gg", 0.4f + i * 0.28f, SoundEvents.ANVIL_LAND, 0.35f, 1.5f + i * 0.3f);
+        add("gg", 0.7f, SoundEvents.PLAYER_LEVELUP, 0.8f, 1.1f);
+        add("gg", 0.72f, SoundEvents.FIREWORK_ROCKET_BLAST, 0.9f, 1.3f);
+        add("gg", 1, SoundEvents.VILLAGER_CELEBRATE, 0.6f, 1.1f);
+        add("gg", 1.2f, SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.7f, 1.3f);
     }
 
     private KillSounds() {
