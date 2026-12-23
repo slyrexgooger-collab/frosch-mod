@@ -84,6 +84,11 @@ public final class Crosshair {
         shape(cx, cy, style, unit, spread, 0, color);
     }
 
+    /** The little frog; unit is the size of its pixels. */
+    public static void frog(float cx, float cy, float unit, float grow, int color) {
+        pixels(cx, cy, unit, grow, color, FROG_PIXELS[0].length(), FROG_PIXELS.length, (x, y) -> FROG_PIXELS[y].charAt(x) == '#');
+    }
+
     /** One pass; grow makes everything bigger for the dark outline. */
     private static void shape(float cx, float cy, int style, float unit, float spread, float grow, int color) {
         FroschConfig c = FroschConfig.get();
@@ -145,7 +150,7 @@ public final class Crosshair {
                 bar(cx - h, cy - r - in * 0.6f, cx + h, cy - in, grow, color);
                 bar(cx - h, cy + in, cx + h, cy + r + in * 0.6f, grow, color);
             }
-            case FROG -> pixels(cx, cy, unit, grow, color, FROG_PIXELS[0].length(), FROG_PIXELS.length, (x, y) -> FROG_PIXELS[y].charAt(x) == '#');
+            case FROG -> frog(cx, cy, unit, grow, color);
             default -> {
                 BitSet set = painted();
                 pixels(cx, cy, unit, grow, color, GRID, GRID, (x, y) -> set.get(y * GRID + x));

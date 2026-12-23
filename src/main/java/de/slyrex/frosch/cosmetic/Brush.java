@@ -1,11 +1,13 @@
 package de.slyrex.frosch.cosmetic;
 
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import java.util.Arrays;
 
 import static de.slyrex.frosch.cosmetic.Curves.cos;
+import static de.slyrex.frosch.cosmetic.Curves.lerp;
 import static de.slyrex.frosch.cosmetic.Curves.sin;
 
 /**
@@ -54,16 +56,28 @@ public final class Brush {
         public float[] plane = new float[4 * 48];
         /** Per face: shines by itself; belongs to a closed box, so its back is never seen. */
         public boolean[] bright = new boolean[48], closed = new boolean[48];
+        /** Per face: belongs to a round body. Then every corner has its own direction, so the light flows over the edges. */
+        public boolean[] round = new boolean[48];
+        public float[] normal = new float[0];
         public int count;
 
         private void grow() {
-            if (count < bright.length) return;
+            if (count < bright.length) {
+                round[count] = false;
+                return;
+            }
             int n = count * 2;
             at = Arrays.copyOf(at, n * 20);
             color = Arrays.copyOf(color, n * 4);
             plane = Arrays.copyOf(plane, n * 4);
             bright = Arrays.copyOf(bright, n);
             closed = Arrays.copyOf(closed, n);
+            round = Arrays.copyOf(round, n);
+        }
+
+        private void rounded(int i) {
+            if (normal.length < round.length * 12) normal = Arrays.copyOf(normal, round.length * 12);
+            round[i] = true;
         }
     }
 
@@ -92,6 +106,7 @@ public final class Brush {
         skin = GRAIN;
         bright = light = false;
         fade = 1;
+        curl = 0;
         return this;
     }
 
@@ -341,7 +356,8 @@ public final class Brush {
     public void quad(float ax, float ay, float az, int ca, float bx, float by, float bz, int cb,
                      float dx, float dy, float dz, int cd, float ex, float ey, float ez, int ce) {
         int a = tint(ca), b = tint(cb), c = tint(cd), d = tint(ce);
-        if ((a | b | c | d) >>> 24 == 0) return;
+        // 1 stands for "fades to nothing", nobody can see it
+        if ((a | b | c | d) >>> 24 <= 1) return;
         Faces f = faces[light ? GLOW : GLASS];
         f.grow();
         n.set(bx - ax, by - ay, bz - az).cross(ex - ax, ey - ay, ez - az);
@@ -361,14 +377,14 @@ public final class Brush {
     }
 
     /** A picture that stands upright with its middle at 0, 0, seen from both sides. */
-    public void pic(Pic s, float w, float h, int color) {
-        pic(s, -w / 2, -h / 2, w, h, 0, color);
+    public Brush pic(Pic s, float w, float h, int color) {
+        return pic(s, -w / 2, -h / 2, w, h, 0, color);
     }
 
     /** A picture from its lower left corner, at a depth. Its edges are soft, so it counts as see-through. */
-    public void pic(Pic s, float x, float y, float w, float h, float z, int color) {
+    public Brush pic(Pic s, float x, float y, float w, float h, float z, int color) {
         int c = tint(color);
-        if (c >>> 24 < 3) return;
+        if (c >>> 24 < 3) return this;
         Faces f = faces[light ? GLOW : GLASS];
         f.grow();
         // lit from above from both sides, otherwise pictures get dark when they turn
@@ -378,27 +394,393 @@ public final class Brush {
         put(f, 2, x + w, y, z, s.u + s.w, s.v + s.h, c);
         put(f, 3, x, y, z, s.u, s.v + s.h, c);
         finish(f, false);
+        return this;
     }
 
     /** A picture with some thickness, like an item in the hand. */
-    public void thick(Pic s, float size, float depth, int color) {
+    public Brush thick(Pic s, float size, float depth, int color) {
         int dark = Curves.mix(color, 0, 0.35f);
         for (int i = 0; i < 4; i++) {
             float z = depth * (i / 3f - 0.5f);
             pic(s, -size / 2, -size / 2, size, size, z, i == 0 || i == 3 ? color : dark);
         }
+        return this;
     }
 
     /** A picture that lies on the ground. */
-    public void flat(Pic s, float y, float size, int color) {
+    public Brush flat(Pic s, float y, float size, int color) {
         push();
         move(0, y, 0);
         turnX(-90);
         pic(s, size, size, color);
-        pop();
+        return pop();
     }
 
-    // ---------- round things ----------
+    // ---------- round bodies ----------
+
+    private static final float[][] CIRCLES = new float[65][];
+    private final Matrix3f turned = new Matrix3f();
+    /** How many pixels of the pattern lie on one unit. */
+    private float grain = 1, curl;
+    /** The next models are far away: half as many sides are enough. */
+    boolean rough;
+
+    /** Sine and cosine of all corners of a circle. */
+    private static float[] circle(int sides) {
+        float[] c = CIRCLES[sides];
+        if (c == null) {
+            c = new float[sides * 2 + 2];
+            for (int i = 0; i <= sides; i++) {
+                c[i * 2] = sin(360f * i / sides);
+                c[i * 2 + 1] = cos(360f * i / sides);
+            }
+            CIRCLES[sides] = c;
+        }
+        return c;
+    }
+
+    /** Bends the next round bodies up at their left and right, like the brim of a cowboy hat; 0 for straight again. */
+    public Brush curl(float up) {
+        curl = up;
+        return this;
+    }
+
+    /** How much bigger the next parts are drawn than they say. */
+    private float scale() {
+        return (float) Math.cbrt(Math.abs(m.determinant3x3()));
+    }
+
+    /** As many sides as a circle needs to look round. */
+    private static int sides(float r) {
+        return r < 0.6f ? 6 : r < 1.3f ? 8 : r < 2.6f ? 12 : r < 5.6f ? 16 : r < 14 ? 24 : 32;
+    }
+
+    /**
+     * Turns an outline around the y axis, like clay on a wheel. The outline goes around the body from the
+     * bottom to the top as pairs of radius and height; what is right of the way is outside.
+     *
+     * @param smooth the bands flow into each other, like on a ball
+     * @param colors one for every band, from the start again if there are less
+     */
+    public Brush lathe(int sides, boolean smooth, float[] outline, int... colors) {
+        return lathe(sides, 0, sides, smooth, outline, colors);
+    }
+
+    /** Only a part of the turned body: from one side to another one. Side 0 is in front, then it goes to +x; numbers below 0 are fine. */
+    public Brush lathe(int sides, int from, int to, boolean smooth, float[] outline, int... colors) {
+        return lathe(sides, from, to, smooth, outline, null, colors);
+    }
+
+    /**
+     * A turned body that can be more like a square with soft corners, so that it fits on a head: square has one number
+     * for every point of the outline, 2 is a circle and 6 nearly a square.
+     */
+    public Brush lathe(int sides, int from, int to, boolean smooth, float[] outline, float[] square, int... colors) {
+        if (rough && sides >= 12 && ((sides | from | to) & 1) == 0) {
+            sides /= 2;
+            from /= 2;
+            to /= 2;
+        }
+        int n = outline.length / 2;
+        float[] nr = new float[n], ny = new float[n];
+        // where every band looks: a quarter turn away from its way
+        for (int k = 0; k < n - 1; k++) {
+            float dr = outline[k * 2 + 2] - outline[k * 2], dy = outline[k * 2 + 3] - outline[k * 2 + 1], len = (float) Math.sqrt(dr * dr + dy * dy);
+            if (len < 1e-5f) continue;
+            nr[k] = dy / len;
+            ny[k] = -dr / len;
+        }
+        if (smooth) {
+            // at a point it looks to where its two bands look together; a point on the axis looks along it
+            boolean loop = Math.abs(outline[0] - outline[n * 2 - 2]) + Math.abs(outline[1] - outline[n * 2 - 1]) < 1e-4f;
+            float lr = loop ? nr[n - 2] : nr[0], ly = loop ? ny[n - 2] : ny[0], fr = nr[0], fy = ny[0];
+            for (int k = 0; k < n; k++) {
+                float r = k < n - 1 ? nr[k] : loop ? fr : lr, y = k < n - 1 ? ny[k] : loop ? fy : ly;
+                float a = lr + r, b = ly + y, len = (float) Math.sqrt(a * a + b * b);
+                lr = r;
+                ly = y;
+                if (outline[k * 2] < 1e-4f) {
+                    a = 0;
+                    len = Math.abs(b);
+                }
+                nr[k] = len < 1e-5f ? r : a / len;
+                ny[k] = len < 1e-5f ? y : b / len;
+            }
+        }
+        m.normal(turned);
+        boolean flip = m.determinant3x3() < 0;
+        float[] c = circle(sides);
+        for (int k = 0; k < n - 1; k++) {
+            int color = tint(colors[k % colors.length]);
+            float r0 = outline[k * 2], y0 = outline[k * 2 + 1], r1 = outline[k * 2 + 2], y1 = outline[k * 2 + 3];
+            if (color >>> 24 < 3 || r0 < 1e-4f && r1 < 1e-4f) continue;
+            Faces f = into(color >>> 24);
+            float w = Math.min(skin.w, 6.2832f * grain * Math.max(r0, r1) / sides), h = Math.min(skin.h, grain * (float) Math.sqrt((r1 - r0) * (r1 - r0) + (y1 - y0) * (y1 - y0)));
+            float v = skin.v + Math.min(Math.abs(Math.round(y0 * 5 + r0 * 3)) % 16, skin.h - h);
+            int next = smooth ? k + 1 : k;
+            float p0 = square == null ? 2 : square[k], p1 = square == null ? 2 : square[k + 1];
+            for (int i = from; i < to; i++) {
+                int at = Math.floorMod(i, sides) * 2;
+                float s0 = c[at], c0 = c[at + 1], s1 = c[at + 2], c1 = c[at + 3];
+                float u = skin.u + (w >= skin.w ? 0 : at / 2 * w % (skin.w - w));
+                f.grow();
+                f.rounded(f.count);
+                around(f, 0, flip, s0, c0, p1, r1, y1, nr[next], ny[next], u, v, color);
+                around(f, 1, flip, s1, c1, p1, r1, y1, nr[next], ny[next], u + w, v, color);
+                around(f, 2, flip, s1, c1, p0, r0, y0, nr[k], ny[k], u + w, v + h, color);
+                around(f, 3, flip, s0, c0, p0, r0, y0, nr[k], ny[k], u, v + h, color);
+                closeRound(f);
+            }
+        }
+        return this;
+    }
+
+    /** A shell around the head, from one side to another one of 24: a cube with soft corners. */
+    public Brush wrap(int from, int to, boolean smooth, float[] outline, int... colors) {
+        float[] square = new float[outline.length / 2];
+        Arrays.fill(square, 5);
+        return lathe(24, from, to, smooth, outline, square, colors);
+    }
+
+    /** How far the edge of a body with soft corners is away in a direction. */
+    public static float edge(float degrees, float r, float square) {
+        return r * (float) Math.pow(Math.pow(Math.abs(sin(degrees)), square) + Math.pow(Math.abs(cos(degrees)), square), -1 / square);
+    }
+
+    /** A point of an outline, turned to a direction. */
+    private void around(Faces f, int i, boolean flip, float s, float c, float power, float r, float y, float nr, float ny, float u, float v, int color) {
+        if (power <= 2.01f) {
+            round(f, i, flip, s * r, y, c * r, u, v, s * nr, ny, c * nr, color);
+            return;
+        }
+        float a = (float) Math.pow(Math.abs(s), power - 1), b = (float) Math.pow(Math.abs(c), power - 1);
+        float far = r * (float) Math.pow(a * Math.abs(s) + b * Math.abs(c), -1 / power), len = (float) Math.sqrt(a * a + b * b);
+        round(f, i, flip, s * far, y, c * far, u, v, Math.signum(s) * a / len * nr, ny, Math.signum(c) * b / len * nr, color);
+    }
+
+    /** One corner of a round body, with the direction the surface looks there. */
+    private void round(Faces f, int i, boolean flip, float x, float y, float z, float u, float v, float nx, float ny, float nz, int color) {
+        if (flip) i ^= 3;
+        if (curl != 0) {
+            y += curl * x * x;
+            nx -= 2 * curl * x * ny;
+        }
+        put(f, i, x, y, z, u, v, color);
+        turned.transform(n.set(nx, ny, nz));
+        float len = n.length();
+        if (len > 1e-6f) n.div(len);
+        int o = (f.count * 4 + i) * 3;
+        f.normal[o] = n.x;
+        f.normal[o + 1] = n.y;
+        f.normal[o + 2] = n.z;
+    }
+
+    /** The face itself looks to where its corners look together, but exactly square to its surface. */
+    private void closeRound(Faces f) {
+        int o = f.count * 20, q = f.count * 12;
+        float[] a = f.at, e = f.normal;
+        // the two diagonals: they work even if two corners are the same point
+        float ax = a[o + 10] - a[o], ay = a[o + 11] - a[o + 1], az = a[o + 12] - a[o + 2], bx = a[o + 15] - a[o + 5], by = a[o + 16] - a[o + 6], bz = a[o + 17] - a[o + 7];
+        n.set(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx);
+        if (n.lengthSquared() < 1e-10f) return;
+        n.normalize();
+        if (n.x * (e[q] + e[q + 3] + e[q + 6] + e[q + 9]) + n.y * (e[q + 1] + e[q + 4] + e[q + 7] + e[q + 10]) + n.z * (e[q + 2] + e[q + 5] + e[q + 8] + e[q + 11]) < 0) n.negate();
+        finish(f, true);
+    }
+
+    /** A round post that stands on y. */
+    public Brush can(float x, float y, float z, float r, float h, int color) {
+        return cone(x, y, z, r, h, r, color);
+    }
+
+    /** A round post that gets wider or thinner; a radius of 0 makes a point. */
+    public Brush cone(float x, float y, float z, float r0, float h, float r1, int color) {
+        push().move(x, y, z);
+        lathe(sides(Math.max(r0, r1)), false, new float[]{0, 0, r0, 0, r1, h, 0, h}, color);
+        return pop();
+    }
+
+    /** A round band around the y axis with flat sides: r is the space inside. */
+    public Brush band(float y, float h, float r, float thick, int color) {
+        float o = r + thick;
+        return lathe(sides(o), false, new float[]{r, y, o, y, o, y + h, r, y + h, r, y}, color);
+    }
+
+    /** A ring like a donut around the y axis. */
+    public Brush hoop(float y, float r, float thick, int color) {
+        return hoop(sides(r), y, r, thick, color);
+    }
+
+    public Brush hoop(int sides, float y, float r, float thick, int... colors) {
+        return lathe(sides, true, ringOutline(y, r, thick), colors);
+    }
+
+    /** A part of a donut, from one side to another one. */
+    public Brush arch(int sides, int from, int to, float y, float r, float thick, int... colors) {
+        return lathe(sides, from, to, true, ringOutline(y, r, thick), colors);
+    }
+
+    /** A donut that follows the head: square as in {@link #lathe}. */
+    public Brush trim(float y, float r, float thick, float square, int... colors) {
+        float[] o = ringOutline(y, r, thick), q = new float[o.length / 2];
+        Arrays.fill(q, square);
+        return lathe(24, 0, 24, true, o, q, colors);
+    }
+
+    private static float[] ringOutline(float y, float r, float thick) {
+        int n = thick < 0.45f ? 6 : 8;
+        float[] o = new float[n * 2 + 2];
+        for (int i = 0; i <= n; i++) {
+            float a = 360f * (i % n) / n - 180;
+            o[i * 2] = r + thick * cos(a);
+            o[i * 2 + 1] = y + thick * sin(a);
+        }
+        return o;
+    }
+
+    /** A ball. With more than one color it has stripes, from the bottom to the top. */
+    public Brush ball(float x, float y, float z, float r, int... colors) {
+        return ball(x, y, z, r, r, r, colors);
+    }
+
+    /** An egg: how far it reaches to the sides, up and to the front. */
+    public Brush ball(float x, float y, float z, float rx, float ry, float rz, int... colors) {
+        float wide = Math.max(rx, rz) * scale(), r = Math.max(wide, ry * scale());
+        push().move(x, y, z).size(rx, ry, rz);
+        part(sides(wide), Math.max(colors.length, r < 0.7f ? 3 : r < 1.6f ? 4 : r < 3 ? 6 : 8), -90, 90, (rx + ry) / 2, colors);
+        return pop();
+    }
+
+    /** The upper half of a ball, open below. */
+    public Brush dome(float x, float y, float z, float r, float h, int... colors) {
+        float wide = r * scale();
+        push().move(x, y, z).size(r, h, r);
+        part(sides(wide), Math.max(colors.length, wide < 2 ? 3 : 5), 0, 90, (r + h) / 2, colors);
+        return pop();
+    }
+
+    /** A part of a ball with radius 1 between two heights in degrees. */
+    private void part(int sides, int bands, float low, float high, float size, int[] colors) {
+        float[] o = new float[bands * 2 + 2];
+        for (int i = 0; i <= bands; i++) {
+            float a = lerp(low, high, i / (float) bands);
+            o[i * 2] = Math.abs(a) > 89.9f ? 0 : cos(a);
+            o[i * 2 + 1] = sin(a);
+        }
+        int[] all = colors;
+        if (colors.length > 1 && colors.length != bands) {
+            all = new int[bands];
+            for (int i = 0; i < bands; i++) all[i] = colors[i * colors.length / bands];
+        }
+        // the pattern is as big as the ball, not as the ball of radius 1
+        grain = size;
+        lathe(sides, true, o, all);
+        grain = 1;
+    }
+
+    /** A round rod from one point to another. */
+    public Brush rod(float x0, float y0, float z0, float x1, float y1, float z1, float r, int color) {
+        return pipe(r < 0.45f ? 6 : 8, new float[]{x0, y0, z0, r, x1, y1, z1, r}, color);
+    }
+
+    /**
+     * A round, bent pipe through points of x, y, z and radius. A radius of 0 at an end makes a point.
+     *
+     * @param colors one for every piece, from the start again if there are less
+     */
+    public Brush pipe(int sides, float[] way, int... colors) {
+        if (rough && sides >= 8) sides /= 2;
+        int n = way.length / 4;
+        m.normal(turned);
+        boolean flip = m.determinant3x3() < 0;
+        float[] c = circle(sides), ring = new float[n * (sides + 1) * 6];
+        // two directions across the way; they turn with it as little as possible
+        float ux = 0, uy = 0, uz = 0;
+        for (int k = 0; k < n; k++) {
+            int a = Math.max(0, k - 1) * 4, b = Math.min(n - 1, k + 1) * 4;
+            float tx = way[b] - way[a], ty = way[b + 1] - way[a + 1], tz = way[b + 2] - way[a + 2], len = (float) Math.sqrt(tx * tx + ty * ty + tz * tz);
+            if (len < 1e-5f) len = 1;
+            tx /= len;
+            ty /= len;
+            tz /= len;
+            if (k == 0) {
+                boolean steep = Math.abs(ty) > 0.9f;
+                ux = steep ? 1 : 0;
+                uy = steep ? 0 : 1;
+            }
+            float d = ux * tx + uy * ty + uz * tz;
+            ux -= d * tx;
+            uy -= d * ty;
+            uz -= d * tz;
+            len = (float) Math.sqrt(ux * ux + uy * uy + uz * uz);
+            ux /= len;
+            uy /= len;
+            uz /= len;
+            float vx = ty * uz - tz * uy, vy = tz * ux - tx * uz, vz = tx * uy - ty * ux, r = way[k * 4 + 3];
+            // how fast it gets thinner tilts the surface
+            float slope = (way[a + 3] - way[b + 3]) / Math.max(0.01f, (float) Math.sqrt(sq(way[b] - way[a]) + sq(way[b + 1] - way[a + 1]) + sq(way[b + 2] - way[a + 2])));
+            for (int i = 0; i <= sides; i++) {
+                float s = c[i * 2], e = c[i * 2 + 1], x = ux * e + vx * s, y = uy * e + vy * s, z = uz * e + vz * s;
+                int o = (k * (sides + 1) + i) * 6;
+                ring[o] = way[k * 4] + x * r;
+                ring[o + 1] = way[k * 4 + 1] + y * r;
+                ring[o + 2] = way[k * 4 + 2] + z * r;
+                ring[o + 3] = x + tx * slope;
+                ring[o + 4] = y + ty * slope;
+                ring[o + 5] = z + tz * slope;
+            }
+        }
+        for (int k = 0; k < n - 1; k++) {
+            int color = tint(colors[k % colors.length]);
+            if (color >>> 24 < 3) continue;
+            Faces f = into(color >>> 24);
+            float w = Math.min(skin.w, Math.max(0.5f, 6.2832f * Math.max(way[k * 4 + 3], way[k * 4 + 7]) / sides));
+            float h = Math.min(skin.h, (float) Math.sqrt(sq(way[k * 4 + 4] - way[k * 4]) + sq(way[k * 4 + 5] - way[k * 4 + 1]) + sq(way[k * 4 + 6] - way[k * 4 + 2])));
+            for (int i = 0; i < sides; i++) {
+                float u = skin.u + i * w % (skin.w - w), v = skin.v + Math.min(k * 5 % 16, skin.h - h);
+                int low = (k * (sides + 1) + i) * 6, high = low + (sides + 1) * 6;
+                f.grow();
+                f.rounded(f.count);
+                round(f, 0, flip, ring, high, u, v, color);
+                round(f, 1, flip, ring, high + 6, u + w, v, color);
+                round(f, 2, flip, ring, low + 6, u + w, v + h, color);
+                round(f, 3, flip, ring, low, u, v + h, color);
+                closeRound(f);
+            }
+        }
+        // the ends
+        for (int end = 0; end < 2; end++) {
+            int k = end == 0 ? 0 : n - 1, o = k * 4, q = (end == 0 ? 1 : n - 2) * 4;
+            if (way[o + 3] < 0.05f) continue;
+            int color = tint(colors[(end == 0 ? 0 : n - 2) % colors.length]);
+            if (color >>> 24 < 3) continue;
+            Faces f = into(color >>> 24);
+            float nx = way[o] - way[q], ny = way[o + 1] - way[q + 1], nz = way[o + 2] - way[q + 2];
+            for (int i = 0; i < sides; i += 2) {
+                // two sides at a time; with an odd number the last one is alone
+                int a = (k * (sides + 1) + i) * 6, e = (k * (sides + 1) + Math.min(i + 2, sides)) * 6;
+                f.grow();
+                f.rounded(f.count);
+                boolean turn = flip == (end == 0);
+                round(f, 0, turn, way[o], way[o + 1], way[o + 2], skin.u + 2, skin.v + 2, nx, ny, nz, color);
+                round(f, 1, turn, ring[a], ring[a + 1], ring[a + 2], skin.u + 3, skin.v + 2, nx, ny, nz, color);
+                round(f, 2, turn, ring[a + 6], ring[a + 7], ring[a + 8], skin.u + 3, skin.v + 3, nx, ny, nz, color);
+                round(f, 3, turn, ring[e], ring[e + 1], ring[e + 2], skin.u + 2, skin.v + 3, nx, ny, nz, color);
+                closeRound(f);
+            }
+        }
+        return this;
+    }
+
+    private static float sq(float v) {
+        return v * v;
+    }
+
+    private void round(Faces f, int i, boolean flip, float[] ring, int o, float u, float v, int color) {
+        round(f, i, flip, ring[o], ring[o + 1], ring[o + 2], u, v, ring[o + 3], ring[o + 4], ring[o + 5], color);
+    }
+
+    // ---------- light ----------
 
     /** The wall of a tube with n sides, from radius r0 at y0 to r1 at y1. */
     public void tube(int sides, float y0, float r0, int c0, float y1, float r1, int c1) {

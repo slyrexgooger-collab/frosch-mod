@@ -21,7 +21,7 @@ import org.joml.Matrix4f;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/** Hats, wings, buddies and auras on the players. */
+/** Hats, masks, wings, buddies and auras on the players. */
 public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     /** Who wears what, handed from the player to the picture of the player. */
     private record Worn(Outfit outfit, Rig rig, boolean own, boolean menu) {
@@ -34,9 +34,29 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
     private static final RenderStateDataKey<Worn> WORN = RenderStateDataKey.create(() -> "froschmod cosmetics");
     private static final RenderStateDataKey<Act> ACT = RenderStateDataKey.create(() -> "froschmod kill effect");
     private static final Map<AbstractClientPlayer, Rig> RIGS = new WeakHashMap<>();
+    /** How many dressed players there are in this picture, and how many were in the last one. */
+    private static int counted, crowd;
+    /** How many things lie on the ground in this picture. */
+    private static int lying;
 
     public CosmeticLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
         super(parent);
+    }
+
+    /** Called after every picture of the world. */
+    public static void drawn() {
+        crowd = counted;
+        counted = lying = 0;
+    }
+
+    /** Two pictures on the ground at the same height would flicker, so each thing lies a little higher than the one before it. In pixels, too little to see. */
+    static float lift() {
+        return lying++ % 12 * 0.06f;
+    }
+
+    /** Nanoseconds until something at this distance is painted again: up close 90 times a second, further away and in a crowd less often. */
+    static long pause(double far) {
+        return (long) (Math.max(7, far) * 1.6e6 * Math.max(1, crowd / 5f));
     }
 
     /** Called for every player that will be drawn. */
@@ -45,6 +65,7 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
         Outfit o = own ? Outfit.mine() : Outfits.of(player.getUUID());
         // something floating around an invisible player would give them away
         if (o == null || s.isInvisible || s.isSpectator) return;
+        if (!own) counted++;
         Rig rig = RIGS.computeIfAbsent(player, p -> new Rig());
         rig.motion.color = o.color();
         rig.motion.hair = Hair.of(s);
@@ -87,16 +108,18 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
         if (w == null || s.isInvisible) return;
         // not Anim.time(): that one stands still when the animations of the menu are off
         float t = Math.floorMod(Anim.now(), 3_600_000_000_000L) / 1e9f;
-        // your own things are painted for every frame, those of others 90 times a second up close and less often further away
+        // your own things are painted for every frame
         double far = w.own ? 0 : Math.sqrt(s.distanceToCameraSq);
         if (far > 128) return;
-        long wait = w.own ? 0 : (long) (Math.max(7, far) * 1.6e6);
-        Thing hat = w.outfit.thing(Slot.HAT), wings = w.outfit.thing(Slot.WINGS), buddy = w.outfit.thing(Slot.BUDDY), aura = w.outfit.thing(Slot.AURA);
-        if (hat != null) {
+        long wait = w.own ? 0 : pause(far);
+        w.rig.rough = far > 10;
+        Thing hat = w.outfit.thing(Slot.HAT), face = w.outfit.thing(Slot.FACE), wings = w.outfit.thing(Slot.WINGS), buddy = w.outfit.thing(Slot.BUDDY), aura = w.outfit.thing(Slot.AURA);
+        if (hat != null || face != null) {
             pose.pushPose();
             getParentModel().head.translateAndRotate(pose);
             pixels(pose);
-            Ink.submit(pose, out, light, w.rig.model(hat, t, wait));
+            if (hat != null) Ink.submit(pose, out, light, w.rig.model(hat, t, wait));
+            if (face != null) Ink.submit(pose, out, light, w.rig.model(face, t, wait));
             pose.popPose();
         }
         if (wings != null && !s.chestEquipment.has(DataComponents.GLIDER)) {
@@ -120,10 +143,20 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
         if (aura != null && (w.own || !s.isDiscrete && Outfits.effects())) {
             pose.pushPose();
             pixels(pose);
-            pose.translate(0, s.isCrouching ? -24 + 2.13f : -24, 0);
+            pose.translate(0, (s.isCrouching ? -24 + 2.13f : -24) + (w.menu ? 0 : lift()), 0);
             // it does not turn with the body
             if (!w.menu) pose.mulPose(new Matrix4f().rotationY((float) Math.toRadians(s.bodyRot)));
             Ink.submit(pose, out, light, w.rig.model(aura, t, wait));
+            pose.popPose();
+        }
+        // in the world a trail stays where they walked, see TrailShow; the figure of the menu runs on the spot
+        Thing trail = w.menu && w.rig.motion.speed > 0.5f ? w.outfit.thing(Slot.TRAIL) : null;
+        if (trail != null) {
+            pose.pushPose();
+            pixels(pose);
+            pose.translate(0, -24, 0);
+            w.rig.motion.trail = Trail.run(t, trail.size());
+            Ink.submit(pose, out, light, w.rig.model(trail, t, 0));
             pose.popPose();
         }
     }

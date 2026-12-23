@@ -1,14 +1,25 @@
 package de.slyrex.frosch.ui;
 
 import de.slyrex.frosch.FroschConfig;
+import de.slyrex.frosch.feature.ChatFeatures;
 import de.slyrex.frosch.feature.Emotes;
+import de.slyrex.frosch.feature.PrivateChats;
+import de.slyrex.frosch.hud.ChatPart;
+import de.slyrex.frosch.hud.Hud;
 import de.slyrex.frosch.mixin.ChatScreenAccessor;
+import de.slyrex.frosch.mixin.ScreenInvoker;
+import de.slyrex.frosch.ui.pages.MessagesPage;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.Style;
 
-/** Smiley button next to the chat line. A click on an emoji writes it where the cursor is; sending stays up to the player. */
-public final class EmojiOverlay extends Overlay {
+/**
+ * What the mod adds to the open chat: the second window, and a button for emojis next to the chat line. A click
+ * only writes something into the chat line; sending stays up to the player.
+ */
+public final class ChatOverlay extends Overlay implements ChatPart.Actions {
     private static final int W = 216, H = 178;
     private static boolean open;
     private final EmojiGrid grid = new EmojiGrid("Click to write it into the chat", e -> {
@@ -16,16 +27,18 @@ public final class EmojiOverlay extends Overlay {
         Emotes.used(e.text());
         Ui.focus(null);
     });
-    private float[] button = new float[4], panel = new float[4];
+    private float[] button = new float[4], panel = new float[4], second;
 
-    private EmojiOverlay(ChatScreen screen) {
+    private ChatOverlay(ChatScreen screen) {
         super(screen);
     }
 
     public static void attach(ChatScreen screen) {
-        if (!FroschConfig.get().emojiButton) return;
-        EmojiOverlay o = new EmojiOverlay(screen);
-        o.input().setWidth(screen.width - 4 - 16);
+        FroschConfig c = FroschConfig.get();
+        if (!c.emojiButton && !c.secondChat) return;
+        ChatOverlay o = new ChatOverlay(screen);
+        if (c.emojiButton) o.input().setWidth(screen.width - 4 - 16);
+        Hud.CHAT.closed();
         Overlay.attach(o);
     }
 
@@ -34,16 +47,64 @@ public final class EmojiOverlay extends Overlay {
     }
 
     private static boolean in(float[] box, float x, float y) {
-        return x >= box[0] && x < box[2] && y >= box[1] && y < box[3];
+        return box != null && x >= box[0] && x < box[2] && y >= box[1] && y < box[3];
     }
 
-    @Override
-    protected boolean covers(float x, float y) {
+    private boolean inPanel(float x, float y) {
         return in(button, x, y) || open && in(panel, x, y);
     }
 
     @Override
+    protected boolean covers(float x, float y) {
+        return in(second, x, y) || FroschConfig.get().emojiButton && inPanel(x, y);
+    }
+
+    @Override
+    protected boolean wheel(float x, float y, double amount) {
+        if (!in(second, x, y) || inPanel(x, y)) return false;
+        Hud.CHAT.wheel(amount);
+        return true;
+    }
+
+    @Override
     protected void draw() {
+        second = Hud.CHAT.live(screen.width, screen.height, scale, this);
+        if (FroschConfig.get().emojiButton) emojis();
+    }
+
+    // ---------- second window ----------
+
+    @Override
+    public void line(ChatFeatures.SecondLine line) {
+        // what was typed already becomes the message
+        String typed = input().getValue(), start = PrivateChats.prefix(line.who);
+        if (typed.startsWith("/")) {
+            String[] p = typed.split(" ", 3);
+            typed = p.length == 3 ? p[2] : "";
+        }
+        input().setValue(start + typed);
+        input().moveCursorToEnd(false);
+    }
+
+    @Override
+    public void style(Style style) {
+        if (style.getClickEvent() != null) ScreenInvoker.frosch$click(style.getClickEvent(), Minecraft.getInstance(), screen);
+    }
+
+    @Override
+    public void messages() {
+        MessagesPage.newest();
+        Minecraft.getInstance().gui.setScreen(FroschScreen.at(Module.MESSAGES, null));
+    }
+
+    @Override
+    public void settings() {
+        Minecraft.getInstance().gui.setScreen(FroschScreen.at(Module.CHAT, null));
+    }
+
+    // ---------- emojis ----------
+
+    private void emojis() {
         float cx = (screen.width - 10) / scale, cy = (screen.height - 8) / scale, r = 6 / scale;
         button = new float[]{cx - r, cy - r, cx + r + 2, cy + r};
         boolean hover = Ui.over(button[0], button[1], button[2], button[3]);

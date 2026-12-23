@@ -1,5 +1,6 @@
 package de.slyrex.frosch.feature;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import de.slyrex.frosch.FroschClient;
 import de.slyrex.frosch.FroschConfig;
 import de.slyrex.frosch.FroschConfig.Place;
@@ -7,9 +8,12 @@ import de.slyrex.frosch.ui.Icons;
 import de.slyrex.frosch.ui.Toasts;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,12 +34,38 @@ public final class Places {
         return out;
     }
 
-    /** Places the compass points to: switched on and in the same dimension. */
+    /** Places that are shown while playing: switched on and in the same dimension. */
     public static List<Place> visible() {
         String world = Session.world(), dim = Session.dimension();
         List<Place> out = new ArrayList<>();
         for (Place p : FroschConfig.get().places) if (p.shown && p.world.equals(world) && p.dimension.equals(dim)) out.add(p);
         return out;
+    }
+
+    /** Marks and beams are in the world. In streamer mode they are not, everybody could follow them to the base. */
+    public static boolean marked() {
+        FroschConfig c = FroschConfig.get();
+        return c.placesShow && !c.streamerMode;
+    }
+
+    /** A beam of light at every place. One that is far away stands in its direction, close enough to be seen. */
+    public static void submit(PoseStack pose, SubmitNodeCollector out, Vec3 camera) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!marked() || !FroschConfig.get().placesBeam || mc.level == null || mc.gui.hud.isHidden()) return;
+        double most = Math.min(110, mc.options.getEffectiveRenderDistance() * 11);
+        float time = Math.floorMod(mc.level.getGameTime(), 40) + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        for (Place p : visible()) {
+            double dx = p.x + 0.5 - camera.x, dz = p.z + 0.5 - camera.z, far = Math.hypot(dx, dz);
+            // it gets thin when you come close, so it is never in the way
+            float r = (float) Math.max(0, Math.min(1, (far - 6) / 14));
+            if (r == 0) continue;
+            double near = Math.min(1, most / far);
+            int bottom = near < 1 ? mc.level.getMinY() : p.y, height = mc.level.getMaxY() + 200 - bottom;
+            pose.pushPose();
+            pose.translate(dx * near - 0.5, -camera.y, dz * near - 0.5);
+            BeaconRenderer.submitBeaconBeam(pose, out, BeaconRenderer.BEAM_LOCATION, 1, time, bottom, height, 0xFF000000 | p.color, 0.14f * r, 0.3f * r);
+            pose.popPose();
+        }
     }
 
     /** Saves where the player is standing right now. */

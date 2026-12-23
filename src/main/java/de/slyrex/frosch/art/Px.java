@@ -7,31 +7,35 @@ package de.slyrex.frosch.art;
 public final class Px {
     public final int w, h;
     public final int[] p;
-    /** Set for animated textures: the image is a column of square frames. */
+    /** Set for animated textures: the image is a column of frames. */
     public Anim anim;
+    /** Height of one frame. */
+    public int fh;
 
     public Px(int w, int h) {
         this.w = w;
         this.h = h;
+        this.fh = h;
         this.p = new int[w * h];
     }
 
-    /** Stacks square frames into one column, the way Minecraft wants animated textures. */
+    /** Stacks frames into one column, the way Minecraft wants animated textures. */
     public static Px strip(java.util.List<Px> frames, Anim anim) {
         Px first = frames.get(0);
-        Px out = new Px(first.w, first.w * frames.size());
-        for (int i = 0; i < frames.size(); i++) out.paste(frames.get(i), 0, i * first.w);
+        Px out = new Px(first.w, first.h * frames.size());
+        for (int i = 0; i < frames.size(); i++) out.paste(frames.get(i), 0, i * first.h);
         out.anim = anim;
+        out.fh = first.h;
         return out;
     }
 
     public int frames() {
-        return anim == null ? 1 : h / w;
+        return anim == null ? 1 : h / fh;
     }
 
     /** Frame i of an animated texture (the whole image for still ones). */
     public Px frame(int i) {
-        return anim == null ? this : sub(0, i * w, w, w);
+        return anim == null ? this : sub(0, i * fh, w, fh);
     }
 
     /** Parses rows of palette letters. '.' and ' ' are transparent. */

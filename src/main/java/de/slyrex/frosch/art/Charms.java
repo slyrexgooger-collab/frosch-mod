@@ -115,7 +115,7 @@ final class Charms {
 
     /**
      * Bubbles rise in every bottle; on top the frog blinks ('f'), the cap sparkles ('c') or
-     * the crown sparkles ('r'). The liquid overlay itself stays still.
+     * the crown sparkles ('r'); 'n' leaves the top alone. The liquid overlay itself stays still.
      */
     static Map<String, Px> bubbly(Map<String, Px> tex, int[] columns, char extra) {
         Px liquid = tex.get("textures/item/potion_overlay.png");
@@ -136,6 +136,8 @@ final class Charms {
                     Fx.star(frames.get(29), 8, 0, Fx.WHITE, true);
                     Fx.star(frames.get(30), 8, 0, Fx.WHITE, true);
                     Fx.star(frames.get(31), 8, 0, Fx.WHITE, false);
+                }
+                case 'n' -> {
                 }
                 default -> {
                     Fx.star(frames.get(28), 7, 0, Fx.WHITE, false);
@@ -516,7 +518,7 @@ final class Charms {
                 append(crown, ".....MLLLLM....."));
     }
 
-    private static String[] append(String[] rows, String row) {
+    static String[] append(String[] rows, String row) {
         String[] out = java.util.Arrays.copyOf(rows, rows.length + 1);
         out[rows.length] = row;
         return out;

@@ -45,6 +45,11 @@ public abstract class Overlay {
         return false;
     }
 
+    /** The mouse wheel, before the lists of the overlay get it. True if it was used. */
+    protected boolean wheel(float x, float y, double amount) {
+        return false;
+    }
+
     /** True while typed letters and numbers are for the overlay. */
     protected boolean wantsTyping() {
         return Ui.focus() != null;
@@ -137,7 +142,8 @@ public abstract class Overlay {
     }
 
     private boolean scroll(double x, double y, double amount) {
-        return covers((float) (x / scale), (float) (y / scale)) && (Ui.wheel(x / scale, y / scale, amount) || true);
+        float mx = (float) (x / scale), my = (float) (y / scale);
+        return covers(mx, my) && (wheel(mx, my, amount) || Ui.wheel(mx, my, amount) || true);
     }
 
     private boolean keyDown(KeyEvent e) {

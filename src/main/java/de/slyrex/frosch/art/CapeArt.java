@@ -699,4 +699,448 @@ public final class CapeArt {
             p.disc(bx[i] - r * 1.3f, by[i] - r * 1.6f, r, 0xF6FFE8, 0.55f);
         }
     }
+
+    // ---------- new in version 3.2 ----------
+
+    /** A bird of fire flies up; its long tail burns behind it. */
+    public static void phoenix(Paint p, float t) {
+        p.shade((x, y) -> {
+            float smoke = clouds(x * 0.045f, y * 0.04f + t * 0.16f, 3), low = y / H;
+            int c = ramp(low + 0.35f * (smoke - 0.5f), 0x0E0312, 0x2C0718, 0x6A1420, 0xA32A18, 0x3A0A14);
+            return color(c, 0xFF7A2A, 0.35f * step(0.55f, 0.85f, smoke) * low);
+        });
+        float flap = wave(t * 2.1f), cy = 50 - 3 * flap;
+        p.glow(40, cy, 54, 0xFF6A1A, 0.5f + 0.07f * wave(t * 5));
+        for (int i = -2; i <= 2; i++) {
+            float lx = 40 + i, ly = cy + 9, x = lx, y = ly;
+            for (int k = 1; k <= 18; k++) {
+                float q = k / 18f;
+                x = 40 + i * (1.5f + 13 * q) + 4.5f * q * wave(t * 2.1f - q * 4.5f + i * 0.6f);
+                y = cy + 9 + (62 - 8 * Math.abs(i)) * q;
+                p.line(lx, ly, x, y, 3.4f - 1.9f * q, ramp(q, 0xFFF0A8, 0xFFB52E, 0xFF6A1C, 0xD6301C), 1);
+                lx = x;
+                ly = y;
+            }
+            p.glow(x, y, 7, 0xFFA03C, 0.6f);
+            p.oval(x, y, 2.6f, 4.2f, 0, 0xFF7A1E, 1);
+            p.oval(x, y + 0.4f, 1.4f, 2.2f, 0, 0xFFF2B0, 1);
+        }
+        for (int s = -1; s <= 1; s += 2) {
+            for (int layer = 0; layer < 3; layer++) {
+                for (int i = 12 - layer; i >= 0; i--) {
+                    float q = i / 12f, bx = 40 + s * (3 + 19 * q), by = cy - 3 - (15 + 8 * flap) * wave(q * 1.9f);
+                    float a = lerp(86, -44, q) - 14 * flap * q, len = (12 + 13 * q) * (1 - 0.3f * layer) + wave(t * 3 + i);
+                    int c = layer == 0 ? color(0xE8421C, 0xB0122A, q) : layer == 1 ? color(0xFF9A2A, 0xFF6A1E, q) : 0xFFE27A;
+                    p.line(bx, by, bx + s * cos(a) * len, by + sin(a) * len, 4.6f - layer, 1.2f, c, 1);
+                }
+            }
+        }
+        p.oval(40, cy + 3, 4.6f, 9.5f, 0, 0xFF9A2A, 1);
+        p.oval(40, cy + 4, 2.8f, 7, 0, 0xFFE07A, 1);
+        p.line(40, cy - 4, 41, cy - 13, 5, 3.6f, 0xFF8A22, 1);
+        for (int i = 0; i < 4; i++) p.line(40, cy - 14, 33 - i * 1.3f + wave(t * 4 + i), cy - 20 + i * 2.6f, 1.8f, 0.5f, i % 2 == 0 ? 0xFFE27A : 0xFF5A1C, 1);
+        p.disc(41, cy - 14, 3.7f, 0xFFB02E, 1);
+        p.poly(0x5A1A10, 1, 44, cy - 15.6f, 50, cy - 12.6f, 44, cy - 12);
+        p.disc(42.2f, cy - 14.8f, 1, 0x200408, 1);
+        for (int i = 0; i < 26; i++) {
+            float k = loop(t * (0.14f + 0.2f * random(i)) + random(i + 30)), x = random(i + 60) * W + 7 * wave(t * 1.1f + i + 4 * k), a = wave(k * 3.1416f);
+            p.glow(x, 132 - 136 * k, 3, 0xFF8A2C, 0.7f * a);
+            p.disc(x, 132 - 136 * k, 0.6f, 0xFFF0B8, a);
+        }
+    }
+
+    private static final String[] TOAD = {"..#..#..", ".#w##w#.", ".######.", "#.####.#", ".######.", ".#.##.#.", "#......#", "........"},
+            CAR = {"..aaaa..", ".abbbba.", "aaaaaaaa", "aaaaaaaa", ".oo..oo.", "........"};
+
+    private static void sprite(Paint p, String[] rows, int x, int y, boolean mirror, int main, int second) {
+        for (int v = 0; v < rows.length; v++) {
+            for (int u = 0; u < 8; u++) {
+                int c = switch (rows[v].charAt(mirror ? 7 - u : u)) {
+                    case '#', 'a' -> main;
+                    case 'w', 'b' -> second;
+                    case 'o' -> 0x15151C;
+                    default -> -1;
+                };
+                if (c >= 0) p.mix(x + u, y + v, c, 1);
+            }
+        }
+    }
+
+    /** An old arcade game: the frog hops over the road and the river, again and again. */
+    public static void arcade(Paint p, float t) {
+        // one hop for every row, and a short break at the top
+        float hop = 0.42f, round = 15 * hop, time = loop(t / round) * round;
+        int row = (int) (time / hop);
+        float now = time / hop - row, fx = 4.5f, landed = 4.5f;
+        float[] speed = new float[16];
+        int[] gap = {5, 5, 6, 5, 6, 5};
+        for (int r = 0; r < 12; r++) {
+            int lane = r < 6 ? r - 1 : r - 7;
+            if (r % 6 == 0) continue;
+            int g = gap[r % 6];
+            speed[r] = (r % 2 == 0 ? 1 : -1) * g * (2 + lane % 3) / round;
+        }
+        p.sky(0x05060E, 0x05060E);
+        for (int r = 0; r < 14; r++) {
+            int y = 118 - r * 8;
+            boolean river = r > 6 && r < 12, road = r > 0 && r < 6;
+            for (int v = 0; v < 8; v++) for (int x = 0; x < W; x++) {
+                int c = river ? noise(x * 0.12f + t * 0.8f + r * 5, v * 0.7f + r) > 0.62f ? 0x2F6BE0 : 0x1B3FA8 : road ? 0x17171F : (x * 7 + v * 13 + r) % 11 == 0 ? 0x46D07A : 0x1F8F4A;
+                p.mix(x, y + v, c, 1);
+                if (road && r > 1 && v == 7 && x / 4 % 2 == 0) p.mix(x, y + v, 0x6A6A78, 1);
+            }
+        }
+        for (int r = 1; r <= row; r++) if (r > 6 && r < 12) landed += speed[r] * (r < row ? hop : now * hop);
+        fx = landed;
+        // everything that drives or swims is where the frog needs it at the right time
+        float at = 4.5f;
+        for (int r = 1; r < 12; r++) {
+            if (r == 6) continue;
+            int g = gap[r % 6], y = 119 - r * 8;
+            boolean river = r > 6;
+            float x = at + speed[r] * (time - r * hop - (river ? 0 : hop / 2)) + (river ? 0 : g / 2f);
+            if (river) at += speed[r] * hop;
+            x = loop(x / g) * g - g;
+            for (int i = 0; i < 4; i++, x += g) {
+                int px = Math.round(x * 8);
+                if (!river) {
+                    sprite(p, CAR, px - 4, y + 1, speed[r] < 0, new int[]{0xFF4A5E, 0xFFC93A, 0x5AC8FF, 0xC77BFF, 0xFF8A3C}[r % 5], 0xD8F4FF);
+                    p.mix(px + (speed[r] > 0 ? 4 : -5), y + 3, 0xFFFFB0, 1);
+                    continue;
+                }
+                for (int u = -11; u < 11; u++) for (int v = 0; v < 6; v++) {
+                    if ((u == -11 || u == 10) && (v == 0 || v == 5)) continue;
+                    p.mix(px + u, y + v, r % 2 == 0 ? v == 0 ? 0xB98152 : (u + v * 5) % 7 == 0 ? 0x5E3A20 : 0x8A5A32 : (u + 11) % 7 == 6 ? 0x1B3FA8 : v == 0 || v == 5 ? 0x2FA85A : 0x54D67E, 1);
+                }
+            }
+        }
+        float jump = row < 13 ? Math.max(0, now - 0.55f) / 0.45f : 0;
+        int y = Math.round(118 - (row + jump) * 8 - 4 * wave(jump * 3.1416f));
+        if (row < 14) sprite(p, TOAD, Math.round(fx * 8) - 4, y, false, 0x7CFF9E, 0xFFFFFF);
+        // the home of the frog, and the points
+        for (int i = 0; i < 5; i++) p.glow(8 + i * 16, 10, 5, 0x3DDC84, 0.35f + 0.3f * (row > 12 && (int) (t * 8) % 2 == 0 ? 1 : 0));
+        number(p, (int) (t / round) % 90 * 150 + row * 10 + 10, 78, 1, 0xFFF27A);
+        for (int i = 0; i < 3; i++) p.disc(5 + i * 7, 4, 2, 0x3DDC84, 1);
+        for (int v = 0; v < H; v += 2) for (int x = 0; x < W; x++) p.mix(x, v, 0, 0.24f);
+        for (int v = 0; v < H; v++) for (int x = 0; x < W; x++) p.mix(x, v, 0, 0.5f * step(0.75f, 1.35f, (float) Math.hypot((x - 40) / 40f, (v - 64) / 64f)));
+    }
+
+    private static final int[] DIGITS = {0x7B6F, 0x2C97, 0x73E7, 0x73CF, 0x5BC9, 0x79CF, 0x79EF, 0x7249, 0x7BEF, 0x7BCF};
+
+    private static void number(Paint p, int value, int right, int y, int rgb) {
+        for (int n = 0, v = value; n < 5; n++, v /= 10) for (int i = 0; i < 15; i++) if ((DIGITS[v % 10] >> 14 - i & 1) == 1) p.mix(right - 3 - n * 4 + i % 3, y + i / 3, rgb, 1);
+    }
+
+    /** One wheel with teeth, made of worn brass. */
+    private static void gear(Paint p, float cx, float cy, float r, int teeth, float turn, int spokes, int dark, int high) {
+        for (int y = floor(cy - r - 4); y <= cy + r + 4; y++) {
+            for (int x = floor(cx - r - 4); x <= cx + r + 4; x++) {
+                float dx = x + 0.5f - cx, dy = y + 0.5f - cy, d = (float) Math.hypot(dx, dy), a = (float) Math.toDegrees(Math.atan2(dy, dx)) - turn;
+                float tooth = clamp((cos(a * teeth) + 0.25f) * 2.4f), edge = r - 1.6f + 3.4f * tooth, in = clamp(edge - d + 0.5f);
+                if (d > r + 3) continue;
+                // the space between the spokes
+                float inner = r * 0.34f, outer = r * 0.72f, off = Math.abs(loop(a * spokes / 360 + 0.5f) - 0.5f) * 360 / spokes;
+                if (spokes > 0) in *= 1 - clamp(d - inner + 0.5f) * clamp(outer - d + 0.5f) * clamp((float) Math.toRadians(off) * d - r * 0.07f + 0.5f);
+                in *= clamp(d - r * 0.12f + 0.5f);
+                float shine = 0.5f + 0.5f * cos((float) Math.toDegrees(Math.atan2(dy, dx)) * 2 + 90), rim = clamp(1 - Math.abs(d - outer) / 1.2f) + clamp(1 - Math.abs(d - inner) / 1.2f) + clamp(1 - Math.abs(d - edge) / 1.3f);
+                int c = color(color(dark, high, 0.2f + 0.55f * shine + 0.15f * noise(x * 0.3f, y * 0.3f)), 0xFFF0C0, 0.45f * clamp(rim) * (dx + dy < 0 ? 1 : 0.15f));
+                p.mix(x + 1, y + 2, 0x05030A, 0.35f * in);
+                p.mix(x, y, c, in);
+            }
+        }
+    }
+
+    /** The inside of a big old clock. */
+    public static void clockwork(Paint p, float t) {
+        p.shade((x, y) -> color(0x120C12, 0x35202A, 0.75f * clouds(x * 0.06f, y * 0.06f, 3) * (1 - 0.5f * y / H)));
+        p.glow(40, 40, 56, 0xFFB45A, 0.16f);
+        float turn = t * 9;
+        gear(p, 8, 88, 21, 20, turn, 5, 0x3A2A33, 0x6E5560);
+        gear(p, 70, 12, 19, 18, -turn * 1.1f, 4, 0x3A2A33, 0x6E5560);
+        gear(p, 74, 78, 17, 16, turn * 1.2f, 4, 0x4A2E22, 0x9C6238);
+        gear(p, 10, 14, 15, 14, turn * 1.4f, 4, 0x4A2E22, 0x9C6238);
+        gear(p, 52, 108, 22, 22, -turn, 6, 0x5E3C16, 0xD9A03E);
+        gear(p, 23, 117, 10.5f, 10, turn * 2.2f + 9, 3, 0x6A2E1C, 0xE0824A);
+        // the face
+        p.disc(41, 46, 25, 0x0A0608, 0.5f);
+        p.disc(40, 44, 25, 0x7A4E1C, 1);
+        p.disc(40, 44, 23.6f, 0xE8B654, 1);
+        p.disc(40, 44, 21.6f, 0x5A3812, 1);
+        p.disc(40, 44, 20.8f, 0xF3E6C6, 1);
+        p.glow(34, 36, 18, 0xFFFFFF, 0.12f);
+        for (int i = 0; i < 60; i++) {
+            float a = i * 6, in = i % 5 == 0 ? 16.4f : 18.6f;
+            p.line(40 + in * cos(a), 44 + in * sin(a), 40 + 19.8f * cos(a), 44 + 19.8f * sin(a), i % 15 == 0 ? 2.4f : i % 5 == 0 ? 1.4f : 0.5f, 0x3A2418, 1);
+        }
+        gear(p, 40, 50, 6.4f, 12, -turn * 3, 3, 0x8A5A1E, 0xF0C062);
+        // it runs a little too fast
+        float tick = (float) Math.floor(t * 2), jerk = tick + step(0, 0.25f, loop(t * 2));
+        hand(p, t * 0.9f - 60, 10.5f, 2.6f, 0x2A1A14);
+        hand(p, t * 10.8f + 20, 15.5f, 1.8f, 0x2A1A14);
+        hand(p, jerk * 6, 17.5f, 0.9f, 0xC2301E);
+        p.disc(40, 44, 1.9f, 0xE8B654, 1);
+        for (int i = 0; i < 5; i++) {
+            float k = loop(t * 0.22f + i / 5f);
+            p.disc(66 + 6 * wave(k * 5 + i) + 4 * k, 126 - 46 * k, 2 + 7 * k, 0xE8DCD0, 0.16f * (1 - k) * step(0, 0.15f, k));
+        }
+    }
+
+    private static void hand(Paint p, float degrees, float len, float width, int rgb) {
+        p.line(40 - 3.4f * cos(degrees), 44 - 3.4f * sin(degrees), 40 + len * cos(degrees), 44 + len * sin(degrees), width, width * 0.5f, rgb, 1);
+    }
+
+    /** Broken black china that was put together again with gold. */
+    public static void kintsugi(Paint p, float t) {
+        int n = 15;
+        float[] sx = new float[n], sy = new float[n];
+        for (int i = 0; i < n; i++) {
+            sx[i] = (i % 3 + 0.15f + 0.7f * random(i * 3 + 500)) * W / 3;
+            sy[i] = (i / 3 + 0.1f + 0.8f * random(i * 3 + 501)) * H / 5;
+        }
+        p.shade((x, y) -> {
+            float wx = x + 5 * (noise(x * 0.12f, y * 0.12f) - 0.5f), wy = y + 5 * (noise(x * 0.12f + 40, y * 0.12f) - 0.5f), a = 1e9f, b = 1e9f;
+            int own = 0, other = 0;
+            for (int i = 0; i < n; i++) {
+                float dx = wx - sx[i], dy = wy - sy[i], d = dx * dx + dy * dy;
+                if (d < a) {
+                    b = a;
+                    other = own;
+                    a = d;
+                    own = i;
+                } else if (d < b) {
+                    b = d;
+                    other = i;
+                }
+            }
+            // how far it is to the crack between the two nearest pieces
+            float far = (b - a) / (2 * (float) Math.hypot(sx[own] - sx[other], sy[own] - sy[other]) + 1e-3f), wide = 1.1f + 1.1f * noise(x * 0.09f + 7, y * 0.09f);
+            float tone = random(own + 90), sheen = step(0.86f, 1, wave((x * 0.7f + y) * 0.035f + tone * 5 + t * 0.35f));
+            int glaze = color(color(0x0B0C12, 0x1B1E2C, tone), 0x5A6C9A, 0.28f * sheen + 0.12f * (1 - y / H));
+            // some pieces still have their painted waves
+            if (own * 5 % 7 < 3) {
+                float ry = y / 5, line = (float) Math.floor(ry), cx = (float) Math.floor(x / 10 + (line % 2) * 0.5f) * 10 + 5 - (line % 2) * 5, r = (float) Math.hypot(x - cx, y - (line + 1) * 5) * 1.0f;
+                glaze = color(glaze, 0x4F86D8, 0.55f * clamp(1 - Math.abs(loop(r / 2.6f) - 0.5f) * 4) * (r < 6 ? 1 : 0));
+            }
+            float light = 0.55f + 0.45f * wave((float) Math.hypot(x - 40, y - 64) * 0.09f - t * 1.7f), metal = clouds(x * 0.35f, y * 0.35f, 2);
+            int gold = color(ramp(clamp(metal * 0.8f + 0.35f * light), 0x7A4A10, 0xD99A2B, 0xFFD873, 0xFFF8DC), 0xFFFFFF, 0.35f * light * light);
+            int c = color(glaze, 0xFFB02E, 0.4f * light * step(6, 0, far));
+            c = color(c, 0x050308, 0.5f * step(wide + 1.6f, wide, far));
+            return color(c, gold, clamp(wide - far + 0.4f));
+        });
+        for (int i = 0; i < 5; i++) sparkle(p, 6 + random(i + 540) * 68, 8 + random(i + 550) * 112, 5 * Math.max(0, wave(t * 1.2f + i * 2.3f)), 0xFFF0C0);
+    }
+
+    /** Fireworks over the city at midnight. */
+    public static void fireworks(Paint p, float t) {
+        p.sky(0x03040F, 0x0A0E2A, 0x1B1C4A, 0x3A2A5E);
+        stars(p, t, 34, 60, 1300);
+        int[] colors = {0xFFD45A, 0xFF5A7E, 0x5AD8FF, 0x7CFF9E, 0xC88AFF, 0xFFFFFF};
+        float flash = 0;
+        for (int i = 0; i < 6; i++) {
+            float at = t / 2.7f + i * 0.317f, k = loop(at);
+            int n = (int) Math.floor(at) * 11 + i * 97, c = colors[Math.floorMod(n, 6)], d = colors[Math.floorMod(n / 3 + 2, 6)], kind = Math.floorMod(n, 3);
+            float x = 12 + 56 * random(n), y = 14 + 44 * random(n + 1), size = 15 + 9 * random(n + 2);
+            if (k < 0.3f) {
+                float q = k / 0.3f, up = lerp(104, y, 1 - (1 - q) * (1 - q));
+                p.line(x + wave(q * 14), up + 9 * (1 - q), x, up, 0.4f, 1.3f, 0xFFE8B0, 0.8f);
+                p.glow(x, up, 4, 0xFFC870, 0.7f);
+                continue;
+            }
+            float q = (k - 0.3f) / 0.7f, open = 1 - (float) Math.pow(1 - q, 3.2), gone = 1 - q * q;
+            flash += Math.max(0, 1 - q * 7) * 0.5f;
+            p.glow(x, y, size * 1.7f, c, 0.5f * Math.max(0, 1 - q * 2.2f));
+            int rays = kind == 2 ? 22 : 30;
+            for (int r = 0; r < rays; r++) {
+                float a = r * 360f / rays + n * 17, far = size * open * (kind == 1 ? (r % 2 == 0 ? 1 : 0.55f) : kind == 2 ? 1 : 0.35f + 0.65f * (float) Math.sqrt(random(n + r * 3)));
+                float back = far * (kind == 0 ? 0.62f : 0.76f), fall = (kind == 0 ? 15 : 7) * q * q;
+                float px = x + cos(a) * far, py = y + sin(a) * far + fall;
+                p.line(x + cos(a) * back, y + sin(a) * back + fall * 0.6f, px, py, 0.3f, 1.1f, kind == 1 && r % 2 == 1 ? d : c, gone * 0.9f);
+                if (q > 0.35f && random(n + r + (int) (t * 14)) > 0.55f) p.light((int) px, (int) py, 0xFFFFFF, gone);
+            }
+        }
+        // the city, lit up by every bang
+        flash = Math.min(1, flash);
+        int x = -2;
+        for (int i = 0; x < W; i++) {
+            int w = 7 + (int) (6 * random(i + 1400)), top = 88 - (int) (22 * random(i + 1420) * (i % 2 == 0 ? 1 : 0.5f));
+            for (int u = x; u < x + w; u++) for (int y = top; y < 112; y++) p.mix(u, y, color(i % 2 == 0 ? 0x0C0E22 : 0x141633, 0x5A5A9A, 0.35f * flash), 1);
+            if (i % 3 == 0) p.line(x + w / 2f, top, x + w / 2f, top - 8, 0.9f, 0x0C0E22, 1);
+            for (int u = x + 1; u < x + w - 1; u += 2) for (int y = top + 2; y < 109; y += 3) {
+                int lamp = u * 31 + y * 17;
+                if (random(lamp) > 0.52f && random(lamp + (int) (t * 0.3f + random(lamp)) * 7) > 0.2f) p.mix(u, y, random(lamp + 3) > 0.8f ? 0x9FE0FF : 0xFFD27A, 0.9f);
+            }
+            x += w;
+        }
+        // the river mirrors all of it
+        int[] px = new int[W * H];
+        p.copyTo(px);
+        for (int y = 112; y < H; y++) for (int u = 0; u < W; u++) {
+            int from = Math.floorMod(Math.round(u + 1.6f * wave(y * 1.3f + t * 3)), W), up = Math.max(0, 111 - (y - 112) * 6);
+            p.mix(u, y, color(px[up * W + from] & 0xFFFFFF, 0x070A20, 0.42f + 0.02f * (y - 112)), 1);
+        }
+        for (int u = 0; u < W; u++) p.mix(u, 112, 0x05060F, 0.7f);
+    }
+
+    /** A black cat on the roof watches the moon. */
+    public static void nightCat(Paint p, float t) {
+        p.sky(0x060A24, 0x101B48, 0x25356E, 0x4A5590, 0x6A6AA0);
+        stars(p, t, 50, 90, 1500);
+        float meteor = loop(t / 6.5f) * 7;
+        if (meteor < 1) p.line(72 - 50 * meteor, 8 + 26 * meteor, 72 - 50 * meteor + 13, 8 + 26 * meteor - 7, 1.6f, 0.2f, 0xFFFFFF, wave(meteor * 3.1416f));
+        p.glow(40, 50, 52, 0xFFF0C0, 0.4f);
+        p.disc(40, 50, 27, 0xFFF3CF, 1);
+        p.disc(31, 42, 4.6f, 0xEEDDAE, 0.8f);
+        p.disc(52, 38, 3.4f, 0xEEDDAE, 0.7f);
+        p.disc(55, 60, 5.4f, 0xEEDDAE, 0.7f);
+        p.disc(28, 62, 2.6f, 0xEEDDAE, 0.7f);
+        for (int i = 0; i < 3; i++) {
+            float x = loop(random(i + 1560) + t * (0.008f + 0.006f * i)) * 130 - 25, y = 30 + i * 21;
+            for (int k = 0; k < 5; k++) p.oval(x + k * 5 - 10, y + (k % 2) * 1.4f, 7 - Math.abs(k - 2), 2.6f, 0, 0x8A92C4, 0.3f);
+        }
+        // roofs far away
+        hills(p, 0x1B2350, 1, x -> 101 - 8 * Math.max(0, 1 - Math.abs(loop(x / 22) - 0.5f) * 2.6f));
+        for (int i = 0; i < 9; i++) {
+            float x = 4 + i * 9 + 3 * random(i + 1580), on = random(i + 1590 + (int) (t * 0.2f + random(i))) > 0.3f ? 1 : 0.1f;
+            p.glow(x, 105, 4, 0xFFC45A, 0.35f * on);
+            p.disc(x, 105, 1, 0xFFE09A, on);
+        }
+        // the roof
+        for (int y = 104; y < H; y++) for (int x = 0; x < W; x++) {
+            float top = 108 + 0.16f * Math.abs(x - 34);
+            if (y < top) continue;
+            float v = (y - top) / 5, line = (float) Math.floor(v), u = loop(x / 8f + (line % 2) * 0.5f), low = v - line;
+            float round = (float) Math.sqrt(sq(u - 0.5f) * 3.4f + sq(low - 0.3f));
+            int c = color(0x2A2F62, 0x151937, clamp(low * 0.9f + 0.1f * line));
+            p.mix(x, y, color(c, 0x7C86C8, 0.55f * clamp(1 - Math.abs(round - 0.62f) * 9)), clamp(y - top + 1));
+        }
+        for (int s = 0; s < 6; s++) {
+            float k = loop(t * 0.13f + s / 6f);
+            p.disc(70 + 5 * wave(t * 0.7f + k * 5) - 9 * k, 94 - 46 * k, 2 + 6 * k, 0xA8AEDA, 0.32f * (1 - k) * step(0, 0.12f, k));
+        }
+        p.poly(0x12163A, 1, 65, 96, 76, 96, 76, 118, 65, 118);
+        p.poly(0x1F2554, 1, 63.5f, 93, 77.5f, 93, 77.5f, 97, 63.5f, 97);
+        // the cat: tail, body, head
+        int cat = 0x090A18;
+        float lx = 43, ly = 106, look = 2.2f * step(0.2f, 0.6f, wave(t * 0.5f)) - 2.2f * step(0.2f, 0.6f, -wave(t * 0.5f));
+        for (int k = 1; k <= 16; k++) {
+            float q = k / 16f, x = 43 + 15 * wave(q * 1.7f), y = 106 - 20 * q * q + 3 + 3 * wave(t * 1.6f - q * 3) * q;
+            x += 5 * q * q * wave(t * 1.6f - q * 2.2f);
+            p.line(lx, ly, x, y, 3.6f - 1.4f * q, cat, 1);
+            lx = x;
+            ly = y;
+        }
+        float breath = 0.4f * wave(t * 1.7f);
+        p.oval(33, 98, 8.4f + breath, 12, 0, cat, 1);
+        p.oval(35, 104, 11, 6.4f, 0, cat, 1);
+        for (int s = -1; s <= 1; s += 2) {
+            float x = 32 + look * 0.5f + s * 5.4f, tip = s * (1 + (loop(t / 2.9f + s * 0.2f) < 0.05f ? 1.6f : 0));
+            p.poly(cat, 1, x - 3.2f, 81, x + 3.2f, 81, x + tip, 72.6f);
+            p.poly(0x3A2A48, 1, x - 1.4f, 80, x + 1.4f, 80, x + tip * 0.8f, 75.4f);
+        }
+        p.oval(32 + look * 0.5f, 84.5f, 9, 7.4f, 0, cat, 1);
+        boolean blink = loop(t / 4.1f) < 0.045f;
+        for (int s = -1; s <= 1; s += 2) {
+            float x = 32 + look + s * 3.7f;
+            if (blink) p.line(x - 1.8f, 84.6f, x + 1.8f, 84.6f, 0.8f, 0x5A7A3A, 1);
+            else {
+                p.glow(x, 84, 6, 0xB8FF5A, 0.4f);
+                p.oval(x, 84, 2.2f, 2.5f, 0, 0xC8FF6A, 1);
+                p.oval(x + look * 0.25f, 84, 0.7f, 2.1f, 0, 0x0A0F08, 1);
+            }
+            for (int k = 0; k < 2; k++) p.line(32 + look + s * 3, 87.4f + k, 32 + look + s * 12, 86 + k * 2.6f, 0.35f, 0x9AA0C8, 0.7f);
+        }
+        p.disc(32 + look, 86.8f, 0.9f, 0xE88AA0, 1);
+    }
+
+    private static float sq(float v) {
+        return v * v;
+    }
+
+    /** City lights behind a window in the rain. */
+    public static void rain(Paint p, float t) {
+        float storm = loop(t / 9), flash = storm < 0.012f || storm > 0.03f && storm < 0.045f ? 1 : 0;
+        p.sky(color(0x070B1C, 0x8A9AD8, 0.6f * flash), color(0x101A36, 0x9AA8E0, 0.5f * flash), 0x2A2748, 0x3E2A44, 0x1A1426);
+        int[] c = {0xFF9A3C, 0xFF5A6E, 0x5AB8FF, 0xFFD27A, 0x7CF0C8, 0xFF7AD0};
+        for (int i = 0; i < 26; i++) {
+            float x = loop(random(i + 1700) + t * (i % 3 == 0 ? 0.02f : 0.002f) * (i % 2 == 0 ? 1 : -1)) * 100 - 10, y = 34 + 82 * random(i + 1730), r = 4 + 6.5f * random(i + 1760);
+            float on = 0.75f + 0.25f * wave(t * (0.4f + random(i)) + i);
+            p.disc(x, y, r, c[i % 6], 0.36f * on);
+            for (int v = floor(y - r - 1); v <= y + r + 1; v++) for (int u = floor(x - r - 1); u <= x + r + 1; u++) {
+                float d = (float) Math.hypot(u + 0.5f - x, v + 0.5f - y);
+                p.light(u, v, c[i % 6], 0.13f * on * clamp(1 - Math.abs(d - r + 0.8f)));
+            }
+        }
+        // small drops that stay
+        for (int i = 0; i < 120; i++) {
+            float x = random(i + 1800) * W, y = random(i + 1930) * H, r = 0.5f + 1.1f * random(i + 2060);
+            p.disc(x, y + 0.3f, r, 0x05070F, 0.42f);
+            p.light((int) (x - r * 0.3f), (int) (y - r * 0.4f), 0xDCE8FF, 0.55f);
+        }
+        // big ones that run down, stop, and run on
+        for (int i = 0; i < 9; i++) {
+            float at = t * (0.09f + 0.07f * random(i + 2200)) + random(i + 2220), k = loop(at);
+            int n = (int) Math.floor(at) * 13 + i;
+            float steps = k * 6, go = (float) Math.floor(steps) + step(0.45f, 1, loop(steps)), y = -8 + go / 6 * 150, x = 5 + 70 * random(n + 2240), r = 1.9f + 1.2f * random(n + 2260);
+            float lx = x + 1.6f * wave((y - 46) * 0.1f + n), ly = y - 46;
+            for (int s = 1; s <= 14; s++) {
+                float yy = y - 46 + s * 46 / 14f, xx = x + 1.6f * wave(yy * 0.1f + n);
+                p.line(lx, ly, xx, yy, r * 1.1f * s / 14, 0xBFD0F4, 0.17f * s / 14);
+                lx = xx;
+                ly = yy;
+            }
+            p.oval(lx, y, r, r * 1.45f, 0, 0x070A16, 0.6f);
+            p.oval(lx, y + r * 0.5f, r * 0.75f, r * 0.75f, 0, 0xFFC98A, 0.35f);
+            p.disc(lx - r * 0.35f, y - r * 0.6f, r * 0.34f, 0xFFFFFF, 0.95f);
+        }
+        // the frame of the window
+        p.line(40, 0, 40, H, 4, 0x15131F, 1);
+        p.line(0, 58, W, 58, 4, 0x15131F, 1);
+        p.line(38.4f, 0, 38.4f, H, 0.8f, 0x55527A, 1);
+        p.line(0, 56.4f, W, 56.4f, 0.8f, 0x55527A, 1);
+    }
+
+    /** A church window; the sun moves past behind it. */
+    public static void glass(Paint p, float t) {
+        int[] rose = {0xFFD23C, 0xE2304A, 0x2F6BE8, 0x8A3CE0, 0x23B07A, 0xFF8A2C}, cool = {0x1F56C8, 0x2B8FE0, 0x6A35C8, 0x1AA88A, 0xC22A52, 0xF0B43A};
+        float sun = loop(t * 0.055f) * 260 - 90;
+        p.shade((x, y) -> {
+            float dx = x - 40, dy = y - 40, d = (float) Math.hypot(dx, dy), a = (float) Math.toDegrees(Math.atan2(dy, dx)) + 360;
+            int c;
+            float lead;
+            if (d < 35.5f) {
+                // the rose: rings of petals
+                int ring = d < 6 ? 0 : d < 17 ? 1 : d < 28 ? 2 : 3, parts = new int[]{1, 8, 16, 24}[ring];
+                float low = new float[]{0, 6, 17, 28}[ring], top = new float[]{6, 17, 28, 35.5f}[ring], at = a * parts / 360 + (ring == 2 ? 0.5f : 0), off = Math.abs(loop(at) - 0.5f);
+                int n = (int) Math.floor(at) % parts, more = 0;
+                lead = Math.min(Math.min(d - low, top - d), ring == 0 ? 9 : (0.5f - off) * 6.2832f * d / parts);
+                if (ring > 0 && ring < 3) {
+                    // a round tip on every petal, and a drop of light in it
+                    float mid = (low + top) / 2, u = (off * 2) * (off * 2) * 5;
+                    lead = Math.min(lead, Math.abs(top - 1.6f - u - d) + 0.25f);
+                    if (d > top - 1.6f - u) more = 3;
+                    else if (Math.abs(d - mid) < 2.6f && off < 0.14f) more = 2;
+                }
+                c = rose[(ring * 2 + n % 2 * (ring + 1) + more) % 6];
+            } else {
+                // panes like diamonds around it and in the three windows below
+                float u = (x + y) / 9, v = (x - y) / 9 + 40, e = Math.min(Math.min(loop(u), 1 - loop(u)), Math.min(loop(v), 1 - loop(v))) * 6.4f;
+                int n = (int) Math.floor(u) * 7 + (int) Math.floor(v) * 3;
+                c = cool[Math.floorMod(n, 6)];
+                lead = e;
+                if (y > 78) {
+                    float cx = 13.5f + 26.5f * Math.min(2, (float) Math.floor(x / 26.7f)), px = Math.abs(x - cx), roof = 90 - (float) Math.sqrt(Math.max(0, 121 - px * px));
+                    float wall = Math.min(11 - px, y < 90 ? y - roof : 9);
+                    if (wall < 0) return color(0x120E16, 0x2E2734, noise(x * 0.4f, y * 0.4f));
+                    lead = Math.min(e, wall);
+                } else if (d < 38.5f) return color(0x1A141E, 0x40364A, 0.4f + 0.6f * noise(x * 0.5f, y * 0.5f));
+            }
+            float beam = (x + y * 0.55f - sun) / 26, sunny = (float) Math.exp(-beam * beam), grain = noise(x * 0.45f + 3, y * 0.45f), wobble = clouds(x * 0.11f, y * 0.11f + t * 0.05f, 2);
+            int lit = color(color(0x05040A, c, 0.42f + 0.3f * wobble + 0.55f * sunny), 0xFFFFFF, 0.1f * grain + 0.3f * sunny * grain);
+            return color(0x0A080D, lit, step(0.25f, 1.15f, lead));
+        });
+        for (int i = 0; i < 14; i++) {
+            float x = random(i + 2400) * W + 6 * wave(t * 0.3f + i), y = loop(random(i + 2420) - t * 0.018f) * H, d = (x + y * 0.55f - sun) / 26;
+            p.light((int) x, (int) y, 0xFFF4D0, 0.75f * (float) Math.exp(-d * d));
+        }
+    }
 }

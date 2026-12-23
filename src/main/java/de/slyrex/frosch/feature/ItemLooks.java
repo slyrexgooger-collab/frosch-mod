@@ -3,10 +3,14 @@ package de.slyrex.frosch.feature;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import de.slyrex.frosch.FroschConfig;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.phys.AABB;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -18,6 +22,10 @@ public final class ItemLooks {
         void frosch$setItem(Item item);
     }
 
+    private record Drop(Item item, boolean falls) {
+    }
+
+    private static final RenderStateDataKey<Drop> DROP = RenderStateDataKey.create(() -> "froschmod dropped item");
     private static Map<Item, FroschConfig.ItemLook> byItem;
 
     private ItemLooks() {
@@ -68,5 +76,40 @@ public final class ItemLooks {
         float s = l.hand / 100f;
         pose.scale(s, s, s);
         return true;
+    }
+
+    // ---------- lying on the ground ----------
+
+    /** Remembers which item it is and if it is falling right now. */
+    public static void remember(ItemEntity item, ItemEntityRenderState state) {
+        state.setData(DROP, new Drop(item.getItem().getItem(), !item.onGround() && !item.isInWater()));
+    }
+
+    /** Puts a dropped item flat on the ground, without floating and turning. While it falls it tumbles. */
+    public static void lay(PoseStack pose, ItemEntityRenderState s, AABB box) {
+        Drop d = s.getData(DROP);
+        // back to the place of the item: Minecraft has already lifted and turned it
+        pose.popPose();
+        pose.pushPose();
+        FroschConfig.ItemLook look = d == null ? null : get(d.item);
+        float size = look == null ? 1 : look.ground / 100f, thick = (float) box.getZsize();
+        // blocks stand on the ground, everything flat lies on its back
+        boolean thin = thick <= 0.0625f, flat = thin || thick < 0.4f * box.getYsize();
+        double low = flat ? box.minZ : box.minY, high = flat ? box.maxZ : box.maxY;
+        pose.rotate(Axis.YP.rotation(s.bobOffset * 7));
+        // Minecraft puts a stack of thin items around the middle
+        pose.translate(0, 0.006 - low * size + (thin ? 0.75 * thick * (s.count - 1) : 0), 0);
+        if (d != null && d.falls) tumble(pose, s, (float) (low + high) / 2 * size);
+        if (!flat) return;
+        pose.rotate(Axis.XP.rotationDegrees(-90));
+        pose.translate(0, -(box.minY + box.maxY) / 2 * size, 0);
+    }
+
+    /** Turns around a point this far above the ground. */
+    private static void tumble(PoseStack pose, ItemEntityRenderState s, float middle) {
+        pose.translate(0, middle + 0.12f, 0);
+        pose.rotate(Axis.XP.rotationDegrees(s.ageInTicks * 23));
+        pose.rotate(Axis.ZP.rotationDegrees(s.ageInTicks * 9 + s.bobOffset * 50));
+        pose.translate(0, -middle, 0);
     }
 }

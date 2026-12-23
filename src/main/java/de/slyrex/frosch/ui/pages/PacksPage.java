@@ -8,7 +8,6 @@ import de.slyrex.frosch.feature.PackBrowser;
 import de.slyrex.frosch.feature.ResourcePacks;
 import de.slyrex.frosch.feature.StarterPacks;
 import de.slyrex.frosch.feature.StarterPacks.Pack;
-import de.slyrex.frosch.feature.StarterPacks.Preset;
 import de.slyrex.frosch.ui.Anim;
 import de.slyrex.frosch.ui.Gfx;
 import de.slyrex.frosch.ui.Icon;
@@ -24,11 +23,21 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Starter packs (downloaded from Modrinth, they belong to their authors), ready-made looks and the pack search. */
+/** Hand-picked packs in groups (downloaded from Modrinth, they belong to their authors) and the pack search. */
 public class PacksPage extends Page {
     private static final Map<String, ItemStack> STACKS = new HashMap<>();
     private static final TextField SEARCH = new TextField("Search packs on Modrinth", 60).icon(Icon.SEARCH).enter(() -> search(false));
+    private static final StarterPacks.Group[] GROUPS = StarterPacks.Group.values();
+    private static final String[] TABS = new String[GROUPS.length + 1];
+    private static final int H = 46;
+    private static int tab;
     private static boolean searched;
+
+    static {
+        for (int i = 0; i < GROUPS.length; i++) TABS[i] = GROUPS[i].title;
+        TABS[GROUPS.length] = "Search";
+    }
+
     private final ItemStack painting = Icons.of(Items.PAINTING);
 
     private static void search(boolean popular) {
@@ -41,34 +50,42 @@ public class PacksPage extends Page {
     public int render(int y) {
         y = intro(y) + 8;
         if (ResourcePacks.pending() > 0) y = changes(y) + 8;
-        y = Ui.section(x1, y, w(), "Ready-made looks");
-        y = presets(x1, y, w()) + 4;
-        for (StarterPacks.Group group : StarterPacks.Group.values()) {
-            Gfx.small(Gfx.clipSmall(group.desc, w() - 14 - Gfx.widthBold(group.title)), x1 + 9 + Gfx.widthBold(group.title), y + 4, Gfx.DIM);
-            y = Ui.section(x1, y, w(), group.title);
-            for (Pack p : StarterPacks.PACKS) if (p.group() == group) y = pack(p, y);
-            y += 4;
+        y = Ui.tabs("packTabs", x1, y, w(), TABS, tab, i -> tab = i) + 2;
+        if (tab == GROUPS.length) return online(y);
+        Gfx.small(GROUPS[tab].desc, x1 + 2, y, Gfx.DIM);
+        y += 13;
+        int cols = w() >= 460 ? 2 : 1, i = 0;
+        float cw = (w() - 6 * (cols - 1)) / (float) cols, t = Anim.fresh("packList", TABS[tab], 0.35f);
+        for (Pack p : StarterPacks.PACKS) {
+            if (p.group() != GROUPS[tab]) continue;
+            int cy = y + i / cols * (H + 6);
+            if (Ui.visible(cy, cy + H)) {
+                float old = Gfx.fade(Anim.wave(t, i % cols + i / cols));
+                pack(p, x1 + i % cols * (cw + 6), cy, cw);
+                Gfx.unfade(old);
+            }
+            i++;
         }
-        return online(y);
+        return y + (i + cols - 1) / cols * (H + 6);
     }
 
     private int intro(int y) {
-        int h = 40, installed = StarterPacks.installedCount(), all = StarterPacks.PACKS.size();
+        int h = 40, installed = StarterPacks.installedCount(), missing = StarterPacks.missing();
         Ui.card(x1, y, x2, y + h);
         int bx = x2 - 74;
         Ui.button(bx, y + 11, 66, 18, Icon.FOLDER, "Folder", () -> Blaze3D.openPath(mc().getResourcePackDirectory()));
-        if (installed < all && !StarterPacks.busy()) {
-            bx -= 84;
-            Ui.primary(bx, y + 11, 78, 18, Icon.DOWNLOAD, "Install all", StarterPacks::installAll);
+        if (missing > 0 && !StarterPacks.busy()) {
+            bx -= 124;
+            Ui.primary(bx, y + 11, 118, 18, Icon.DOWNLOAD, "Get " + missing + " starter packs", StarterPacks::installAll);
+            Ui.tip(bx, y + 11, bx + 118, y + 29, "The most useful packs. They are only downloaded, you turn them on yourself.");
         }
         float room = bx - x1 - 18;
-        Gfx.bold(Gfx.clipBold("Starter packs for " + Modrinth.GAME_VERSION, room), x1 + 10, y + 7, Gfx.TEXT);
+        Gfx.bold(Gfx.clipBold(StarterPacks.PACKS.size() + " picked packs for " + Modrinth.GAME_VERSION, room), x1 + 10, y + 7, Gfx.TEXT);
         if (StarterPacks.busy()) {
             Gfx.small(Gfx.clipSmall(StarterPacks.activity(), room), x1 + 10, y + 20, Gfx.ACCENT);
             Ui.progress(x1 + 10, y + 31, room, StarterPacks.activityProgress());
         } else {
-            String state = installed == all ? "All " + all + " are installed" : installed + " of " + all + " installed";
-            Gfx.small(Gfx.clipSmall(state + ". They belong to their authors.", room), x1 + 10, y + 22, Gfx.MUTED);
+            Gfx.small(Gfx.clipSmall(installed + " installed. They come from Modrinth and belong to their authors.", room), x1 + 10, y + 22, Gfx.MUTED);
         }
         return y + h;
     }
@@ -82,83 +99,42 @@ public class PacksPage extends Page {
         return y + 24;
     }
 
-    /** The looks as cards; also on the start page. Returns the y below them. */
-    static int presets(int x, int y, int w) {
-        List<Preset> list = StarterPacks.PRESETS;
-        int cols = w >= 420 ? 4 : 2, gap = 6, h = 46;
-        float cw = (w - gap * (cols - 1)) / (float) cols;
-        for (int i = 0; i < list.size(); i++) {
-            float px = x + i % cols * (cw + gap);
-            int py = y + i / cols * (h + gap);
-            if (Ui.visible(py, py + h)) preset(list.get(i), px, py, cw, h);
-        }
-        return y + (list.size() + cols - 1) / cols * (h + gap);
+    static ItemStack stack(Pack p) {
+        return STACKS.computeIfAbsent(p.id(), k -> p.stack());
     }
 
-    private static void preset(Preset p, float x, int y, float w, int h) {
-        boolean loading = false, off = false;
-        for (String id : p.packs()) {
-            Pack pack = StarterPacks.byId(id);
-            if (pack == null) continue;
-            loading |= StarterPacks.status(pack).busy;
-            String file = StarterPacks.file(pack);
-            off |= file != null && !ResourcePacks.shown(file) && !StarterPacks.unusable(pack);
-        }
-        // packs can also be turned off in Minecraft's own menu
-        boolean active = p.id().equals(FroschConfig.get().lookPreset) && (loading || !off);
-        long id = Anim.id("preset" + p.id());
-        float a = Ui.surface(id, x, y, x + w, y + h, 8, active), grow = Anim.spring(id + 5, a > 0.5f ? 1.2f : 1, 420, 15);
-        Gfx.round(x + 7, y + 7, x + 29, y + 29, 6, Gfx.WELL);
-        float size = 16 * grow;
-        Gfx.item(STACKS.computeIfAbsent(p.id(), k -> p.stack()), x + 18 - size / 2, y + 18 - size / 2, size);
-        Gfx.bold(Gfx.clipBold(p.name(), w - 42), x + 35, y + 9, Gfx.TEXT);
-        Gfx.small(Gfx.clipSmall(p.packs().isEmpty() ? "your own packs" : p.packs().size() + " packs", w - 42), x + 35, y + 20, Gfx.MUTED);
-        if (active && loading) {
-            Ui.spinner(x + 12, y + 37, 3);
-            Gfx.small("Installing", x + 20, y + 34, Gfx.ACCENT);
-        } else if (active) {
-            Icon.CHECK.draw(x + 12, y + 37, 8, Gfx.ACCENT);
-            Gfx.small("In use", x + 19, y + 34, Gfx.ACCENT);
-        } else Gfx.small("Use this look", x + 8, y + 34, Gfx.lerpColor(Gfx.DIM, Gfx.ACCENT, a));
-        Ui.tip(x, y, x + w, y + h, p.desc());
-        Ui.hit(x, y, x + w, y + h, () -> StarterPacks.apply(p));
-    }
-
-    private int pack(Pack p, int y) {
-        int h = 34;
-        if (!Ui.visible(y, y + h)) return y + h + 4;
-        Ui.surface(Anim.id("pack" + p.id()), x1, y, x2, y + h, 7, false);
-        Identifier icon = StarterPacks.icon(p);
-        if (icon != null) Gfx.image(icon, x1 + 5, y + 5, 24, 24, 0, 0, 1, 1, 1, 1, 0xFFFFFFFF);
-        else {
-            Gfx.round(x1 + 5, y + 5, x1 + 29, y + 29, 5, Gfx.WELL);
-            Gfx.item(STACKS.computeIfAbsent(p.id(), k -> p.stack()), x1 + 9, y + 9, 16);
-        }
+    private void pack(Pack p, float x, int y, float w) {
         StarterPacks.Status st = StarterPacks.status(p);
         String file = StarterPacks.file(p);
         boolean broken = file != null && StarterPacks.unusable(p) && !ResourcePacks.shown(file);
-        int tx = x1 + 37, room = x2 - (file != null && !broken ? 48 : 96) - tx;
-        String title = Gfx.clipBold(p.title(), room);
-        Gfx.bold(title, tx, y + 8, Gfx.TEXT);
-        float dx = tx + Gfx.widthBold(title) + 7;
-        if (tx + room - dx > 40) Gfx.small(Gfx.clipSmall(p.desc(), tx + room - dx), dx, y + 9, Gfx.DIM);
-
+        if (file != null && !broken) {
+            boolean on = ResourcePacks.shown(file);
+            Ui.hit(x, y, x + w, y + H, () -> ResourcePacks.queue(file, !on));
+        }
+        card(p.id(), StarterPacks.icon(p), stack(p), p.title(), p.author(), StarterPacks.downloads(p), p.desc(), p.url(), x, y, w);
+        int bx = Math.round(x + w - 76), by = y + 14;
         if (broken) {
             // Minecraft cannot read the info file of this pack, so the mod does not turn it on
-            Gfx.smallRight("Broken pack", x2 - 12, y + 14, Gfx.RED);
-            Ui.tip(x1, y, x2, y + h, "Minecraft " + Modrinth.GAME_VERSION + " cannot read this pack, so it stays off. Its author may fix it in an update.");
-        } else if (file != null) {
-            boolean on = ResourcePacks.shown(file);
-            Ui.switchAt(Anim.id("packSwitch" + p.id()), x2 - 34, y + 11, on);
-            Ui.hit(x1, y, x2, y + h, () -> {
-                ResourcePacks.queue(file, !on);
-                FroschConfig.get().lookPreset = "";
-                FroschConfig.save();
-            });
-        } else if (st.busy) Ui.busyButton(x2 - 90, y + 8, 82, 18, st.text, st.progress);
-        else Ui.button(x2 - 90, y + 8, 82, 18, Icon.DOWNLOAD, st.failed ? "Try again" : "Install", () -> StarterPacks.install(p, true));
-        link("by " + p.author(), tx, y + 20, room, p.url());
-        return y + h + 4;
+            Gfx.smallRight("Broken pack", x + w - 10, by + 6, Gfx.RED);
+            Ui.tip(x, y, x + w, y + H, "Minecraft " + Modrinth.GAME_VERSION + " cannot read this pack, so it stays off. Its author may fix it in an update.");
+        } else if (file != null) Ui.switchAt(Anim.id("packSwitch" + p.id()), x + w - 32, y + 17, ResourcePacks.shown(file));
+        else if (st.busy) Ui.busyButton(bx, by, 70, 18, st.progress > 0 ? Math.round(st.progress * 100) + " %" : "Waiting", st.progress);
+        else Ui.button(bx, by, 70, 18, Icon.DOWNLOAD, st.failed ? "Again" : "Get it", () -> StarterPacks.install(p, true));
+    }
+
+    /** Picture, name, author and what a pack does. */
+    private void card(String id, Identifier icon, ItemStack stack, String title, String author, long downloads, String about, String url, float x, int y, float w) {
+        Ui.surface(Anim.id("pack" + id), x, y, x + w, y + H, 7, false);
+        Gfx.round(x + 6, y + 6, x + 40, y + 40, 6, Gfx.WELL);
+        if (icon != null) Gfx.image(icon, x + 6, y + 6, 34, 34, 0, 0, 1, 1, 1, 1, 0xFFFFFFFF);
+        else Gfx.item(stack, x + 15, y + 15, 16);
+        float tx = x + 47, room = w - 47 - 80;
+        Gfx.bold(Gfx.clipBold(title, room), tx, y + 7, Gfx.TEXT);
+        String from = "by " + author;
+        if (downloads >= 0) from += ", " + Money.fmt(downloads).replace("$", "") + " downloads";
+        Gfx.small(Gfx.clipSmall(about, room), tx, y + 31, Gfx.DIM);
+        if (Gfx.smallWidth(about) > room) Ui.tip(tx, y + 28, tx + room, y + H, about);
+        link(from, tx, y + 17, room, url);
     }
 
     /** Author with a link to Modrinth. */
@@ -175,7 +151,6 @@ public class PacksPage extends Page {
     // ---------- search on Modrinth ----------
 
     private int online(int y) {
-        y = Ui.section(x1, y + 2, w(), "More from Modrinth");
         SEARCH.draw(x1, y, w() - 158);
         Ui.primary(x2 - 152, y, 60, 18, "Search", () -> search(false));
         Ui.button(x2 - 88, y, 88, 18, Icon.SWORD, "Popular PvP", () -> search(true));
@@ -186,31 +161,19 @@ public class PacksPage extends Page {
             Gfx.small(Gfx.clipSmall(info, w() - 18), x1 + (PackBrowser.loading ? 15 : 2), y + 2, Gfx.DIM);
             y += 14;
         }
-        int cols = w() >= 460 ? 2 : 1, h = 46;
+        int cols = w() >= 460 ? 2 : 1, h = H;
         float tw = (w() - 6 * (cols - 1)) / (float) cols;
         List<PackBrowser.Hit> results = PackBrowser.RESULTS;
         for (int i = 0; i < results.size(); i++) {
             float x = x1 + i % cols * (tw + 6);
             int ty = y + 4 + i / cols * (h + 6);
-            if (Ui.visible(ty, ty + h)) result(results.get(i), x, ty, tw, h);
+            if (Ui.visible(ty, ty + h)) result(results.get(i), x, ty, tw);
         }
         return y + 4 + (results.size() + cols - 1) / cols * (h + 6);
     }
 
-    private void result(PackBrowser.Hit hit, float x, int y, float w, int h) {
-        String url = "https://modrinth.com/resourcepack/" + hit.slug;
-        Ui.surface(Anim.id("hit" + hit.slug), x, y, x + w, y + h, 7, false);
-        if (hit.icon != null) Gfx.image(hit.icon, x + 6, y + 6, 34, 34, 0, 0, 1, 1, 1, 1, 0xFFFFFFFF);
-        else {
-            Gfx.round(x + 6, y + 6, x + 40, y + 40, 6, Gfx.WELL);
-            Gfx.item(painting, x + 15, y + 15, 16);
-        }
-        float tx = x + 47, room = w - 47 - 80;
-        Gfx.bold(Gfx.clipBold(hit.title, room), tx, y + 7, Gfx.TEXT);
-        link("by " + hit.author + ", " + Money.fmt(hit.downloads).replace("$", "") + " downloads", tx, y + 17, room, url);
-        Gfx.small(Gfx.clipSmall(hit.description, room), tx, y + 31, Gfx.DIM);
-        Ui.tip(tx, y + 28, tx + room, y + h, hit.description);
-
+    private void result(PackBrowser.Hit hit, float x, int y, float w) {
+        card(hit.slug, hit.icon, painting, hit.title, hit.author, hit.downloads, hit.description, "https://modrinth.com/resourcepack/" + hit.slug, x, y, w);
         int bx = Math.round(x + w - 76), by = y + 14, bw = 70;
         if (hit.file != null) {
             boolean on = ResourcePacks.shown(hit.file);

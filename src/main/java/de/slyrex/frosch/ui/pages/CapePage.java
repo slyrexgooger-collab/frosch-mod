@@ -22,7 +22,8 @@ import java.util.List;
 
 /** Capes: the worn one on the player's own figure, and all of them to pick from. */
 public class CapePage extends Page {
-    private static final String[] GROUPS = {"New", "Frosch", "Crew", "Own picture"};
+    private static final String[] GROUPS = {"New", "Scenes", "Frosch", "Crew", "Own"};
+    private static final int OWN = 4;
     private static int group;
     private final Scroll scroll = new Scroll();
     private List<Cape.Style> own = List.of();
@@ -42,11 +43,12 @@ public class CapePage extends Page {
             group = i;
             scroll.top();
         });
-        if (group == 3) top = ownTools(x, top, w);
+        if (group == OWN) top = ownTools(x, top, w);
         List<Cape.Style> list = switch (group) {
             case 0 -> Cape.NEW;
-            case 1 -> Cape.FROSCH;
-            case 2 -> Cape.CREW;
+            case 1 -> Cape.SCENES;
+            case 2 -> Cape.FROSCH;
+            case 3 -> Cape.CREW;
             default -> own();
         };
         int start = scroll.begin(x - 3, top - 3, x2 + 1, bottom), end = tiles(list, x, start + 3, w - 5);
@@ -171,7 +173,7 @@ public class CapePage extends Page {
             String error = Cape.add(f);
             Ui.note(error == null ? "New cape" : error);
         }
-        group = 3;
+        group = OWN;
         looked = 0;
         return true;
     }
