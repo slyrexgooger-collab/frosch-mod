@@ -1,0 +1,331 @@
+Absol.zip	optifine/sky/world0/sky1.properties	38985dafcefa4672.properties
+Absol.zip	optifine/sky/world0/sky_absol.png	c3ea9270b1746533.jpg
+azell purple.zip	optifine/sky/world0/cloud1.png	60a2030598b8433b.jpg
+azell purple.zip	optifine/sky/world0/cloud2.png	6a5fa74e2339f0b8.jpg
+azell purple.zip	optifine/sky/world0/sky1.properties	f1fe0e5874954cde.properties
+azell purple.zip	optifine/sky/world0/sky2.properties	46ec32b9a3905f6a.properties
+azell purple.zip	optifine/sky/world0/sky3.properties	e77c38bd44ad9d87.properties
+azell purple.zip	optifine/sky/world0/sky6.properties	fdecc4efe60fdc6a.properties
+azell purple.zip	optifine/sky/world0/sky7.properties	f8ee24cd46b8ec74.properties
+azell purple.zip	optifine/sky/world0/sky8.properties	2706b1df6526b7c8.properties
+azell purple.zip	optifine/sky/world0/sky_sunflare.png	d9b96b8a2af3a87c.png
+azell purple.zip	optifine/sky/world0/starfield01.png	e301ff0312078454.jpg
+azell purple.zip	optifine/sky/world0/starfield02.png	e301ff0312078454.jpg
+azell purple.zip	optifine/sky/world0/starfield03.png	5303a9f27e2dc006.jpg
+Blossom.zip	optifine/sky/world0/cloud1.png	8e145bdeccf266ec.jpg
+Blossom.zip	optifine/sky/world0/cloud2.png	2dbaae28d32bdd19.jpg
+Blossom.zip	optifine/sky/world0/sky1.properties	310c2043b7c8f477.properties
+Blossom.zip	optifine/sky/world0/sky2.properties	7c616729ed245e27.properties
+Blossom.zip	optifine/sky/world0/sky3.properties	3140830ccd471421.properties
+Blossom.zip	optifine/sky/world0/sky4.properties	0394538963e3092d.properties
+Blossom.zip	optifine/sky/world0/sky5.properties	3b365eca78cfa0d3.properties
+Blossom.zip	optifine/sky/world0/sky6.properties	2251b41c4cbd4ffa.properties
+Blossom.zip	optifine/sky/world0/sky7.properties	db4486b8d7a2dcde.properties
+Blossom.zip	optifine/sky/world0/sky8.properties	97cbda01a0f8ee04.properties
+Blossom.zip	optifine/sky/world0/starfield03.png	56b4cd61f462081d.jpg
+Blue Desert.zip	optifine/sky/world0/sky1.properties	6aa4f80101df3652.properties
+Blue Desert.zip	optifine/sky/world0/sky_blue_desert.png	4ca30779a265242a.jpg
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/cloud/atmosphere.png	612a2afee1f2c891.png
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/cloud/horizon.png	b9f4831c561f6e5c.png
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/cloud/sunrise.png	a374a17c0b30c253.png
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/cloud/sunset.png	2d81f1ce8d9dea13.png
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/cloud1.png	804306d9c3ff9766.jpg
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/cloud2.png	bf4e68144826ee50.jpg
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/night/aurora.png	ae54e4d54daafd89.png
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/night/depth.png	352a6731d7fb50ad.png
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/night/galaxies.png	a9fb1e7100705536.png
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/night/stars.png	a0247090d0878d03.jpg
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky1.properties	44e9636512c7e850.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky10.properties	df817ec8a844b5fb.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky11.properties	1d96b6ec07830739.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky12.properties	52357b7d410c3b9a.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky14.properties	52357b7d410c3b9a.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky18.properties	f8423f1af90fdb9a.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky19.properties	73944989caa1da95.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky2.properties	56b6f003b4c53faf.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky20.properties	52df1251e2f43f62.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky21.properties	eac80aa6b5c9d28d.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky22.properties	7e08620cfc4e4a46.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky23.properties	dc0f998744fe4e92.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky24.properties	e081e466175202b0.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky25.properties	6f68d29ba87c9ac6.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky26.properties	57872cfb9f6e39b7.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky27.properties	27f5415692825e46.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky28.properties	206d865c828fefd1.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky29.properties	4280e6a0c0ef714e.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky3.properties	6231f9fc62617303.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky30.properties	8e60c9d827707b51.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky31.properties	47d6a7bb2f755f0d.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky32.properties	150b5fdb36e1fea3.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky33.properties	44e9636512c7e850.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky34.properties	56b6f003b4c53faf.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky35.properties	a54b34b06d7798c2.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky36.properties	ca62c034499132dd.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky37.properties	d2a587c151df7f77.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky38.properties	283a4904653208fa.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky39.properties	8f0bfed6d3f52e84.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky4.properties	ca62c034499132dd.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky40.properties	e2f5ed040e314bbc.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky5.properties	d2a587c151df7f77.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky6.properties	283a4904653208fa.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky7.properties	8f0bfed6d3f52e84.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky8.properties	e2f5ed040e314bbc.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky9.properties	3fa6c2b8f9ad6b59.properties
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky_shootingstar.png	fcc7ac8e7d0b3170.png
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky_shootingstar2.png	2de7cad637ee9d70.png
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky_shootingstar3.png	f0c73a0c93e65943.png
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky_shootingstar4.png	bfcfa22814a706b2.png
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky_shootingstar5.png	4241b54ff5e9c746.png
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky_shootingstar6.png	427d4659b4b5743b.png
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/sky_sunflare.png	d9b96b8a2af3a87c.png
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/starfield01.png	595e298a5fc2a0c9.jpg
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/starfield02.png	72e126cf0ada7a5e.jpg
+bThe6Legend327 16x 6REVAMP.zip	optifine/sky/world0/starfield03.png	c93b46d57dc310bd.jpg
+Burj Al Arab.zip	optifine/sky/world0/sky1.properties	c7c8ddd5db878f2e.properties
+Burj Al Arab.zip	optifine/sky/world0/sky_burj_al_arab.png	6877198a4841c500.jpg
+Cloudy Sea.zip	optifine/sky/world0/sky1.properties	36b9be70bc2e186b.properties
+Cloudy Sea.zip	optifine/sky/world0/sky_cloudy_sea.png	15d2df044b99cffc.jpg
+Dark Forest.zip	optifine/sky/world0/sky1.properties	e707fe8799fcda35.properties
+Dark Forest.zip	optifine/sky/world0/sky_dark_forest.png	c9e94983211f6d2c.jpg
+Darkness.zip	optifine/sky/world0/sky1.properties	bce2f94f0a107727.properties
+Darkness.zip	optifine/sky/world0/sky_darkness.png	21d342d4da6fbffe.jpg
+DEFCON Top.zip	optifine/sky/world0/cloud1.png	fc88b225f2e4d0b4.jpg
+DEFCON Top.zip	optifine/sky/world0/cloud2.png	fc88b225f2e4d0b4.jpg
+DEFCON Top.zip	optifine/sky/world0/sky1.properties	dfa47f26f9c165e6.properties
+DEFCON Top.zip	optifine/sky/world0/sky2.properties	7c616729ed245e27.properties
+DEFCON Top.zip	optifine/sky/world0/sky3.properties	566ff8292ab9456e.properties
+DEFCON Top.zip	optifine/sky/world0/sky4.properties	e21874b49976f06c.properties
+DEFCON Top.zip	optifine/sky/world0/sky5.properties	02a4118c40271bb9.properties
+DEFCON Top.zip	optifine/sky/world0/sky6.properties	bffdeb50c09d4231.properties
+DEFCON Top.zip	optifine/sky/world0/sky7.properties	db4486b8d7a2dcde.properties
+DEFCON Top.zip	optifine/sky/world0/sky8.properties	97cbda01a0f8ee04.properties
+DEFCON Top.zip	optifine/sky/world0/sky_sunflare.png	d9b96b8a2af3a87c.png
+DEFCON Top.zip	optifine/sky/world0/starfield01.png	595e298a5fc2a0c9.jpg
+DEFCON Top.zip	optifine/sky/world0/starfield03.png	5bb295b89e23e309.jpg
+DRAC0Qs sky v2.zip	optifine/sky/world0/sky8.properties	97cbda01a0f8ee04.properties
+DRAC0Qs sky v2.zip	optifine/sky/world0/sky5.properties	76b4d2f291ec673c.properties
+DRAC0Qs sky v2.zip	optifine/sky/world0/cloud2.png	37aa8932e6a16f0a.jpg
+DRAC0Qs sky v2.zip	optifine/sky/world0/sky2.properties	d0ac6fb43dda190d.properties
+DRAC0Qs sky v2.zip	optifine/sky/world0/cloud1.png	41809db12a5c4ad3.jpg
+DRAC0Qs sky v2.zip	optifine/sky/world0/sky7.properties	db4486b8d7a2dcde.properties
+DRAC0Qs sky v2.zip	optifine/sky/world0/sky4.properties	e21874b49976f06c.properties
+DRAC0Qs sky v2.zip	optifine/sky/world0/sky1.properties	ee7138c0ddaf3ecb.properties
+DRAC0Qs sky v2.zip	optifine/sky/world0/starfield03.png	3a6d03a613b1f939.jpg
+DRAC0Qs sky v2.zip	optifine/sky/world0/starfield01.png	595e298a5fc2a0c9.jpg
+DRAC0Qs sky v2.zip	optifine/sky/world0/sky6.properties	5c7173e766a426bc.properties
+DRAC0Qs sky v2.zip	optifine/sky/world0/sky3.properties	3140830ccd471421.properties
+DRAC0Qs sky v2.zip	optifine/sky/world0/sky_sunflare.png	3bb71ec7060ea190.png
+Fairyland.zip	optifine/sky/world0/sky1.properties	1a5e96ec31b42b3f.properties
+Fairyland.zip	optifine/sky/world0/sky_fairyland.png	6cf74517b2920d70.jpg
+Forchid.zip	optifine/sky/world0/cloud1.png	1b04ddbefe8b5098.jpg
+Forchid.zip	optifine/sky/world0/cloud2.png	175d1d77e112cd72.jpg
+Forchid.zip	optifine/sky/world0/sky1.properties	dfa47f26f9c165e6.properties
+Forchid.zip	optifine/sky/world0/sky2.properties	7c616729ed245e27.properties
+Forchid.zip	optifine/sky/world0/sky3.properties	566ff8292ab9456e.properties
+Forchid.zip	optifine/sky/world0/sky4.properties	e21874b49976f06c.properties
+Forchid.zip	optifine/sky/world0/sky5.properties	02a4118c40271bb9.properties
+Forchid.zip	optifine/sky/world0/sky6.properties	038c39cc43f4abaf.properties
+Forchid.zip	optifine/sky/world0/sky7.properties	db4486b8d7a2dcde.properties
+Forchid.zip	optifine/sky/world0/sky8.properties	97cbda01a0f8ee04.properties
+Forchid.zip	optifine/sky/world0/sky_sunflare.png	d9b96b8a2af3a87c.png
+Forchid.zip	optifine/sky/world0/starfield03.png	e301ff0312078454.jpg
+Green Polar Lights.zip	optifine/sky/world0/sky1.properties	d3b760ac7527821a.properties
+Green Polar Lights.zip	optifine/sky/world0/sky_green_polar_lights.png	1e832e4e8caf2639.jpg
+Kesu Main.zip	optifine/sky/world0/cloud1.png	804306d9c3ff9766.jpg
+Kesu Main.zip	optifine/sky/world0/cloud2.png	bf4e68144826ee50.jpg
+Kesu Main.zip	optifine/sky/world0/sky1.properties	44e9636512c7e850.properties
+Kesu Main.zip	optifine/sky/world0/sky10.properties	df817ec8a844b5fb.properties
+Kesu Main.zip	optifine/sky/world0/sky11.properties	1d96b6ec07830739.properties
+Kesu Main.zip	optifine/sky/world0/sky12.properties	52357b7d410c3b9a.properties
+Kesu Main.zip	optifine/sky/world0/sky14.properties	52357b7d410c3b9a.properties
+Kesu Main.zip	optifine/sky/world0/sky18.properties	f8423f1af90fdb9a.properties
+Kesu Main.zip	optifine/sky/world0/sky19.properties	73944989caa1da95.properties
+Kesu Main.zip	optifine/sky/world0/sky2.properties	56b6f003b4c53faf.properties
+Kesu Main.zip	optifine/sky/world0/sky20.properties	52df1251e2f43f62.properties
+Kesu Main.zip	optifine/sky/world0/sky21.properties	eac80aa6b5c9d28d.properties
+Kesu Main.zip	optifine/sky/world0/sky22.properties	7e08620cfc4e4a46.properties
+Kesu Main.zip	optifine/sky/world0/sky23.properties	dc0f998744fe4e92.properties
+Kesu Main.zip	optifine/sky/world0/sky24.properties	e081e466175202b0.properties
+Kesu Main.zip	optifine/sky/world0/sky25.properties	6f68d29ba87c9ac6.properties
+Kesu Main.zip	optifine/sky/world0/sky26.properties	57872cfb9f6e39b7.properties
+Kesu Main.zip	optifine/sky/world0/sky27.properties	27f5415692825e46.properties
+Kesu Main.zip	optifine/sky/world0/sky28.properties	206d865c828fefd1.properties
+Kesu Main.zip	optifine/sky/world0/sky29.properties	4280e6a0c0ef714e.properties
+Kesu Main.zip	optifine/sky/world0/sky3.properties	6231f9fc62617303.properties
+Kesu Main.zip	optifine/sky/world0/sky30.properties	8e60c9d827707b51.properties
+Kesu Main.zip	optifine/sky/world0/sky31.properties	47d6a7bb2f755f0d.properties
+Kesu Main.zip	optifine/sky/world0/sky32.properties	150b5fdb36e1fea3.properties
+Kesu Main.zip	optifine/sky/world0/sky33.properties	44e9636512c7e850.properties
+Kesu Main.zip	optifine/sky/world0/sky34.properties	56b6f003b4c53faf.properties
+Kesu Main.zip	optifine/sky/world0/sky35.properties	a54b34b06d7798c2.properties
+Kesu Main.zip	optifine/sky/world0/sky36.properties	ca62c034499132dd.properties
+Kesu Main.zip	optifine/sky/world0/sky37.properties	d2a587c151df7f77.properties
+Kesu Main.zip	optifine/sky/world0/sky38.properties	283a4904653208fa.properties
+Kesu Main.zip	optifine/sky/world0/sky39.properties	8f0bfed6d3f52e84.properties
+Kesu Main.zip	optifine/sky/world0/sky4.properties	ca62c034499132dd.properties
+Kesu Main.zip	optifine/sky/world0/sky40.properties	e2f5ed040e314bbc.properties
+Kesu Main.zip	optifine/sky/world0/sky5.properties	d2a587c151df7f77.properties
+Kesu Main.zip	optifine/sky/world0/sky6.properties	283a4904653208fa.properties
+Kesu Main.zip	optifine/sky/world0/sky7.properties	8f0bfed6d3f52e84.properties
+Kesu Main.zip	optifine/sky/world0/sky8.properties	e2f5ed040e314bbc.properties
+Kesu Main.zip	optifine/sky/world0/sky9.properties	3fa6c2b8f9ad6b59.properties
+Kesu Main.zip	optifine/sky/world0/sky_shootingstar.png	fcc7ac8e7d0b3170.png
+Kesu Main.zip	optifine/sky/world0/sky_shootingstar2.png	2de7cad637ee9d70.png
+Kesu Main.zip	optifine/sky/world0/sky_shootingstar3.png	f0c73a0c93e65943.png
+Kesu Main.zip	optifine/sky/world0/sky_shootingstar4.png	bfcfa22814a706b2.png
+Kesu Main.zip	optifine/sky/world0/sky_shootingstar5.png	4241b54ff5e9c746.png
+Kesu Main.zip	optifine/sky/world0/sky_shootingstar6.png	427d4659b4b5743b.png
+Kesu Main.zip	optifine/sky/world0/sky_sunflare.png	d9b96b8a2af3a87c.png
+Kesu Main.zip	optifine/sky/world0/starfield01.png	595e298a5fc2a0c9.jpg
+Kesu Main.zip	optifine/sky/world0/starfield02.png	72e126cf0ada7a5e.jpg
+Kesu Main.zip	optifine/sky/world0/starfield03.png	280acf9e1c8e46da.jpg
+Kesu Main.zip	optifine/sky/world0/cloud/atmosphere.png	612a2afee1f2c891.png
+Kesu Main.zip	optifine/sky/world0/cloud/horizon.png	b9f4831c561f6e5c.png
+Kesu Main.zip	optifine/sky/world0/cloud/sunrise.png	a374a17c0b30c253.png
+Kesu Main.zip	optifine/sky/world0/cloud/sunset.png	2d81f1ce8d9dea13.png
+Kesu Main.zip	optifine/sky/world0/night/aurora.png	ae54e4d54daafd89.png
+Kesu Main.zip	optifine/sky/world0/night/base.png	886f00beb531edbc.jpg
+Kesu Main.zip	optifine/sky/world0/night/depth.png	352a6731d7fb50ad.png
+Kesu Main.zip	optifine/sky/world0/night/galaxies.png	a9fb1e7100705536.png
+Kesu Main.zip	optifine/sky/world0/night/galaxies_purple.png	71b3df56a51a12e0.png
+Kesu Main.zip	optifine/sky/world0/night/horizon.png	bc85209e11e80656.png
+Kesu Main.zip	optifine/sky/world0/night/stars.png	a0247090d0878d03.jpg
+Kesu Main.zip	optifine/sky/world0/sun/sun_backing.png	f512d60aaf209863.png
+Kesu Main.zip	optifine/sky/world0/sun/sun_backing_2.png	53a69d7c6cfd69a9.png
+Pokemon Blue.zip	optifine/sky/world0/sky1.properties	6f9143a236b05d5a.properties
+Pokemon Blue.zip	optifine/sky/world0/sky2.properties	f5e4d77591359fe6.properties
+Pokemon Blue.zip	optifine/sky/world0/sky3.properties	6093953a1b7ddc51.properties
+Pokemon Blue.zip	optifine/sky/world0/sky4.properties	a510b154398dc9d4.properties
+Pokemon Blue.zip	optifine/sky/world0/skybox.png	4b42c36978bc49db.jpg
+Pokemon Blue.zip	optifine/sky/world0/skybox2.png	ca1be1667afdf2c2.jpg
+Pokemon Blue.zip	optifine/sky/world0/skyboxtest.png	7cc30c2e8186a6b3.jpg
+Pokemon Blue.zip	optifine/sky/world0/starfield.png	8c001bcd6f6b06ab.jpg
+Purple Mountains.zip	optifine/sky/world0/sky1.properties	e5140de22211c3d3.properties
+Purple Mountains.zip	optifine/sky/world0/sky_purple_mountains.png	364231ca39aa44a9.jpg
+Red Synthwave.zip	optifine/sky/world0/sky1.properties	181bea374a2b700f.properties
+Red Synthwave.zip	optifine/sky/world0/sky_red_synthwave.png	7ddc87fe8c88a80e.jpg
+Rulers.zip	optifine/sky/world0/sky_sunflare.png	3bb71ec7060ea190.png
+Rulers.zip	optifine/sky/world0/cloud1.png	f46bc45f6af48cf3.jpg
+Rulers.zip	optifine/sky/world0/sky5.properties	76b4d2f291ec673c.properties
+Rulers.zip	optifine/sky/world0/cloud2.png	f46bc45f6af48cf3.jpg
+Rulers.zip	optifine/sky/world0/starfield01.png	595e298a5fc2a0c9.jpg
+Rulers.zip	optifine/sky/world0/starfield03.png	f46bc45f6af48cf3.jpg
+Rulers.zip	optifine/sky/world0/sky2.properties	d0ac6fb43dda190d.properties
+Rulers.zip	optifine/sky/world0/sky8.properties	97cbda01a0f8ee04.properties
+Rulers.zip	optifine/sky/world0/sky6.properties	5c7173e766a426bc.properties
+Rulers.zip	optifine/sky/world0/sky4.properties	e21874b49976f06c.properties
+Rulers.zip	optifine/sky/world0/sky3.properties	3140830ccd471421.properties
+Rulers.zip	optifine/sky/world0/sky1.properties	ee7138c0ddaf3ecb.properties
+Rulers.zip	optifine/sky/world0/sky7.properties	db4486b8d7a2dcde.properties
+Slyrex 1.zip	optifine/sky/world0/cloud1.png	1d238c04ced906b4.jpg
+Slyrex 1.zip	optifine/sky/world0/cloud2.png	f108c8d9d0a1ca9d.jpg
+Slyrex 1.zip	optifine/sky/world0/sky1.properties	ee7138c0ddaf3ecb.properties
+Slyrex 1.zip	optifine/sky/world0/sky2.properties	d0ac6fb43dda190d.properties
+Slyrex 1.zip	optifine/sky/world0/sky3.properties	abc9b9bf9832de19.properties
+Slyrex 1.zip	optifine/sky/world0/sky4.properties	e21874b49976f06c.properties
+Slyrex 1.zip	optifine/sky/world0/sky5.properties	02a4118c40271bb9.properties
+Slyrex 1.zip	optifine/sky/world0/sky6.properties	5c7173e766a426bc.properties
+Slyrex 1.zip	optifine/sky/world0/sky7.properties	db4486b8d7a2dcde.properties
+Slyrex 1.zip	optifine/sky/world0/sky8.properties	97cbda01a0f8ee04.properties
+Slyrex 1.zip	optifine/sky/world0/sky_sunflare.png	d9b96b8a2af3a87c.png
+Slyrex 1.zip	optifine/sky/world0/starfield01.png	595e298a5fc2a0c9.jpg
+Slyrex 1.zip	optifine/sky/world0/starfield03.png	fafb783a3f548004.jpg
+Slyrex 2.zip	optifine/sky/world0/cloud1.png	9c813f8f7f90cb8d.jpg
+Slyrex 2.zip	optifine/sky/world0/cloud2.png	043ea8c267fc2ea8.jpg
+Slyrex 2.zip	optifine/sky/world0/sky1.properties	28e08f78c6f4e290.properties
+Slyrex 2.zip	optifine/sky/world0/sky2.properties	d5330e57d458f353.properties
+Slyrex 2.zip	optifine/sky/world0/sky3.properties	5c7173e766a426bc.properties
+Slyrex 2.zip	optifine/sky/world0/sky4.properties	3140830ccd471421.properties
+Slyrex 2.zip	optifine/sky/world0/skydestocazzo.properties	5c7173e766a426bc.properties
+Slyrex 3.zip	optifine/sky/world0/cloud1.png	6467eeeaeb7c2c93.png
+Slyrex 3.zip	optifine/sky/world0/cloud2.png	830048d0b3df77cd.jpg
+Slyrex 3.zip	optifine/sky/world0/sky1.properties	28e08f78c6f4e290.properties
+Slyrex 3.zip	optifine/sky/world0/sky10.properties	388d7d8695ef65b7.properties
+Slyrex 3.zip	optifine/sky/world0/sky11.properties	fe4169aec3c5691e.properties
+Slyrex 3.zip	optifine/sky/world0/sky12.properties	1ead1b4c78608326.properties
+Slyrex 3.zip	optifine/sky/world0/sky13.properties	a47d54f2fbabd42c.properties
+Slyrex 3.zip	optifine/sky/world0/sky14.properties	06f2bc612c3d4a7e.properties
+Slyrex 3.zip	optifine/sky/world0/sky15.properties	63eb36d3ac240862.properties
+Slyrex 3.zip	optifine/sky/world0/sky16.properties	b959de6597fd9d14.properties
+Slyrex 3.zip	optifine/sky/world0/sky17.properties	c84bb889ca9d2cbc.properties
+Slyrex 3.zip	optifine/sky/world0/sky18.properties	e2c78857d38f89af.properties
+Slyrex 3.zip	optifine/sky/world0/sky19.properties	abaf175fb1aadc81.properties
+Slyrex 3.zip	optifine/sky/world0/sky2.properties	950b3cc52c926961.properties
+Slyrex 3.zip	optifine/sky/world0/sky20.properties	931bc75e6dcc2f10.properties
+Slyrex 3.zip	optifine/sky/world0/sky21.properties	0d1c6d1be33e1e5a.properties
+Slyrex 3.zip	optifine/sky/world0/sky22.properties	547230114af012b0.properties
+Slyrex 3.zip	optifine/sky/world0/sky23.properties	cf5add7f7d3dfd5f.properties
+Slyrex 3.zip	optifine/sky/world0/sky24.properties	432e7b259f1c2f91.properties
+Slyrex 3.zip	optifine/sky/world0/sky25.properties	c80726a4b3720d1c.properties
+Slyrex 3.zip	optifine/sky/world0/sky26.properties	6314e61f22ec1dd2.properties
+Slyrex 3.zip	optifine/sky/world0/sky27.properties	9e7aac1808eba5e0.properties
+Slyrex 3.zip	optifine/sky/world0/sky28.properties	92cb4315c6e37a12.properties
+Slyrex 3.zip	optifine/sky/world0/sky29.properties	6dafc13e6f1f4892.properties
+Slyrex 3.zip	optifine/sky/world0/sky3.properties	5c7173e766a426bc.properties
+Slyrex 3.zip	optifine/sky/world0/sky30.properties	ceaa327c979d4abb.properties
+Slyrex 3.zip	optifine/sky/world0/sky31.properties	df2be4b60152e5a6.properties
+Slyrex 3.zip	optifine/sky/world0/sky32.properties	c1f7fb503000dd14.properties
+Slyrex 3.zip	optifine/sky/world0/sky4.properties	c25a1a892e5efbbf.properties
+Slyrex 3.zip	optifine/sky/world0/sky5.properties	02a4118c40271bb9.properties
+Slyrex 3.zip	optifine/sky/world0/sky6.properties	5c7173e766a426bc.properties
+Slyrex 3.zip	optifine/sky/world0/sky7.properties	db4486b8d7a2dcde.properties
+Slyrex 3.zip	optifine/sky/world0/sky8.properties	97cbda01a0f8ee04.properties
+Slyrex 3.zip	optifine/sky/world0/sky9.properties	e7393a30be2bddaa.properties
+Slyrex 3.zip	optifine/sky/world0/skybox2.png	3940f7f1fe43d164.jpg
+Slyrex 3.zip	optifine/sky/world0/sky_shootingstar.png	fcc7ac8e7d0b3170.png
+Slyrex 3.zip	optifine/sky/world0/sky_shootingstar2.png	2de7cad637ee9d70.png
+Slyrex 3.zip	optifine/sky/world0/sky_shootingstar3.png	f0c73a0c93e65943.png
+Slyrex 3.zip	optifine/sky/world0/sky_shootingstar4.png	bfcfa22814a706b2.png
+Slyrex 3.zip	optifine/sky/world0/sky_shootingstar5.png	4241b54ff5e9c746.png
+Slyrex 3.zip	optifine/sky/world0/sky_shootingstar6.png	427d4659b4b5743b.png
+Slyrex 3.zip	optifine/sky/world0/sky_sunflare.png	745308c04ccf049c.png
+Slyrex 3.zip	optifine/sky/world0/starfield0.png	595e298a5fc2a0c9.jpg
+Slyrex 3.zip	optifine/sky/world0/starfield01.png	04e08d052469c16d.png
+Slyrex 3.zip	optifine/sky/world0/starfield02.png	8686cddbe7fe047c.jpg
+Slyrex 3.zip	optifine/sky/world0/starfield03.png	1166c4ffd95b8d33.jpg
+Spectral.zip	optifine/sky/world0/cloud1.png	a24e0727c5e5a961.jpg
+Spectral.zip	optifine/sky/world0/cloud2.png	fee6e9d8d9e2f3e6.jpg
+Spectral.zip	optifine/sky/world0/sky1.properties	dfa47f26f9c165e6.properties
+Spectral.zip	optifine/sky/world0/sky2.properties	7c616729ed245e27.properties
+Spectral.zip	optifine/sky/world0/sky3.properties	566ff8292ab9456e.properties
+Spectral.zip	optifine/sky/world0/sky4.properties	e21874b49976f06c.properties
+Spectral.zip	optifine/sky/world0/sky5.properties	02a4118c40271bb9.properties
+Spectral.zip	optifine/sky/world0/sky6.properties	038c39cc43f4abaf.properties
+Spectral.zip	optifine/sky/world0/sky7.properties	db4486b8d7a2dcde.properties
+Spectral.zip	optifine/sky/world0/sky8.properties	97cbda01a0f8ee04.properties
+Spectral.zip	optifine/sky/world0/sky_sunflare.png	d9b96b8a2af3a87c.png
+Spectral.zip	optifine/sky/world0/starfield03.png	e2ed663fda6048a4.jpg
+SpongeBob Pack.zip	optifine/sky/world0/day.png	4f736095f9ced5a1.jpg
+SpongeBob Pack.zip	optifine/sky/world0/night.png	d3e304aeb7f9f53f.jpg
+SpongeBob Pack.zip	optifine/sky/world0/sky1.properties	68f6481cfc1316d9.properties
+SpongeBob Pack.zip	optifine/sky/world0/sky2.properties	2f1fc5c94811242e.properties
+StarryNightSkyOverlay.zip	optifine/sky/world0/sky1.png	8f4106f7b849316d.jpg
+StarryNightSkyOverlay.zip	optifine/sky/world0/sky1.properties	8a1db1a571a71c0d.properties
+Steven Universe recolour.zip	optifine/sky/world0/cloud1.png	610385b592956ee2.jpg
+Steven Universe recolour.zip	optifine/sky/world0/sky1.properties	b6724c4eefe4f44f.properties
+Steven Universe recolour.zip	optifine/sky/world0/sky2.properties	c75083925903eaba.properties
+Steven Universe recolour.zip	optifine/sky/world0/sky3.properties	3140830ccd471421.properties
+Steven Universe recolour.zip	optifine/sky/world0/sky6.properties	5e5947fb4b2cad9d.properties
+Theos Pack But Better.zip	optifine/sky/world0/sky5.properties	e21874b49976f06c.properties
+Theos Pack But Better.zip	optifine/sky/world0/starfield01.png	595e298a5fc2a0c9.jpg
+Theos Pack But Better.zip	optifine/sky/world0/starfield03.png	fa5e14eb7adaf102.jpg
+Theos Pack But Better.zip	optifine/sky/world0/rainbow.png	71c6c7633ea86aed.jpg
+Theos Pack But Better.zip	optifine/sky/world0/sky2.properties	26d9b39eaf779f50.properties
+Theos Pack But Better.zip	optifine/sky/world0/sky4.properties	ced67c21c3dad233.properties
+Theos Pack But Better.zip	optifine/sky/world0/sky3.properties	8b239a6864bad801.properties
+Theos Pack But Better.zip	optifine/sky/world0/sky1.properties	70dfbf0d3a8cc6b9.properties
+Theos Pack But Better.zip	optifine/sky/world0/day/cloud1.png	3f8b7629b9b19cc5.jpg
+Theos Pack But Better.zip	optifine/sky/world0/day/cloud2.png	3f8b7629b9b19cc5.jpg
+ToStraight Sky.zip	optifine/sky/world0/cloud1.png	1d238c04ced906b4.jpg
+ToStraight Sky.zip	optifine/sky/world0/cloud2.png	a6b02b363c5fd804.jpg
+ToStraight Sky.zip	optifine/sky/world0/sky_sunflare.png	d9b96b8a2af3a87c.png
+ToStraight Sky.zip	optifine/sky/world0/sky1.properties	deef05d65e550244.properties
+ToStraight Sky.zip	optifine/sky/world0/sky2.properties	11c1faeedccad1b7.properties
+ToStraight Sky.zip	optifine/sky/world0/sky3.properties	8e3a5bbddd970ff7.properties
+ToStraight Sky.zip	optifine/sky/world0/sky4.properties	e21874b49976f06c.properties
+ToStraight Sky.zip	optifine/sky/world0/sky5.properties	76b4d2f291ec673c.properties
+ToStraight Sky.zip	optifine/sky/world0/sky6.properties	f397350cfc8f9e4a.properties
+ToStraight Sky.zip	optifine/sky/world0/sky7.properties	db4486b8d7a2dcde.properties
+ToStraight Sky.zip	optifine/sky/world0/sky8.properties	97cbda01a0f8ee04.properties
+ToStraight Sky.zip	optifine/sky/world0/starfield01.png	595e298a5fc2a0c9.jpg
+ToStraight Sky.zip	optifine/sky/world0/starfield03.png	fafb783a3f548004.jpg

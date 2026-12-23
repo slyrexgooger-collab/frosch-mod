@@ -1,0 +1,159 @@
+package de.slyrex.frosch.ui;
+
+import de.slyrex.frosch.FroschConfig;
+import de.slyrex.frosch.ui.pages.*;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+
+/** Every page of the menu. The last text holds more words for the search, also German ones. */
+public enum Module {
+    PACKS(Tab.LOOKS, "Texture packs", "Ready-made looks and packs from Modrinth", Items.PAINTING, PacksPage::new, null, false,
+            "texturen pakete modrinth look preset design aussehen"),
+    MIXER(Tab.LOOKS, "Texture mixer", "Mix single items from different packs", Items.END_CRYSTAL, MixerPage::new, null, false,
+            "texturen mischen schwert crystal totem erze"),
+    COSMETICS(Tab.LOOKS, "Cosmetics", "Crowns, wings, buddies, auras and kill effects", Items.GOLDEN_HELMET, CosmeticsPage::new, null, true,
+            "krone hut huete hüte fluegel flügel begleiter haustier pet aura kill effekt animation kosmetik verkleiden"),
+    CAPE(Tab.LOOKS, "Capes", "Animated capes, others with the mod see them too", Items.ELYTRA, CapePage::new,
+            new Main(c -> c.capeEnabled, (c, on) -> c.capeEnabled = on), true, "umhang cape elytra eigenes bild"),
+    LOOKS(Tab.LOOKS, "Colors and sky", "Hit color, totem colors and your own sky", Items.TOTEM_OF_UNDYING, LooksPage::new, null, false,
+            "farben himmel treffer rot hit totem"),
+    ITEM_MODEL(Tab.LOOKS, "Item model", "Item size on the ground and in your hand", Items.DIAMOND_SWORD, ItemModelPage::new, null, false,
+            "gegenstand groesse größe hand boden klein"),
+    PARTICLES(Tab.LOOKS, "Effects", "Particles, fire and totem animation", Items.BLAZE_POWDER, ParticlesPage::new, null, false,
+            "partikel feuer explosion effekte"),
+
+    CROSSHAIR(Tab.PVP, "Crosshair", "Many shapes, or paint your own", Items.TARGET, CrosshairPage::new,
+            new Main(c -> c.crosshairCustom, (c, on) -> c.crosshairCustom = on), true, "fadenkreuz visier kreuz punkt malen"),
+    COMPASS(Tab.PVP, "Compass", "Directions and places at the top", Items.COMPASS, CompassPage::new,
+            new Main(c -> c.compass, (c, on) -> c.compass = on), true, "kompass richtung norden himmelsrichtung"),
+    HUD(Tab.PVP, "HUD", "Info panel, effect times and armor warnings", Items.CLOCK, HudPage::new,
+            new Main(c -> c.hudEnabled, (c, on) -> c.hudEnabled = on), false, "anzeige fps koordinaten uhr totem warnung ping effekte"),
+    KEYSTROKES(Tab.PVP, "Keystrokes", "Your keys and clicks per second", Items.TRIAL_KEY, KeystrokesPage::new,
+            new Main(c -> c.keystrokes, (c, on) -> c.keystrokes = on), false, "tasten cps klicks wasd"),
+    KITS(Tab.PVP, "Fight kits", "See what is missing from your kit", Items.NETHERITE_CHESTPLATE, KitsPage::new, null, false,
+            "ausruestung ausrüstung kit kampf fehlt"),
+    OUTLINE(Tab.PVP, "Block outline", "Color and width of the frame around blocks", Items.GRASS_BLOCK, OutlinePage::new,
+            new Main(c -> c.outlineEnabled, (c, on) -> c.outlineEnabled = on), false, "block rahmen umrandung linie"),
+    ZOOM(Tab.PVP, "Zoom", "Hold a key to look closer", Items.SPYGLASS, ZoomPage::new,
+            new Main(c -> c.zoom, (c, on) -> c.zoom = on), true, "zoom lupe fernglas ranzoomen"),
+    SOUNDS(Tab.PVP, "Sounds", "Make loud sounds quieter", Items.NOTE_BLOCK, SoundsPage::new, null, false,
+            "ton geraeusche geräusche leise laut"),
+
+    MESSAGES(Tab.CHAT, "Messages", "Private messages as their own chat", Items.WRITABLE_BOOK, MessagesPage::new, null, false,
+            "nachrichten pn msg privat schreiben"),
+    EMOTES(Tab.CHAT, "Emojis", "Click to copy, or pick them in the chat", Items.SUNFLOWER, EmotesPage::new,
+            new Main(c -> c.emotes, (c, on) -> c.emotes = on), true, "emojis emotes smiley herz zeichen kopieren symbole"),
+    SCAM(Tab.CHAT, "Player check", "Vote on players and get warned about scammers", Items.SHIELD, ScamPage::new, null, true,
+            "scammer betrueger betrüger vote bewerten tpa spieler warnung"),
+    COLORS(Tab.CHAT, "Color text", "Gradients for names and chat", Items.NAME_TAG, ColorsPage::new, null, false,
+            "farben verlauf farbcode text bunt"),
+    CHAT(Tab.CHAT, "Chat", "Second window, ad filter and mentions", Items.PAPER, ChatPage::new, null, false,
+            "werbung filter zweites fenster erwaehnung erwähnung uhrzeit"),
+
+    CALC(Tab.TOOLS, "Calculator", "With k, m and b, also in your inventory", Items.EMERALD, CalcPage::new,
+            new Main(c -> c.calcInventory, (c, on) -> c.calcInventory = on), true, "taschenrechner rechnen plus mal preis inventar"),
+    PLACES(Tab.TOOLS, "Places", "Save coordinates and find your way back", Items.RECOVERY_COMPASS, PlacesPage::new, null, true,
+            "orte koordinaten wegpunkt base tod gestorben"),
+    TODOS(Tab.TOOLS, "To-dos and timers", "Your tasks, and timers that ring", Items.BOOK, TodosPage::new, null, true,
+            "aufgaben liste timer wecker erinnerung uhr"),
+    TOOLTIPS(Tab.TOOLS, "Item info", "Prices, durability and a look into shulker boxes", Items.SHULKER_BOX, TooltipsPage::new, null, true,
+            "shulker inhalt preis ah order haltbarkeit tooltip"),
+    MAPART(Tab.TOOLS, "Map art", "Turn an image into a block list", Items.FILLED_MAP, MapArtPage::new, null, false,
+            "karte bild bloecke blöcke");
+
+    /** The one switch that turns the whole page on or off. */
+    public record Main(Predicate<FroschConfig> is, BiConsumer<FroschConfig, Boolean> change) {
+        public boolean get(FroschConfig c) {
+            return is.test(c);
+        }
+
+        public void set(FroschConfig c, boolean on) {
+            change.accept(c, on);
+            FroschConfig.save();
+        }
+    }
+
+    public final Tab tab;
+    public final String title, sub;
+    final Main main;
+    private final Item icon;
+    private final Supplier<Page> factory;
+    private final boolean isNew;
+    private final String words;
+    private ItemStack stack;
+
+    Module(Tab tab, String title, String sub, Item icon, Supplier<Page> factory, Main main, boolean isNew, String words) {
+        this.tab = tab;
+        this.title = title;
+        this.sub = sub;
+        this.icon = icon;
+        this.factory = factory;
+        this.main = main;
+        this.isNew = isNew;
+        this.words = words;
+    }
+
+    /** The main switch, or null when the page has none. */
+    public Main main() {
+        return main;
+    }
+
+    Page create() {
+        return factory.get();
+    }
+
+    public ItemStack stack() {
+        if (stack == null) stack = Icons.of(icon);
+        return stack;
+    }
+
+    /** New in this version and not opened yet. */
+    boolean fresh() {
+        return isNew && !FroschConfig.get().seenPages.contains(name() + "3");
+    }
+
+    void seen() {
+        if (!fresh()) return;
+        FroschConfig.get().seenPages.add(name() + "3");
+        FroschConfig.save();
+    }
+
+    private static final Map<Tab, List<Module>> BY_TAB = new EnumMap<>(Tab.class);
+
+    static List<Module> of(Tab tab) {
+        return BY_TAB.computeIfAbsent(tab, t -> {
+            List<Module> out = new ArrayList<>();
+            for (Module m : values()) if (m.tab == t) out.add(m);
+            return out;
+        });
+    }
+
+    /** Best matches for what was typed: title first, then description and keywords. */
+    static List<Module> search(String query, int max) {
+        String q = query.toLowerCase(Locale.ROOT);
+        List<Module> out = new ArrayList<>();
+        for (Module m : values()) if (m.rank(q) < 9) out.add(m);
+        out.sort(Comparator.comparingInt(m -> m.rank(q)));
+        return out.size() > max ? out.subList(0, max) : out;
+    }
+
+    private int rank(String q) {
+        String t = title.toLowerCase(Locale.ROOT);
+        if (t.startsWith(q)) return 0;
+        if (t.contains(q)) return 1;
+        if ((" " + words).contains(" " + q)) return 2;
+        if ((sub + " " + tab.title).toLowerCase(Locale.ROOT).contains(q)) return 3;
+        return words.contains(q) ? 4 : 9;
+    }
+}
