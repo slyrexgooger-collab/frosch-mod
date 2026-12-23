@@ -24,18 +24,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Hats, wings, buddies, auras and kill effects. The figure tries on whatever is under the mouse. */
+/** Everything there is to wear. The figure tries on whatever is under the mouse. */
 public class CosmeticsPage extends Page {
     private static final Slot[] SLOTS = Slot.values();
-    private static final String[] TABS = {"Hats", "Wings", "Buddies", "Auras", "Kills", "Options"};
+    private static final String[] TABS = {"Hats", "Faces", "Back", "Buddies", "Auras", "Trails", "Finishers", "Options"};
+    /** These stand in the empty places of the bar. */
+    private static final String[] SAMPLES = {"gold", "shades", "angel", "frog", "magic", "rainbow", "stomp"};
     private static int tab;
 
     private final Scroll scroll = new Scroll();
-    private final Map<Thing, Model3D> models = new HashMap<>();
+    private final Map<Thing, Model3D> models = new HashMap<>(), small = new HashMap<>();
     /** The thing under the mouse, and the one the figure tries on: it keeps it on for a moment while the mouse moves to the next one. */
     private Thing hovered, tried;
     private long leftAt;
-    /** The kill effect that plays on the stage. */
+    /** The finisher that plays on the stage. */
     private Thing playing;
     private long started;
     private float heard;
@@ -54,21 +56,25 @@ public class CosmeticsPage extends Page {
         return tab < SLOTS.length ? SLOTS[tab] : null;
     }
 
+    static String name(Slot slot) {
+        return TABS[slot.ordinal()];
+    }
+
     /** Shows the side of the figure where the things are. */
     private static void turn() {
-        Portrait.face(slot() == Slot.WINGS ? 22 : 202);
+        Portrait.face(slot() == Slot.WINGS ? 22 : slot() == Slot.TRAIL ? 236 : 202);
+    }
+
+    static void open(int i) {
+        tab = i;
+        turn();
     }
 
     @Override
     public int render(int y) {
         int left = Math.max(112, Math.min(214, w() * 36 / 100)), x = x1 + left + 10, w = x2 - x;
         stage(y, left);
-        int top = Ui.tabs("cosmetics", x, y, w, TABS, tab, i -> {
-            tab = i;
-            tried = null;
-            scroll.top();
-            turn();
-        });
+        int top = places(x, y, w);
         hovered = null;
         int start = scroll.begin(x - 3, top - 3, x2 + 1, bottom);
         int end = slot() == null ? options(x, start + 3, w - 5) : tiles(slot(), x, start + 3, w - 5);
@@ -87,8 +93,9 @@ public class CosmeticsPage extends Page {
         Slot slot = slot();
         boolean kill = slot == Slot.KILL;
         int b = bottom - 26;
-        // the camera comes closer for hats and goes back for kill effects
-        float zoom = Anim.to("cosmeticZoom", slot == Slot.HAT ? 1.75f : kill ? 0.5f : 1, 8), close = Anim.clamp((zoom - 1) / 0.75f);
+        Portrait.run(slot == Slot.TRAIL);
+        // the camera comes closer for the head and goes back for finishers
+        float zoom = Anim.to("cosmeticZoom", slot == Slot.HAT ? 1.75f : slot == Slot.FACE ? 2.2f : kill ? 0.5f : slot == Slot.TRAIL ? 0.68f : 1, 8), close = Anim.clamp((zoom - 1) / 0.75f);
         float cx = x1 + w / 2f, h = Math.min((b - y) * 0.56f, w * 0.66f) * zoom, floor = Anim.lerp(b - 30, (y + b) / 2f + h * 0.84f, close);
         Portrait.Box box = new Portrait.Box(x1, y, x1 + w, b);
         Scene.draw(x1, y, x1 + w, b, 10, 1 + 0.35f * close, false);
@@ -97,7 +104,7 @@ public class CosmeticsPage extends Page {
         Scene.pad(cx, floor, w * (kill ? 0.44f : 0.33f) * Math.max(1, zoom));
         Outfit worn = Outfit.mine();
         Thing mine = slot == null ? null : worn.thing(slot), show = tried != null ? tried : mine;
-        float tilt = Anim.to("cosmeticTilt", kill || slot == Slot.AURA ? 0.3f : 0.12f, 8);
+        float tilt = Anim.to("cosmeticTilt", kill || slot == Slot.AURA ? 0.3f : slot == Slot.TRAIL ? 0.42f : 0.12f, 8);
         if (kill) effect(show, cx, floor, h, tilt, box);
         else if (!Portrait.draw(cx, floor + 1, h, tilt, tried == null ? worn : worn.with(tried.slot(), tried.id()), box)) {
             // no world, no player
@@ -106,7 +113,7 @@ public class CosmeticsPage extends Page {
         }
         Ui.unclip();
         Gfx.round(x1 + 1, y + 1, x1 + w - 1, y + 40, 9, 0, 0xB0061210, 0x00061210);
-        Gfx.boldCentered(slot == null ? "Your look" : show != null ? show.title() : kill ? "No kill effect yet" : "Try something on", cx, y + 10, 0xFFFFFFFF);
+        Gfx.boldCentered(slot == null ? "Your look" : show != null ? show.title() : kill ? "No finisher yet" : "Try something on", cx, y + 10, 0xFFFFFFFF);
         String hint = slot == null ? "In the game: press F5" : show == null ? "Move the mouse over the pictures" : show == mine ? kill ? "You use this one" : "You wear this" : kill ? "Click to use it" : "Click to wear it";
         Gfx.smallCentered(Gfx.clipSmall(hint, w - 12), cx, y + 23, show != null && show == mine ? Gfx.ACCENT : 0xB0FFFFFF);
         Gfx.smallCentered("Drag to turn", cx, b - 10, 0x90FFFFFF);
@@ -145,11 +152,47 @@ public class CosmeticsPage extends Page {
         loud = sound;
     }
 
-    private static void random() {
+    static void random() {
+        ThreadLocalRandom dice = ThreadLocalRandom.current();
         for (Slot s : SLOTS) {
             List<Thing> all = Wardrobe.all(s);
-            Outfit.wear(s, all.get(ThreadLocalRandom.current().nextInt(all.size())).id());
+            Outfit.wear(s, dice.nextInt(5) == 0 ? "" : all.get(dice.nextInt(all.size())).id());
         }
+    }
+
+    // ---------- the bar ----------
+
+    /** Everything you wear, one picture for each place; they open the lists too. */
+    private int places(int x, int y, int w) {
+        int n = TABS.length, gap = 4, h = 42;
+        float cw = (w - gap * (n - 1)) / (float) n;
+        Outfit worn = Outfit.mine();
+        for (int i = 0; i < n; i++) {
+            float px = x + i * (cw + gap), cx = px + cw / 2;
+            long id = Anim.id("cosmeticPlace", i);
+            float a = Ui.surface(id, px, y, px + cw, y + h, 8, i == tab), on = Anim.to(id + 3, i == tab ? 1 : 0, 14);
+            if (on > 0.01f) Gfx.round(px, y, px + cw, y + h, 8, Gfx.alpha(Gfx.ACCENT, 0.13f * on));
+            if (i < SLOTS.length) {
+                Thing mine = worn.thing(SLOTS[i]), show = mine != null ? mine : Wardrobe.get(SLOTS[i], SAMPLES[i]);
+                float old = Gfx.fade(mine != null ? 1 : 0.22f + 0.2f * a);
+                Ui.clip(px + 1, y + 1, px + cw - 1, y + 30);
+                small.computeIfAbsent(show, Model3D::new).draw(cx, y + 16, Math.min(28, cw - 6) * (1 + 0.1f * a), 0);
+                Ui.unclip();
+                Gfx.unfade(old);
+            } else Icon.SLIDERS.draw(cx, y + 16, 14 + 2 * a, Gfx.lerpColor(Gfx.lerpColor(Gfx.MUTED, Gfx.TEXT, a), Gfx.ACCENT, on));
+            Gfx.smallCentered(Gfx.clipSmall(TABS[i], cw - 2), cx, y + 31, Gfx.lerpColor(Gfx.lerpColor(Gfx.MUTED, Gfx.TEXT, a), Gfx.ACCENT, on));
+            int pick = i;
+            Ui.hit(px, y, px + cw, y + h, () -> {
+                tried = null;
+                scroll.top();
+                open(pick);
+            });
+            if (i < SLOTS.length && worn.thing(SLOTS[i]) != null) {
+                if (i != tab) Ui.tip(px, y, px + cw, y + h, worn.thing(SLOTS[i]).title() + ", right click takes it off");
+                Ui.hitRight(px, y, px + cw, y + h, () -> Outfit.wear(SLOTS[pick], ""));
+            }
+        }
+        return y + h + 8;
     }
 
     // ---------- all things ----------
@@ -179,8 +222,9 @@ public class CosmeticsPage extends Page {
         Ui.clip(x + 1, y + 1, x + w - 1, y + h - 1);
         model(thing).draw(cx, y + (h - 14) / 2f + 1, Math.min(h - 16, w) * (0.7f + 0.3f * in) * (1 + 0.07f * lift), a);
         Ui.unclip();
-        // kill effects reach down to the name
-        if (thing.slot() == Slot.KILL) Gfx.round(x + 1, y + h - 26, x + w - 1, y + h - 1, 0, 7, 0x000A1410, 0xD00A1410);
+        if (thing.isNew()) badge(x + w - 4, y + 4);
+        // finishers and trails reach down to the name
+        if (thing.slot() == Slot.KILL || thing.slot() == Slot.TRAIL) Gfx.round(x + 1, y + h - 26, x + w - 1, y + h - 1, 0, 7, 0x000A1410, 0xD00A1410);
         float room = w - (worn ? 18 : 8);
         Gfx.smallCentered(Gfx.clipSmall(thing.title(), room), cx + (worn ? 5 : 0), y + h - 13, worn ? Gfx.ACCENT : Gfx.TEXT);
         if (worn) Icon.CHECK.draw(cx - Math.min(room, Gfx.smallWidth(thing.title())) / 2 - 2, y + h - 10, 7, Gfx.ACCENT);
@@ -191,17 +235,22 @@ public class CosmeticsPage extends Page {
         });
     }
 
+    private static void badge(float right, float y) {
+        float w = Gfx.smallWidth("New") + 8;
+        Gfx.pill(right - w, y, right, y + 10, Gfx.ACCENT);
+        Gfx.small("New", right - w + 4, y + 1.5f, Gfx.ON_ACCENT);
+    }
+
     // ---------- options ----------
 
     private int options(int x, int y, int w) {
         FroschConfig c = FroschConfig.get();
         y = Ui.section(x, y, w, "With others");
-        y = Ui.toggle(x, y, w, "Others see my cosmetics", "Everybody with the mod sees your cape, hat, wings, buddy, aura and kill effects", c.shareLook, on -> c.shareLook = on);
+        y = Ui.toggle(x, y, w, "Others see my cosmetics", "Everybody with the mod sees your cape and everything you wear here", c.shareLook, on -> c.shareLook = on);
         y = Ui.toggle(x, y, w, "I see the cosmetics of others", "Their capes too", c.seeLooks, on -> c.seeLooks = on);
-        y = Ui.toggle(x, y, w, "Auras and kill effects of others", "Turn this off if fights get too colorful", c.seeEffects, on -> c.seeEffects = on);
+        y = Ui.toggle(x, y, w, "Auras, trails and finishers of others", "Turn this off if fights get too colorful", c.seeEffects, on -> c.seeEffects = on);
         y = Gfx.wrapSmall(Outfits.status() + " For that the mod sends your account id, the names of the things you wear and your menu color to the Frosch server. Your own cape pictures are never sent.", x + 2, y + 3, w - 4, Gfx.MUTED) + 12;
-        y = Ui.section(x, y, w, "Kill effects");
-        y = Ui.toggle(x, y, w, "Also when I kill mobs", null, c.killMobs, on -> c.killMobs = on);
+        y = Ui.section(x, y, w, "Finishers");
         return Ui.toggle(x, y, w, "With sound", null, c.killSound, on -> c.killSound = on);
     }
 }

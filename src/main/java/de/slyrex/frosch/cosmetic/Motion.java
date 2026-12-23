@@ -16,4 +16,6 @@ public final class Motion {
     public float hair;
     /** Theme color of the wearer, 0xRRGGBB. */
     public int color = 0x4ADE80;
+    /** The way they have just walked, or null. */
+    Trail trail;
 }

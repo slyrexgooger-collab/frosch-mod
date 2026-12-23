@@ -64,8 +64,9 @@ public final class Print {
                 size[n] = Math.abs(area);
                 // pictures on the ground lie under everything that stands on them
                 near[n] = !closed && high - low < 0.05f ? back - 1 : z[n];
-                if (closed && layer != Brush.GLOW && size[n] > 12) bigs = remember(n, bigs);
-                float light = layer == Brush.GLOW || f.bright[i] ? 1 : light(f, i * 4, c, s, d, e, closed);
+                if (closed && !f.round[i] && layer != Brush.GLOW && size[n] > 12) bigs = remember(n, bigs);
+                boolean shines = layer == Brush.GLOW || f.bright[i], round = f.round[i] && !shines;
+                float light = shines ? 1 : light(f.plane, i * 4, c, s, d, e, closed);
                 // seen from behind the picture is the other way around
                 for (int k = 0; k < 4; k++) {
                     int from = front ? -k & 3 : k, o = (i * 4 + from) * 5, to = (n * 4 + k) * 4;
@@ -75,6 +76,7 @@ public final class Print {
                     corners[to + 2] = layer == Brush.GLOW ? (Brush.SMOOTH.u() + 4.5f) / Brush.SHEET : f.at[o + 3];
                     corners[to + 3] = layer == Brush.GLOW ? (Brush.SMOOTH.v() + 4.5f) / Brush.SHEET : f.at[o + 4];
                     int rgb = f.color[i * 4 + from];
+                    if (round) light = light(f.normal, (i * 4 + from) * 3, c, s, d, e, closed);
                     colors[n * 4 + k] = light < 1 ? Curves.shade(rgb, light) : rgb;
                 }
                 n++;
@@ -129,8 +131,8 @@ public final class Print {
     }
 
     /** Lit from above and a little from the front, with some light from the right side. */
-    private static float light(Brush.Faces f, int o, float c, float s, float d, float e, boolean closed) {
-        float nx = f.plane[o], ny = f.plane[o + 1], nz = f.plane[o + 2];
+    private static float light(float[] n, int o, float c, float s, float d, float e, boolean closed) {
+        float nx = n[o], ny = n[o + 1], nz = n[o + 2];
         float x = nx * c + nz * s, zz = nz * c - nx * s, y = ny * d - zz * e, z = ny * e + zz * d;
         if (!closed && z < 0) {
             x = -x;

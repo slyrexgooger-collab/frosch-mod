@@ -118,6 +118,11 @@ public final class Gfx {
         unit = old;
     }
 
+    /** The size of a real pixel. */
+    public static float pixel() {
+        return 1 / unit;
+    }
+
     /** The nearest place on a whole real pixel. */
     public static float snap(float v) {
         return Math.round(v * unit) / unit;
@@ -602,6 +607,16 @@ public final class Gfx {
     static void corner(float x, float y, float u, float v, int color) {
         Matrix3x2f m = g.pose();
         vertex(m.m00 * x + m.m10 * y + m.m20, m.m01 * x + m.m11 * y + m.m21, u, v, alpha(color, fade));
+    }
+
+    /** Part of a texture, with u and v from 0 to 1. It moves without small jumps, other than {@link #image}. */
+    public static void picture(Identifier texture, float x1, float y1, float x2, float y2, float u1, float v1, float u2, float v2, int color) {
+        picture(texture);
+        corner(x1, y1, u1, v1, color);
+        corner(x1, y2, u1, v2, color);
+        corner(x2, y2, u2, v2, color);
+        corner(x2, y1, u2, v1, color);
+        picture(null);
     }
 
     /** How big something is drawn that cannot be see-through: it grows while the page around it fades in. */

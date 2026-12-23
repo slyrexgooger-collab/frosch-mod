@@ -5,9 +5,11 @@ import de.slyrex.frosch.cosmetic.Wardrobe;
 import de.slyrex.frosch.cosmetic.Wardrobe.Slot;
 import de.slyrex.frosch.feature.Cape;
 import de.slyrex.frosch.feature.Crosshair;
+import de.slyrex.frosch.feature.Hits;
 import de.slyrex.frosch.feature.TextureMixer;
 import de.slyrex.frosch.feature.TextureMixer.Category;
 import de.slyrex.frosch.feature.TextureMixer.Style;
+import de.slyrex.frosch.hud.HitMark;
 import de.slyrex.frosch.hud.Hud;
 import de.slyrex.frosch.hud.HudPart;
 import de.slyrex.frosch.ui.pages.OutlinePage;
@@ -55,7 +57,7 @@ final class Previews {
         // everything goes faster under the mouse; without animations it stands still at a good moment
         float t = FroschConfig.get().uiAnimations ? Anim.seconds("preview" + m.name(), 1 + 0.5f * lift) : 2.7f;
         float w = x2 - x1, h = y2 - y1, cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
-        boolean scene = m == Module.CROSSHAIR || m == Module.COMPASS || m == Module.HUD || m == Module.ZOOM || m == Module.OUTLINE;
+        boolean scene = m == Module.CROSSHAIR || m == Module.COMPASS || m == Module.HUD || m == Module.ZOOM || m == Module.OUTLINE || m == Module.HITS;
         if (!scene && m != Module.LOOKS) Gfx.round(x1, y1, x2, y2, R, R, 0x40000000, Gfx.alpha(Gfx.ACCENT, 0.05f + 0.06f * lift));
         Gfx.clip(x1, y1, x2, y2);
         Gfx.push();
@@ -87,6 +89,10 @@ final class Previews {
             case HUD -> {
                 Scene.draw(x1, y1, x2, y2, R, 1, true);
                 show(Hud.INFO, x1 + w * 0.3f, cy, w * 0.55f, h * 0.84f, 1.2f);
+            }
+            case HITS -> {
+                Scene.draw(x1, y1, x2, y2, R, 1, true);
+                hits(cx, cy, t * 1.5f);
             }
             case KEYSTROKES -> keys(cx, cy, h, t);
             case KITS -> kit(cx, cy, w, h, t);
@@ -138,6 +144,19 @@ final class Previews {
     private static float pop(float t, float loop, float at) {
         float now = t % loop, out = Anim.clamp((loop - 0.25f - now) / 0.25f);
         return Math.max(0, Anim.back((now - at) / 0.35f)) * out;
+    }
+
+    /** Hit after hit: the fourth one is critical and the last one is the kill. */
+    private static void hits(float cx, float cy, float beat) {
+        int n = (int) beat % 6, kind = n == 5 ? Hits.KILL : n == 3 ? Hits.CRIT : Hits.HIT;
+        Gfx.zoom(1.9f, cx, cy);
+        Gfx.fill(cx - 3.5f, cy - 0.4f, cx + 3.5f, cy + 0.4f, 0xE0FFFFFF);
+        Gfx.fill(cx - 0.4f, cy - 3.5f, cx + 0.4f, cy + 3.5f, 0xE0FFFFFF);
+        HitMark.draw(cx, cy, kind, beat % 1 / 1.5f);
+        float pop = Anim.back(Math.min(1, beat % 1 * 4));
+        Gfx.zoom(0.7f + 0.3f * pop, cx + 17, cy);
+        Gfx.text(true, 11, n + 2 + "×", cx + 14.5f, cy - 6, 0x90000000);
+        Gfx.text(true, 11, n + 2 + "×", cx + 14, cy - 6.5f, kind == Hits.KILL ? Gfx.RED : kind == Hits.CRIT ? Gfx.GOLD : 0xFFFFFFFF);
     }
 
     private static void show(HudPart part, float cx, float cy, float maxW, float maxH, float max) {

@@ -18,10 +18,10 @@ public class CalcPage extends Page {
         FroschConfig c = FroschConfig.get();
         int left = Math.min(250, w() * 55 / 100), keyH = Math.max(13, Math.min(27, (bottom - top - 70) / 5 - Calculator.GAP));
         int yl = Calculator.display(x1, y, left);
-        yl = Calculator.keys(x1, yl, left, keyH, 1);
+        yl = Calculator.keys(x1, yl, left, keyH);
         yl = Calculator.functions(x1, yl, left, null, null, null);
         int x = x1 + left + 10, w = x2 - x;
-        int yr = Ui.toggle(x, y, w, "Also next to chests", "The calculator you can unfold next to your inventory also shows up in chests and server menus", c.calcChests, v -> c.calcChests = v);
+        int yr = Ui.toggle(x, y, w, "Also next to chests", "The calculator you can pull out of your inventory also shows up in chests and server menus", c.calcChests, v -> c.calcChests = v);
         yr = Ui.section(x, yr, w, "Last results", "Clear", () -> {
             c.calcHistory.clear();
             FroschConfig.save();

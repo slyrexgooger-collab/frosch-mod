@@ -8,11 +8,12 @@ import net.minecraft.resources.Identifier;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Mixer previews the way things look in the game: a floating, turning end crystal, blocks as
- * cubes, armor on a stand, shield and elytra as models and items as thin turning sprites, all
- * with the textures of the style. Seen without perspective, every face of a box is a
+ * cubes, mobs as heads, armor on a stand, chest, bed, shield and elytra as models and items as thin
+ * turning sprites, all with the textures of the style. Seen without perspective, every face of a box is a
  * parallelogram, so it can be drawn like a normal, slanted menu picture.
  */
 public final class Preview3D {
@@ -20,10 +21,17 @@ public final class Preview3D {
                         int color, boolean twoSided) {
     }
 
+    /** Things shown as a block with the same picture on every side. */
+    private static final Set<String> CUBES = Set.of("obsidian", "glowstone", "deepslate", "stone", "ores", "bricks", "mineral", "copper", "planks", "dirt", "sand",
+            "ice", "glass", "nether", "end_blocks", "sculk", "coral", "wool", "lava", "water");
+    /** Things that are flat in the game too: they turn like an item. */
+    private static final Set<String> CROSSES = Set.of("fire", "lights", "flowers", "crops", "cobweb", "rails", "portal");
+
     private final List<Face> faces = new ArrayList<>();
     private final float[] view;
     /** 0 while one of the pictures is not there yet, then it fades in. */
     private float seen = 1;
+    private int tint = -1;
 
     private Preview3D(float yaw, float pitch) {
         view = mul(rotX(pitch), rotY(yaw));
@@ -48,13 +56,6 @@ public final class Preview3D {
                 s.box(tex, 64, 32, 0, 0, 8, 8, 8, mul(rotY(-t * 70), tilt), 1.05f, 0, bob, 0, true);
                 s.box(tex, 64, 32, 0, 16, 12, 4, 12, rotY(45), 1f, 0, -10, 0, false);
                 scale = size / 25f;
-            }
-            case "obsidian", "glowstone", "deepslate", "stone", "ores" -> {
-                Preview tex = TextureMixer.layer(c, style, p);
-                if (tex == null) return false;
-                s = new Preview3D(45 + t * 25, 28);
-                s.cube(tex, tex, tex);
-                scale = size / 27f;
             }
             case "respawn_anchor", "tnt" -> {
                 String b = c.id().equals("tnt") ? "textures/block/tnt_" : "textures/block/respawn_anchor_";
@@ -100,18 +101,50 @@ public final class Preview3D {
                 s.box(tex, 64, 32, 0, 16, 4, 12, 4, mul(scaleX(-1), o), 1.17f, 2, -10, 0, true);
                 scale = size / 35f;
             }
-            case "sword", "axe", "pickaxe", "shovel", "spear", "mace", "trident", "bow", "armor_items",
-                 "totem", "gapple", "pearl", "potion", "xp_bottle" -> {
+            case "logs", "work" -> {
+                boolean logs = c.id().equals("logs");
+                Preview top = TextureMixer.layer(c, style, logs ? "textures/block/oak_log_top.png" : "textures/block/crafting_table_top.png");
+                Preview side = TextureMixer.layer(c, style, p), bottom = logs ? top : TextureMixer.layer(c, style, "textures/block/oak_planks.png");
+                if (top == null || side == null || bottom == null) return false;
+                s = new Preview3D(45 + t * 25, 28);
+                s.cube(top, side, bottom);
+                scale = size / 27f;
+            }
+            case "chests" -> {
                 Preview tex = TextureMixer.layer(c, style, p);
                 if (tex == null) return false;
-                // the item's own picture, turning a little and bobbing like an item on the ground
-                s = new Preview3D((float) Math.sin(t * 1.3) * 32, 0);
-                float bob = (float) Math.sin(t * 2.2) * 0.8f;
-                s.sprite(tex, bob);
-                scale = size / 17f;
+                s = new Preview3D((float) Math.sin(t * 0.8) * 42, 22);
+                // the pictures of chests stand on their head
+                float[] flip = {1, 0, 0, 0, -1, 0, 0, 0, 1};
+                s.box(tex, 64, 64, 0, 19, 14, 10, 14, flip, 1, 0, -2, 0, true);
+                s.box(tex, 64, 64, 0, 0, 14, 5, 14, flip, 1.01f, 0, 4.5f, 0, true);
+                s.box(tex, 64, 64, 0, 0, 2, 4, 1, flip, 1, 0, 2, 7.5f, true);
+                scale = size / 23f;
             }
             default -> {
-                return false;
+                Preview tex = c.crop() != null || CUBES.contains(c.id()) || CROSSES.contains(c.id()) || p.startsWith("textures/item/") || p.startsWith("textures/entity/bed/")
+                        ? TextureMixer.layer(c, style, p) : null;
+                if (tex == null) return false;
+                if (c.crop() != null) {
+                    s = new Preview3D(180 + (float) Math.sin(t * 0.9 + c.id().length()) * 34, 12);
+                    scale = size / s.head(tex, c.id(), c.crop());
+                } else if (CUBES.contains(c.id())) {
+                    s = new Preview3D(45 + t * 25, 28);
+                    // water gets its color from the game
+                    if (c.id().equals("water")) s.tint = 0xFF3F76E4;
+                    s.cube(tex, tex, tex);
+                    scale = size / 27f;
+                } else if (p.startsWith("textures/entity/bed/")) {
+                    s = new Preview3D(150 + (float) Math.sin(t * 0.8) * 40, 32);
+                    s.box(tex, 64, 64, 0, 0, 16, 16, 6, rotX(90), 1, 0, 0, 8, false);
+                    s.box(tex, 64, 64, 0, 22, 16, 16, 6, rotX(90), 1, 0, 0, -8, false);
+                    scale = size / 32f;
+                } else {
+                    // the item's own picture, turning a little and bobbing like an item on the ground
+                    s = new Preview3D((float) Math.sin(t * 1.3) * 32, 0);
+                    s.sprite(tex, (float) Math.sin(t * 2.2) * 0.8f);
+                    scale = size / 17f;
+                }
             }
         }
         s.render(cx, cy, scale);
@@ -119,6 +152,46 @@ public final class Preview3D {
     }
 
     // ---------- building ----------
+
+    /** The head of a mob with its snout, nose or ears. r is where its face is on the skin. Returns how many model pixels should fit into the picture. */
+    private float head(Preview tex, String mob, int[] r) {
+        int w = r[2], h = r[3], d = mob.equals("piglin") ? 8 : mob.equals("wolf") ? 4 : w, tw = r[4], th = r[5];
+        float[] o = ident();
+        if (mob.equals("slime")) {
+            box(tex, tw, th, 0, 16, 6, 6, 6, o, 1, 0, 0, 0, false);
+            box(tex, tw, th, 32, 0, 2, 2, 2, o, 1, -2.25f, 1, -2.5f, false);
+            box(tex, tw, th, 32, 4, 2, 2, 2, o, 1, 2.25f, 1, -2.5f, false);
+            box(tex, tw, th, 32, 8, 1, 1, 1, o, 1, 0.5f, -1.5f, -3, false);
+        }
+        box(tex, tw, th, r[0] - d, r[1] - d, w, h, d, o, 1, 0, 0, 0, false);
+        switch (mob) {
+            case "villager", "golem" -> box(tex, tw, th, 24, 0, 2, 4, 2, o, 1, 0, -4, -5, false);
+            case "pig" -> box(tex, tw, th, 16, 16, 4, 3, 1, o, 1, 0, -1.5f, -4.5f, false);
+            case "piglin" -> box(tex, tw, th, 31, 1, 4, 4, 1, o, 1, 0, -2, -4.5f, false);
+            case "wolf" -> {
+                box(tex, tw, th, 16, 14, 2, 2, 1, o, 1, -2, 4, 0.5f, false);
+                box(tex, tw, th, 16, 14, 2, 2, 1, o, 1, 2, 4, 0.5f, false);
+                box(tex, tw, th, 0, 10, 3, 3, 4, o, 1, 0, -1.5f, -3, false);
+            }
+            case "wither" -> {
+                box(tex, tw, th, 32, 0, 6, 6, 6, o, 1, -9, -3, -1, false);
+                box(tex, tw, th, 32, 0, 6, 6, 6, o, 1, 9, -3, -1, false);
+                return 22;
+            }
+            case "dragon" -> {
+                box(tex, tw, th, 176, 44, 12, 5, 16, o, 1, 0, -1.5f, -14, false);
+                box(tex, tw, th, 176, 65, 12, 4, 16, o, 1, 0, -6, -14, false);
+                box(tex, tw, th, 0, 0, 2, 4, 6, o, 1, -4, 10, 1, false);
+                box(tex, tw, th, 0, 0, 2, 4, 6, o, 1, 4, 10, 1, false);
+                box(tex, tw, th, 112, 0, 2, 2, 4, o, 1, -4, 2, -18, false);
+                box(tex, tw, th, 112, 0, 2, 2, 4, o, 1, 4, 2, -18, false);
+                return 34;
+            }
+            default -> {
+            }
+        }
+        return Math.max(w, h) * 1.45f;
+    }
 
     /**
      * A box of w x h x d model pixels with Minecraft's texture layout at (u, v) on a texW x texH
@@ -158,7 +231,7 @@ public final class Preview3D {
     private void blockFace(Preview p, float[] tl, float[] tr, float[] bl) {
         // animated block textures: the current frame, in 16-pixel units
         float v = p.v() * 16f / p.w();
-        add(p.id(), tl, tr, bl, 0, v, 16, 16, 16, Math.round(16f * p.texH() / p.w()), -1, false);
+        add(p.id(), tl, tr, bl, 0, v, 16, 16, 16, Math.round(16f * p.texH() / p.w()), tint, false);
     }
 
     /** An item picture with a little thickness: darker copies behind it. */

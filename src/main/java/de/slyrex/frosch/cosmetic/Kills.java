@@ -279,17 +279,14 @@ final class Kills {
         if (s > 0.01f) {
             b.push().move(0, y, 0);
             b.skin(SMOOTH).bright(true);
-            for (int i = 0; i < 3; i++) {
-                b.push().turnY(t * 70 + i * 30).turnX(i * 45).turnZ(i * 30);
-                b.cube(0, 0, 0, 15.5f * s, 0x010003);
-                b.pop();
-            }
+            b.ball(0, 0, 0, 10.5f * s, 0x010003);
             b.push().turnX(20 + 6 * wave(t, 0.3f)).turnZ(12);
             for (int i = 0; i < 3; i++) {
                 b.push().turnY(-t * (330 - i * 70) + i * 60).move(0, (i - 1) * 0.6f, 0);
                 b.flat(SWIRL, 0, (84 - i * 16) * s, i == 0 ? 0x9A5CFF : i == 1 ? 0xFFC38A : 0xFFFFFF);
                 b.pop();
             }
+            b.hoop(32, 0, 14.5f * s, 0.55f * s, 0xFFEFD8);
             b.pop();
             b.bright(false).pop();
             b.glow(0, y, 0, 115 * s, 0x7A35FF, 0.9f);
@@ -397,11 +394,10 @@ final class Kills {
             float x = -110 * (1 - p), y = 170 * (1 - p), z = -50 * (1 - p);
             b.push().move(x, y + 9, z);
             b.push().turnX(t * 500).turnZ(t * 300).skin(GRAIN);
-            b.cube(0, 0, 0, 17, 0x3B2A26);
-            b.turnX(45).turnZ(45);
-            b.cube(0, 0, 0, 16, 0x4A332C);
+            b.ball(0, 0, 0, 10.5f, 9.6f, 10, 0x3B2A26, 0x4A332C, 0x43302A, 0x523A31, 0x3B2A26, 0x4A332C, 0x43302A, 0x3B2A26);
+            for (int i = 0; i < 9; i++) b.push().turnY(i * 137).turnX(-70 + i * 17).move(0, 0, 9.4f).ball(0, 0, 0, 3 + 1.6f * rnd(i), 3 + 1.6f * rnd(i), 1.1f, 0x2A1D1A).pop();
             b.bright(true).skin(SMOOTH);
-            for (int i = 0; i < 6; i++) b.cube((rnd(i) - 0.5f) * 9, (rnd(i + 7) - 0.5f) * 9, (rnd(i + 3) - 0.5f) * 9, 11, 0xFF7A1E);
+            for (int i = 0; i < 12; i++) b.push().turnY(i * 97).turnX(-60 + i * 11).move(0, 0, 9.7f).ball(0, 0, 0, 1.1f + 1.4f * rnd(i + 7), 1.1f, 0.8f, i % 2 == 0 ? 0xFF7A1E : 0xFFB03A).pop();
             b.bright(false).pop();
             b.bright(true).skin(SMOOTH);
             for (int i = 0; i < 26; i++) {
@@ -567,8 +563,9 @@ final class Kills {
         if (age < 0) {
             float h = y * out(t / fly * 0.8f) / out(0.8f);
             b.push().move(0, h, 0).turnY(t * 500);
-            b.on(0, 0, 0, 3, 7, 3, 0xE8364F);
-            b.taper(0, 7, 0, 4, 4, 3.4f, 0, 0, 0xFFFFFF);
+            b.can(0, 0, 0, 1.7f, 7, 0xE8364F);
+            b.lathe(12, false, new float[]{1.75f, 2.2f, 1.75f, 3.6f}, 0xFFFFFF);
+            b.cone(0, 7, 0, 2.3f, 3.6f, 0, 0xFFFFFF);
             b.pop();
             for (int i = 0; i < 22; i++) {
                 float q = fract(t * 4 + i / 22f);
@@ -616,6 +613,20 @@ final class Kills {
         b.glow(x, y, z, 80, color, 1.2f * (1 - part(t, 0, 0.35f)));
     }
 
+    /** A thick golden coin with a frog on both sides. */
+    private static void coin(Brush b, float r) {
+        b.push().size(r / 10).turnX(90).skin(METAL).bright(true);
+        b.lathe(32, false, new float[]{0, -0.9f, 7.6f, -0.9f, 8, -1.5f, 9.6f, -1.5f, 10, -1.1f, 10, 1.1f, 9.6f, 1.5f, 8, 1.5f, 7.6f, 0.9f, 0, 0.9f},
+                0xFFC93A, 0xC98A1E, 0xFFE28A, 0xE8A82A, 0xD9962A, 0xE8A82A, 0xFFE28A, 0xC98A1E, 0xFFC93A);
+        b.pop();
+        for (int s = 0; s < 2; s++) {
+            b.push().turnY(s * 180).move(0, 0, r * 0.12f);
+            b.pic(FROG, r, r * 0.86f, 0xFFE9B0);
+            b.pop();
+        }
+        b.bright(false).skin(GRAIN);
+    }
+
     static void jackpot(Brush b, float t, Motion m) {
         float a = 1 - part(t, 2.5f, 3);
         column(b, 18, 120, 0xFFC93A, a * Math.min(1, t * 5));
@@ -624,13 +635,8 @@ final class Kills {
         float s = back(part(t, 0.05f, 0.5f)) * (1 - in(part(t, 2.5f, 2.95f)));
         if (s > 0.01f) {
             b.push().move(0, 50 + 3 * wave(t, 0.5f), 0).turnY(t * 260);
-            b.bright(true);
-            for (int i = 0; i < 6; i++) {
-                b.push().move(0, 0, (i - 2.5f) * 0.9f);
-                b.pic(COIN, 30 * s, 30 * s, i == 0 || i == 5 ? 0xFFFFFF : 0xC98A1E);
-                b.pop();
-            }
-            b.bright(false).pop();
+            coin(b, 15 * s);
+            b.pop();
             b.glow(0, 50, 0, 85 * s, 0xFFC02E, 0.8f);
         }
         float old = b.fade(a);
@@ -688,10 +694,10 @@ final class Kills {
     static void frogs(Brush b, float t, Motion m) {
         int[][] c = {{0x4ADE80, 0x1FA55A, 0x8CF7B2}, {0xFFC24A, 0xC47A18, 0xFFE08A}, {0x5FB4FF, 0x2A6FC4, 0xA6D6FF}, {0xFF7FA6, 0xC43F6E, 0xFFB3CC}, {0xB07BFF, 0x6F3FC4, 0xD6B8FF}};
         for (int i = 0; i < 15; i++) {
-            float start = 0.06f + i * 0.085f, land = start + 0.36f, age = t - land, w = i * 137.5f, r = i == 0 ? 0 : 12 + 24 * rnd(i + 4), s = i == 0 ? 2.8f : 1.2f + 0.8f * rnd(i);
+            float start = 0.06f + i * 0.085f, land = start + 0.36f, age = t - land, w = 45 + i * 137.5f % 360 * 0.75f, r = i == 0 ? 0 : 12 + 24 * rnd(i + 4), s = i == 0 ? 2.8f : 1.2f + 0.8f * rnd(i);
             if (t < start) continue;
             float p = part(t, start, land), y = 120 * (1 - p * p), q = age < 0 ? 0.2f : -0.5f * (float) (Math.exp(-8 * age) * Math.cos(20 * age));
-            // hops: every half a second a bit further out
+            // hops: every half a second a bit further out, but not through the winner
             float beat = Math.max(0, age - 0.45f - 0.2f * rnd(i + 8)) / 0.46f, hop = (float) Math.floor(beat) + smooth(fract(beat) * 1.3f), jump = hill(fract(beat) * 1.3f) * 13;
             if (age > 0) y = beat > 0 ? jump : 0;
             float a = 1 - part(t, 2.7f, 3.3f), old = b.fade(a);
@@ -704,5 +710,552 @@ final class Kills {
             shock(b, age / 0.35f, 9 + 8 * s, 4, k[2]);
             b.pop();
         }
+    }
+
+    // ---------- new in 3.2 ----------
+
+    /** A giant anvil. The spirit is flat afterwards. */
+    static void anvil(Brush b, float t, Motion m) {
+        float land = 0.42f, age = t - land, p = Math.min(1, t / land), gone = part(t, 2.1f, 2.6f);
+        if (age < 0) {
+            ground(b, SOFT, 0.35f, 18 + 40 * p, 0x000000, p * 0.85f);
+            // it looks up
+            figure(b, 0xBFE6FF, 0.6f, 0, 40);
+        }
+        ground(b, BURNT, 0.3f, 78 * out(age * 6), 0xFFFFFF, age > 0 ? 1 - gone : 0);
+        float y = age < 0 ? 230 * (1 - p * p) : 9 * hill(part(age, 0.04f, 0.26f)) + 2 * hill(part(age, 0.27f, 0.38f)), old = b.fade(1 - gone);
+        b.push().move(0, y, 0).turnY(18).turnZ(age < 0 ? 6 * (1 - p) : 5 * (float) (Math.exp(-7 * age) * Math.sin(26 * age))).skin(METAL);
+        int c = 0x4C515C, l = 0x6B7280, d = 0x363A43;
+        b.taper(0, 0, 0, 30, 24, 5, 26, 20, c);
+        b.taper(0, 5, 0, 22, 16, 4, 13, 11, d);
+        b.on(0, 9, 0, 13, 7, 11, c);
+        b.taper(0, 16, 0, 13, 11, 3, 22, 14, d);
+        b.on(0, 19, 0, 34, 10, 17, l);
+        b.on(0, 29, 0, 33, 0.8f, 16, 0x8E96A5);
+        b.push().move(17, 24.5f, 0).turnZ(-90).size(1, 1, 1.25f).cone(0, 0, 0, 4.6f, 13, 0.6f, l).pop();
+        b.on(-19.5f, 21, 0, 6, 7.5f, 13, l);
+        // a skull was painted on it
+        b.bright(true);
+        for (int s = 0; s < 2; s++) b.push().turnY(s * 180).move(0, 24, 8.7f).pic(SKULL, 9, 9, 0xE9EDF3).pop();
+        b.bright(false).pop();
+        b.unfade(old);
+        // the flat spirit peeps out on both sides
+        if (age > 0) for (int s = -1; s <= 1; s += 2) b.push().move(s * (17 + 3 * out(age * 8)), 0.9f, 3).turnY(s * 14).bright(true).skin(SMOOTH).cube(0, 0, 0, 13, 0.5f, 7, alpha(0xBFE6FF, 0.75f * (1 - gone))).bright(false).skin(GRAIN).pop();
+        shock(b, age / 0.5f, 92, 15, 0xE6EDF7);
+        shock(b, (age - 0.08f) / 0.55f, 64, 8, 0xFFD9A0);
+        smoke(b, age, 28, 56, 16, 0xB9AE98, 0.62f, 15);
+        old = b.fade(1 - part(age, 1, 1.4f));
+        debris(b, age, 38, 96, 90, 4, 71, 0x8A6A48, 0x6F9A46, 0x7A5A3A, 0x9A9A9A);
+        b.unfade(old);
+        if (age > 0 && age < 0.2f) b.glow(0, 8, 0, 120, 0xFFF1CF, 1 - age / 0.2f);
+        // small stars go around where the head was
+        old = b.fade(Math.min(1, part(age, 0.3f, 0.5f)) * (1 - gone));
+        b.bright(true);
+        for (int i = 0; i < 5; i++) b.push().turnY(i * 72 + t * 210).move(0, 38 + 1.5f * wave(t + i * 0.2f, 1), 13).turnY(-t * 210 - i * 72 + t * 160).thick(STAR, 6, 0.9f, 0xFFD84A).pop();
+        b.bright(false);
+        b.unfade(old);
+    }
+
+    /** A shark jumps out of the ground as if it was water. */
+    static void shark(Brush b, float t, Motion m) {
+        // it jumps past the winner, not into their face
+        b.push().turnY(72);
+        float wet = part(t, 0.05f, 0.4f) * (1 - part(t, 2.35f, 2.9f));
+        // a pool opens
+        if (wet > 0) {
+            b.push().turnY(t * 40).flat(SWIRL, 0.35f, 100 * out(wet), 0x3FA8E8);
+            b.pop();
+            b.bright(true).disc(36, 0.45f, 0, alpha(0x1B6FB8, 0.75f * wet), 44 * out(wet), alpha(0x2C93D8, 0.6f * wet));
+            for (int i = 0; i < 3; i++) {
+                float p = fract(t * 0.9f + i / 3f);
+                b.disc(36, 0.6f, 20 + p * 26, 0x01BFEFFF, 22 + p * 27, alpha(0xD8F6FF, 0.8f * hill(p) * wet));
+            }
+            b.bright(false);
+        }
+        // first only the fin goes around
+        float round = part(t, 0.1f, 0.85f);
+        int c = 0x5F7C94, belly = 0xEAF2F6, dark = 0x48637A;
+        if (round > 0 && round < 1) {
+            float a = 200 - round * 330;
+            b.push().turnY(a).move(0, -5 + 5 * hill(round) * 2, 26).turnY(-90).skin(SMOOTH);
+            fin(b, 11, 13, c);
+            b.pop();
+        }
+        float up = part(t, 0.8f, 2.05f);
+        if (up > 0 && up < 1) {
+            // a big arc from behind to the front, over the spirit
+            float a = -78 + 196 * smooth(up), x = 40 * sin(a - 20), y = -26 + 66 * (float) Math.sqrt(Math.max(0, cos(a - 20) + 0.36f)), bite = part(up, 0.3f, 0.5f), open = up < 0.42f ? 34 * smooth(part(up, 0.1f, 0.32f)) : 34 * (1 - out(part(up, 0.42f, 0.48f)));
+            b.push().move(0, y, x).turnX(a - 34).size(3.4f).skin(SMOOTH);
+            // body from the neck to the tail
+            float s = 9 * wave(t, 1.6f);
+            b.push().turnX(-90);
+            b.pipe(14, new float[]{0, -3.4f, 0.2f, 3.1f, 0, 0, 0, 3.5f, 0, 5, 0, 3, 0.06f * s, 9.5f, 0, 1.9f, 0.16f * s, 13.5f, 0, 0.85f, 0.24f * s, 15.5f, 0, 0.5f}, c, c, c, dark, dark);
+            b.pop();
+            b.ball(0, -1, -2, 2.7f, 2.9f, 6, belly);
+            b.push().move(0, 2.6f, -1.6f).turnY(180).size(0.34f);
+            fin(b, 10, 11, dark);
+            b.pop();
+            b.push().move(0.24f * s, 0, -15.3f).turnY(s * 1.6f);
+            for (int k = -1; k <= 1; k += 2) b.push().turnX(k > 0 ? 32 : 148).turnX(-90).size(0.35f, 1, 1).lathe(6, true, new float[]{1.7f, 0, 1.2f, 3, 0, 6.2f}, dark).pop();
+            b.pop();
+            for (int k = -1; k <= 1; k += 2) b.push().move(k * 2.6f, -1.2f, 0.4f).turnZ(-k * 122).turnX(-24).size(1, 1, 0.3f).lathe(6, true, new float[]{1.7f, 0, 1.2f, 2.6f, 0, 5.4f}, dark).pop();
+            // upper half of the head with teeth
+            b.push().move(0, 0.4f, 3).turnX(-open * 0.6f);
+            b.push().turnX(90).size(1, 1, 0.72f);
+            b.lathe(14, true, new float[]{3.3f, -0.6f, 3, 2, 2, 4.4f, 0.8f, 5.8f, 0, 6.1f}, c).pop();
+            for (int k = -5; k <= 5; k++) b.push().move(sin(k * 17) * 2.5f, -0.9f, cos(k * 17) * 3.2f + 0.6f).turnX(180).cone(0, 0, 0, 0.42f, 1.2f, 0, 0xFFFFFF).pop();
+            for (int k = -1; k <= 1; k += 2) {
+                b.ball(k * 2.15f, 1.1f, 2.3f, 0.42f, 0.5f, 0.5f, 0x0E1014);
+                b.bright(true).cube(k * 2.45f, 1.35f, 2.55f, 0.2f, 0.22f, 0.22f, 0xFFFFFF).bright(false);
+            }
+            b.pop();
+            // lower jaw
+            b.push().move(0, -0.9f, 2.6f).turnX(open);
+            b.push().turnX(90).size(1, 1, 0.4f).lathe(14, true, new float[]{2.9f, -0.6f, 2.6f, 1.8f, 1.7f, 3.8f, 0, 5}, belly).pop();
+            b.ball(0, 0.5f, 1.4f, 1.9f, 0.4f, 2.6f, 0xD24A5E);
+            for (int k = -4; k <= 4; k++) b.push().move(sin(k * 19) * 2.1f, 0.5f, cos(k * 19) * 2.9f + 0.6f).cone(0, 0, 0, 0.36f, 1, 0, 0xFFFFFF).pop();
+            b.pop().pop();
+        }
+        float eaten = part(t, 1.28f, 1.36f);
+        figure(b, 0xBFE9FF, 0.7f * part(t, 0, 0.12f) * (1 - eaten), 0, 40);
+        splash(b, t - 0.8f, 0, -26);
+        splash(b, t - 1.86f, 0, 30);
+        if (t > 1.3f && t < 1.5f) b.glow(0, 20, 0, 90, 0xFFFFFF, 0.8f * (1 - part(t, 1.3f, 1.5f)));
+        b.skin(GRAIN);
+        b.pop();
+    }
+
+    /** A fin that points up, its edge looks to +z. */
+    private static void fin(Brush b, float w, float h, int color) {
+        b.push().size(0.24f, 1, 1).lathe(8, true, new float[]{w * 0.5f, 0, w * 0.44f, h * 0.35f, w * 0.26f, h * 0.75f, 0, h}, color, color, mix(color, 0xFFFFFF, 0.12f)).pop();
+    }
+
+    private static void splash(Brush b, float t, float x, float z) {
+        if (t <= 0 || t > 1) return;
+        b.push().move(x, 0, z).bright(true).skin(SMOOTH);
+        for (int i = 0; i < 34; i++) {
+            float a = i * 137.5f, v = rnd(i + 3, 14, 46), u = rnd(i + 9, 50, 120), y = u * t - 150 * t * t;
+            if (y < 0) continue;
+            b.ball(sin(a) * v * t, y, cos(a) * v * t, rnd(i, 0.8f, 2.4f) * (1 - t * 0.5f), alpha(i % 3 == 0 ? 0xFFFFFF : 0x8FDCFF, 0.9f * (1 - t)));
+        }
+        for (int i = 0; i < 2; i++) {
+            float p = part(t, i * 0.1f, 0.7f + i * 0.2f);
+            if (p > 0 && p < 1) b.tube(24, 0.4f, 6 + 26 * out(p), alpha(0xBFF0FF, 0.7f * (1 - p)), 0.4f + 16 * hill(p), 9 + 30 * out(p), 0x01BFF0FF);
+        }
+        b.bright(false).skin(GRAIN).pop();
+    }
+
+    /** The spirit turns to dust, and the wind takes it. */
+    static void dust(Brush b, float t, Motion m) {
+        float[][] parts = {{-4, 0, -2, 4, 12, 4}, {0, 0, -2, 4, 12, 4}, {-4, 12, -2, 8, 12, 4}, {-8, 12, -2, 4, 12, 4}, {4, 12, -2, 4, 12, 4}, {-4, 24, -4, 8, 8, 8}};
+        int[] c = {0xE6A15C, 0xC97B3A, 0xF2C48A, 0x9A5A2A, 0xFFE0B0};
+        b.bright(true).skin(SMOOTH);
+        int n = 0;
+        for (float[] q : parts) for (int y = 0; y < q[4] / 2; y++) for (int x = 0; x < q[3] / 2; x++) for (int z = 0; z < q[5] / 2; z++) {
+            boolean inside = q[3] > 4 && x > 0 && x < q[3] / 2 - 1 && z > 0 && z < q[5] / 2 - 1 && y > 0 && y < q[4] / 2 - 1;
+            n++;
+            if (inside) continue;
+            float px = q[0] + x * 2 + 1, py = q[1] + y * 2 + 1, pz = q[2] + z * 2 + 1;
+            // it starts at one hand and runs through the body
+            float start = 0.25f + (px + 8) * 0.045f + (32 - py) * 0.012f + 0.22f * rnd(n * 7), age = t - start, p = clamp(age / 1.25f);
+            if (p >= 1) continue;
+            float s = 2 * (1 - 0.8f * p), k = p * p, w = 9 * p * wave(t * 0.9f + n * 0.13f, 0.8f);
+            int color = c[(int) (rnd(n * 3) * 5)];
+            if (age > 0) color = mix(color, 0xFFF3D0, Math.max(0, 1 - age * 5));
+            b.push().move(px + 58 * k + w * 0.4f, py + 26 * p * (0.4f + rnd(n)) - 6 * k + w * 0.5f, pz - 16 * k * (rnd(n + 5) - 0.3f) + w);
+            if (age > 0) b.turnX(age * 200 * rnd(n + 1)).turnY(age * 260);
+            b.cube(0, 0, 0, s, alpha(color, 0.92f * (1 - k)));
+            b.pop();
+        }
+        b.bright(false).skin(GRAIN);
+        // a soft wind
+        for (int i = 0; i < 5; i++) {
+            float p = part(t, 0.35f + i * 0.2f, 1.25f + i * 0.22f);
+            if (p <= 0 || p >= 1) continue;
+            b.light(true);
+            for (int k = 0; k < 10; k++) {
+                float u0 = p * 1.5f - k * 0.05f, u1 = u0 - 0.05f, a = 0.4f * hill(p) * (1 - k / 10f);
+                if (u1 < 0) break;
+                float y = 6 + i * 7;
+                b.quad(-30 + 90 * u0, y + 3 * sin(u0 * 500 + i * 60), 4 - i * 2, alpha(0xFFE2B8, a), -30 + 90 * u1, y + 3 * sin(u1 * 500 + i * 60), 4 - i * 2, alpha(0xFFE2B8, a * 0.9f), -30 + 90 * u1, y + 1 + 3 * sin(u1 * 500 + i * 60), 4 - i * 2, 0x01FFE2B8, -30 + 90 * u0, y + 1 + 3 * sin(u0 * 500 + i * 60), 4 - i * 2, 0x01FFE2B8);
+            }
+            b.light(false);
+        }
+        b.glow(0, 18, 0, 60, 0xFFB45A, 0.55f * hill(part(t, 0.1f, 1.3f)));
+    }
+
+    /** Death comes with its scythe and takes the soul along. */
+    static void reaper(Brush b, float t, Motion m) {
+        float come = out(part(t, 0, 0.55f)), go = in(part(t, 2.5f, 3.1f)), swing = part(t, 0.95f, 1.2f), a = come * (1 - go);
+        int cloth = 0x1C1826, edge = 0x2C2638, c = 0x7DF5C8;
+        ground(b, SWIRL, 0.3f, 86 * come, 0x2A7A66, a);
+        if (a > 0.02f) {
+            float old = b.fade(a);
+            b.push().move(-4, 7 + 14 * (1 - come) + 26 * go + 1.6f * wave(t, 0.5f), -23).turnY(8).size(1.5f).skin(FUR);
+            // the robe: torn at the bottom, hollow under the hood
+            b.lathe(16, true, new float[]{8.4f, -2, 7.4f, 4, 5.6f, 14, 4.6f, 21, 3.4f, 24}, cloth, cloth, edge, cloth);
+            for (int i = 0; i < 12; i++) b.push().turnY(i * 30).move(0, -1, 7.9f).turnX(14 + 9 * wave(t + i * 0.27f, 0.7f)).turnX(180).size(1, 1, 0.3f).cone(0, 0, 0, 1.9f, 5 + 3 * rnd(i), 0, cloth).pop();
+            b.push().move(0, 27, 0.6f);
+            b.lathe(16, 2, 14, true, new float[]{3.6f, -3.6f, 5, -1.6f, 5.2f, 1.6f, 4, 4.4f, 1.4f, 6.4f, 0, 7}, cloth, edge, cloth, cloth, cloth);
+            b.pipe(8, new float[]{0, 5.4f, -1.6f, 1.6f, 0, 7.4f, -3.6f, 1, 0, 7.6f, -5.6f, 0}, cloth);
+            b.skin(SMOOTH).ball(0, 0, 0, 3.5f, 4, 3.4f, 0x0A080F);
+            b.ball(0, 0.4f, 1.5f, 2.6f, 2.7f, 2.2f, 0xEDE6D2);
+            for (int s = -1; s <= 1; s += 2) {
+                b.ball(s * 1.05f, 0.7f, 3.3f, 0.82f, 0.9f, 0.5f, 0x0A080F);
+                b.bright(true).ball(s * 1.05f, 0.7f, 3.65f, 0.36f, c).bright(false);
+                b.glow(s * 1.05f, 0.7f, 4, 5, c, 0.9f);
+            }
+            b.ball(0, -0.3f, 3.6f, 0.3f, 0.5f, 0.2f, 0x0A080F);
+            for (int i = -2; i <= 2; i++) b.cube(i * 0.6f, -1.6f, 3.1f - Math.abs(i) * 0.12f, 0.5f, 0.9f, 0.4f, 0xFFF9EA);
+            b.pop();
+            // the scythe: it goes back and then cuts from right to left
+            float ang = swing <= 0 ? 58 * smooth(part(t, 0.45f, 0.9f)) : 58 - 190 * out(swing) + 40 * smooth(part(t, 1.5f, 2.1f));
+            b.push().move(0, 17, 2).turnY(ang).move(0, 0, 7.5f);
+            b.skin(FUR);
+            for (int s = -1; s <= 1; s += 2) b.pipe(8, new float[]{s * 4, 3, -8, 1.9f, s * 3.4f, 0.6f, -3.4f, 1.8f, s * 1.4f, s * 1.6f, 0, 1.5f}, cloth);
+            b.turnX(64).skin(WOOD).pipe(8, new float[]{0, -11, 0.4f, 0.55f, 0, -4, -0.4f, 0.6f, 0, 4, 0.2f, 0.6f, 0, 17, 0, 0.55f}, 0x5A3E2A);
+            b.skin(METAL).can(0, 15.4f, 0, 0.95f, 1.6f, 0x8A93A5);
+            b.push().move(0, 16.4f, 0).turnY(-90).size(1, 1, 0.22f).skin(METAL);
+            b.pipe(8, new float[]{0, 0, 0, 1.9f, 4, 1, 0, 2, 8.4f, 0.6f, 0, 1.7f, 12.4f, -1.6f, 0, 1.1f, 15.4f, -5, 0, 0}, 0xC9D2E0, 0xDCE4F0, 0xEFF5FF);
+            b.pop().pop().pop();
+            b.unfade(old);
+        }
+        // the cut
+        if (swing > 0) cutFlat(b, t - 0.95f, c);
+        // the soul leaves the body and follows
+        float free = part(t, 1.12f, 2.6f);
+        figure(b, mix(0xBFE6FF, 0x5A6478, part(t, 1, 1.4f)), 0.6f * (1 - part(t, 1.15f, 1.9f)) * part(t, 0, 0.15f), 0, 40);
+        if (free > 0 && free < 1) {
+            float old = b.fade(hill(Math.min(1, free * 1.04f)) * 1.3f > 1 ? 1 : hill(free) * 1.3f);
+            b.push().move(-9 * free + 4 * wave(t, 0.7f), 16 + 36 * smooth(free), -20 * smooth(free)).size(1.7f * (1 - 0.35f * free));
+            Buddies.ghost(b, t, m);
+            b.pop();
+            b.unfade(old);
+        }
+        b.bright(true).skin(SMOOTH);
+        for (int i = 0; i < 40; i++) {
+            float p = fract(t * rnd(i, 0.4f, 0.8f) + rnd(i + 7)), w = i * 137.5f + p * 100, r = 34 * (1 - p * 0.6f) * (0.4f + 0.6f * rnd(i + 3)), old = b.fade(hill(p) * a);
+            b.cube(sin(w) * r, p * 46, cos(w) * r - 4, 1.1f, i % 2 == 0 ? c : 0x2C6A5A);
+            b.unfade(old);
+        }
+        b.bright(false).skin(GRAIN);
+        shock(b, (t - 1.05f) / 0.55f, 62, 6, c);
+        b.glow(0, 20, 6, 80, c, 0.7f * hill(part(t, 0.98f, 1.35f)));
+    }
+
+    /** A cut that lies flat, from the right to the left. */
+    private static void cutFlat(Brush b, float t, int color) {
+        float draw = out(part(t, 0, 0.18f)), a = 1 - part(t, 0.2f, 0.6f);
+        if (a <= 0) return;
+        int none = 0x01000000 | color;
+        b.push().move(0, 19, -20).turnZ(-7).bright(true);
+        for (int i = 0; i < 24; i++) {
+            float u0 = i / 24f, u1 = (i + 1) / 24f;
+            if (u0 > draw) break;
+            float a0 = 80 - 160 * u0, a1 = 80 - 160 * u1, w0 = 9 * hill(u0), w1 = 9 * hill(u1), r = 36;
+            for (int k = 0; k < 2; k++) {
+                b.light(k == 1);
+                float g = k == 0 ? 0.3f : 1.3f;
+                int in = k == 0 ? alpha(0xFFFFFF, a) : alpha(color, 0.8f * a), out = k == 0 ? alpha(0xD8FFF0, a) : none;
+                b.quad(sin(a0) * r, 0, cos(a0) * r, in, sin(a1) * r, 0, cos(a1) * r, in, sin(a1) * (r - w1 * g), 0, cos(a1) * (r - w1 * g), out, sin(a0) * (r - w0 * g), 0, cos(a0) * (r - w0 * g), out);
+            }
+        }
+        b.light(false).bright(false).pop();
+    }
+
+    /** A cherry tree grows within a second and loses all its petals. */
+    static void tree(Brush b, float t, Motion m) {
+        float grow = back(part(t, 0.1f, 0.9f)), fall = part(t, 2.4f, 3.3f), old = b.fade(1 - fall);
+        ground(b, LILY, 0.3f, 60 * out(t * 2.5f), 0x9FDB8A, 1 - fall);
+        figure(b, 0xFFD9E6, 0.7f * (1 - part(t, 0.15f, 0.7f)), 0, 40);
+        if (grow > 0) {
+            b.push().size(0.4f + 0.6f * grow, grow, 0.4f + 0.6f * grow).turnZ(1.6f * wave(t, 0.4f)).skin(WOOD);
+            int bark = 0x5E3F36, light = 0x7A564A;
+            b.pipe(10, new float[]{0, 0, 0, 5.6f, 0.6f, 5, 0, 3.7f, -1, 17, 0.5f, 3, 1.4f, 29, -0.6f, 2.4f, 0.4f, 40, 0, 1.4f}, bark, light, bark);
+            for (int i = 0; i < 5; i++) b.push().turnY(i * 72 + 20).pipe(6, new float[]{0, 2.6f, 2.4f, 1.7f, 0, 1, 6, 1.2f, 0, 0, 10, 0}, bark).pop();
+            float[][] arm = {{30, 21, 17, 15}, {150, 25, 19, 14}, {265, 19, 18, 13}, {210, 31, 13, 11}, {80, 32, 13, 12}};
+            for (float[] q : arm) b.push().turnY(q[0]).pipe(8, new float[]{0, q[1], 1, 1.9f, 0, q[1] + 5, q[2] * 0.55f, 1.4f, 0, q[1] + q[3] * 0.8f, q[2], 0.7f}, bark, light).pop();
+            // clouds of blossoms
+            b.skin(FUR);
+            float open = back(part(t, 0.5f, 1.15f));
+            int[] c = {0xFFB7D3, 0xFFC9DF, 0xFFA3C6, 0xFFDCEA};
+            for (int i = 0; i < 19; i++) {
+                float a, r, y, s;
+                if (i < 5) {
+                    a = arm[i][0];
+                    r = arm[i][2];
+                    y = arm[i][1] + arm[i][3] * 0.9f;
+                    s = 9;
+                } else {
+                    a = i * 137.5f;
+                    r = 17 * (float) Math.sqrt(rnd(i));
+                    y = 40 + 9 * rnd(i + 3) - r * 0.32f;
+                    s = 6 + 4 * rnd(i + 7);
+                }
+                b.ball(sin(a) * r, y + 0.5f * wave(t + i * 0.3f, 0.6f), cos(a) * r, s * open, s * 0.8f * open, s * open, mix(c[i % 4], 0xE07AA6, 0.45f), c[i % 4], mix(c[i % 4], 0xFFFFFF, 0.25f));
+            }
+            b.pop();
+        }
+        b.unfade(old);
+        b.bright(true);
+        for (int i = 0; i < 90; i++) {
+            float start = 0.8f + 2 * rnd(i), age = t - start, p = age / 1.15f;
+            if (p <= 0 || p >= 1) continue;
+            float a = i * 137.5f, r = 26 * (float) Math.sqrt(rnd(i + 4)) + 14 * p, k = 2.2f + 1.6f * rnd(i + 5), gone = b.fade(Math.min(1, (1 - p) * 4) * (1 - part(t, 3.1f, 3.4f)));
+            b.push().move(sin(a) * r + 12 * p, Math.max(0.5f, 42 - 46 * p * (0.8f + 0.4f * rnd(i + 8))), cos(a) * r).turnY(a + age * 170).turnX(age * 260 + i * 40).turnZ(i * 60);
+            b.pic(PETAL, k, k, i % 3 == 0 ? 0xFF8FB8 : i % 3 == 1 ? 0xFFC4DA : 0xFFE9F1);
+            b.pop();
+            b.unfade(gone);
+        }
+        b.bright(false);
+        smoke(b, t - 0.1f, 12, 26, 6, 0xBFA58A, 0.5f, 33);
+        shock(b, (t - 0.55f) / 0.7f, 58, 6, 0xFFB7D3);
+        b.skin(GRAIN);
+    }
+
+    static void tnt(Brush b, float t, Motion m) {
+        float land = 0.38f, bang = 1.45f, age = t - bang, p = Math.min(1, t / land);
+        if (age < 0) {
+            float on = t - land, y = on < 0 ? 120 * (1 - p * p) : 10 * hill(part(on, 0, 0.22f)) + 3 * hill(part(on, 0.22f, 0.34f));
+            // it blinks faster and faster and swells
+            boolean white = on > 0 && fract(on * on * 5.5f + on * 2) < 0.42f;
+            float s = 1 + 0.32f * in(part(t, 1.2f, bang)), q = on < 0 ? 0 : -0.16f * hill(part(on, 0, 0.1f));
+            ground(b, SOFT, 0.35f, 46, 0x000000, 0.7f * p);
+            b.push().move(0, y, 0).turnY(24).size(s * (1 - q), s * (1 + q), s * (1 - q));
+            b.bright(white).skin(white ? SMOOTH : GRAIN);
+            int red = white ? 0xFFFFFF : 0xD6362E, paper = white ? 0xFFFFFF : 0xF2EBDD;
+            for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) b.can(x * 7.4f - 7.4f, 0, z * 7.4f - 7.4f, 3.6f, 22, red).can(x * 7.4f - 7.4f, 22, z * 7.4f - 7.4f, 2.9f, 0.5f, mix(red, 0xFFFFFF, 0.3f));
+            b.box(-11.6f, 7, -11.6f, 23.2f, 8, 23.2f, paper);
+            if (!white) {
+                b.skin(SMOOTH);
+                for (int i = 0; i < 4; i++) {
+                    b.push().turnY(i * 90).move(0, 11, 11.8f);
+                    letters(b, "TNT", 1.05f, 0.35f, 0x26222A);
+                    b.pop();
+                }
+            }
+            b.bright(false).skin(WOOD).pipe(6, new float[]{0, 22, 0, 0.6f, 0.6f, 25, 0.4f, 0.55f, 2.4f, 27.6f, 1, 0.5f}, 0xD8C9A0);
+            b.pop();
+            b.glow(2.4f * s, y + 28.4f * s, 1, 11, 0xFFC24A, 1.2f + 0.4f * rnd((int) (t * 30)));
+            b.bright(true).skin(SMOOTH);
+            for (int i = 0; i < 10; i++) {
+                float k = fract(t * 3 + rnd(i)), w = i * 137.5f;
+                b.cube(2.4f + sin(w) * 9 * k, y + 28.4f + 7 * k - 9 * k * k, 1 + cos(w) * 9 * k, 0.9f * (1 - k), i % 2 == 0 ? 0xFFF3C0 : 0xFF9A2E);
+            }
+            b.bright(false).skin(GRAIN);
+            figure(b, 0xBFE6FF, 0.55f * (1 - part(t, 0.3f, 0.42f)), 0, 40);
+            return;
+        }
+        float gone = part(age, 1.2f, 1.75f);
+        ground(b, BURNT, 0.3f, 100 * out(age * 6), 0xFFFFFF, 1 - gone);
+        // the fire ball
+        float f = part(age, 0, 0.75f);
+        b.bright(true).skin(SMOOTH);
+        for (int i = 0; i < 34 && f < 1; i++) {
+            float a = i * 137.5f, h = rnd(i + 5), r = (12 + 34 * rnd(i)) * out(f * 1.3f), s = (15 - 7 * rnd(i + 8)) * (float) Math.sqrt(hill(0.12f + f * 0.88f));
+            b.push().move(sin(a) * r, 9 + 44 * h * out(f) + 14 * f, cos(a) * r).turnY(a + age * 60).turnX(i * 40);
+            float hot = f * 0.8f + 0.1f * rnd(i + 2), clear = 1 - f * f;
+            b.ball(0, 0, 0, s * 0.62f, alpha(ramp(Hats.FIRE, hot - 0.06f), clear), alpha(ramp(Hats.FIRE, hot + 0.06f), clear), alpha(ramp(Hats.FIRE, hot + 0.2f), clear), alpha(ramp(Hats.FIRE, hot + 0.34f), clear));
+            b.pop();
+        }
+        b.bright(false).skin(GRAIN);
+        shock(b, age / 0.5f, 118, 20, 0xFFE2A8);
+        shock(b, (age - 0.1f) / 0.6f, 84, 10, 0xFF9A3C);
+        smoke(b, age - 0.12f, 34, 52, 62, 0x4A4648, 0.75f, 45);
+        float old = b.fade(1 - part(age, 1.1f, 1.6f));
+        debris(b, age, 46, 118, 130, 5, 91, 0x8A6A48, 0x6F9A46, 0xD6362E, 0xF2EBDD, 0x7A5A3A);
+        b.unfade(old);
+        b.glow(0, 20, 0, 230, 0xFFB45A, 1.4f * (1 - part(age, 0, 0.45f)));
+        column(b, 26, 150, 0xFFC27A, 1 - part(age, 0, 0.5f));
+    }
+
+    private static final String LETTERS = "TNGWP";
+    private static final String[][] FONT = {{"#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."}, {"#...#", "##..#", "##..#", "#.#.#", "#..##", "#..##", "#...#"},
+            {".###.", "#...#", "#....", "#..##", "#...#", "#...#", ".###."}, {"#...#", "#...#", "#...#", "#.#.#", "#.#.#", "##.##", "#...#"}, {"####.", "#...#", "#...#", "####.", "#....", "#....", "#...."}};
+
+    /** Letters of small boxes around the middle; they look to +z. */
+    private static void letters(Brush b, String text, float s, float depth, int color) {
+        float x0 = -(text.length() * 6 - 1) * s / 2;
+        for (int i = 0; i < text.length(); i++) {
+            String[] f = FONT[LETTERS.indexOf(text.charAt(i))];
+            for (int r = 0; r < 7; r++) for (int c = 0; c < 5; c++) {
+                // a row of boxes is drawn as one
+                if (f[r].charAt(c) != '#' || c > 0 && f[r].charAt(c - 1) == '#') continue;
+                int n = 1;
+                while (c + n < 5 && f[r].charAt(c + n) == '#') n++;
+                b.box(x0 + (i * 6 + c) * s, (3 - r) * s - s / 2, -depth / 2, n * s, s, depth, color);
+            }
+        }
+    }
+
+    /** Two giant letters of gold: good game. */
+    static void gg(Brush b, float t, Motion m) {
+        float gone = in(part(t, 2.5f, 3));
+        figure(b, 0xFFE9A8, 0.6f * (1 - part(t, 0.1f, 0.4f)), 0, 40);
+        for (int i = 0; i < 2; i++) {
+            float land = 0.4f + i * 0.28f, age = t - land, p = clamp(t / land), y = age < 0 ? 190 * (1 - p * p) : 11 * hill(part(age, 0, 0.24f)) + 3 * hill(part(age, 0.24f, 0.36f));
+            float q = age < 0 ? 0.1f * p : -0.3f * (float) (Math.exp(-8 * age) * Math.cos(20 * age));
+            float x = i == 0 ? -20 : 20;
+            if (age < 0) b.push().move(x, 0, 0).flat(SOFT, 0.35f, 24 + 20 * p, alpha(0x000000, p * 0.7f));
+            if (age < 0) b.pop();
+            b.push().move(x, y + 90 * gone, 0).turnY((age < 0 ? 70 * (1 - p) * (i == 0 ? 1 : -1) : 9 * wave(t + i * 0.3f, 0.3f)) + 540 * gone).size((1 - q) * (1 - gone), (1 + q) * (1 - gone), (1 - q) * (1 - gone)).move(0, 24.5f, 0);
+            b.skin(METAL);
+            letters(b, "G", 7, 9, 0xE8A21E);
+            b.bright(true);
+            letters(b, "G", 7, 9.6f, 0xFFD23C);
+            // a shine runs over the front
+            b.skin(SMOOTH);
+            float shine = fract(t * 0.8f - i * 0.12f) * 1.6f;
+            if (shine < 1) for (int r = 0; r < 7; r++) for (int c = 0; c < 5; c++) {
+                float d = Math.abs((c + r * 0.6f) / 8.2f - shine);
+                if (FONT[2][r].charAt(c) == '#' && d < 0.13f) b.cube((c - 2) * 7, (3 - r) * 7, 4.95f, 7, 7, 0.1f, alpha(0xFFFFFF, 0.8f * (1 - d / 0.13f)));
+            }
+            b.bright(false).skin(GRAIN).pop();
+            b.push().move(x, 0, 0);
+            shock(b, age / 0.45f, 52, 9, 0xFFD86A);
+            smoke(b, age, 10, 26, 7, 0xD8C49A, 0.5f, 25 + i);
+            b.pop();
+        }
+        // confetti from both sides
+        float age = t - 0.68f;
+        int[] c = {0xFF4D5E, 0xFFC93A, 0x4ADE80, 0x4FA8FF, 0xC77BFF, 0xFF8AC2};
+        b.bright(true).skin(SMOOTH);
+        for (int i = 0; i < 90 && age > 0; i++) {
+            float s = i % 2 == 0 ? 1 : -1, v = 1.9f, f = (1 - (float) Math.exp(-v * age)) / v, x = s * (44 - rnd(i, 20, 120) * f), y = 6 + rnd(i + 3, 120, 230) * f - 30 * age * age * 0.62f, z = rnd(i + 5, -60, 60) * f;
+            if (y < 0.4f) y = 0.4f;
+            float old = b.fade(1 - part(t, 2.6f, 3));
+            b.push().move(x, y, z).turnY(i * 50 + age * 200).turnX(y > 0.5f ? age * 420 + i * 30 : 90);
+            b.cube(0, 0, 0, 1.9f, 1.3f, 0.12f, c[i % 6]);
+            b.pop();
+            b.unfade(old);
+        }
+        b.bright(false).skin(GRAIN);
+        for (int i = 0; i < 14; i++) Hats.glint(b, (rnd(i) - 0.5f) * 92, 6 + 48 * rnd(i + 3), 8 + 6 * rnd(i + 7), 7 * (1 - gone), t * 2, i + 400, 0xFFF6D0);
+        b.glow(0, 24, 0, 110, 0xFFC93A, 0.4f * Math.min(1, t * 2) * (1 - gone));
+    }
+
+    /** Long arms come out of the deep and pull the spirit down. */
+    static void kraken(Brush b, float t, Motion m) {
+        float open = out(part(t, 0, 0.5f)) * (1 - part(t, 2.5f, 3)), up = out(part(t, 0.15f, 0.8f)), grab = smooth(part(t, 0.85f, 1.25f)), down = in(part(t, 1.55f, 2.35f));
+        int c = 0x6A2C8F, l = 0xB565D8, sucker = 0xF7C6E6;
+        b.push().turnY(-t * 60).flat(SWIRL, 0.4f, 104 * open, 0x5A3FA8);
+        b.pop();
+        b.bright(true).disc(36, 0.6f, 0, alpha(0x05020C, open), 26 * open, alpha(0x120726, 0.92f * open));
+        b.disc(36, 0.6f, 26 * open, alpha(0x120726, 0.92f * open), 40 * open, 0x01120726);
+        b.bright(false).skin(SMOOTH);
+        // the spirit struggles
+        b.push().move(1.4f * wave(t, 7) * grab * (1 - down), -48 * down, 0).turnZ(5 * wave(t, 4) * grab);
+        figure(b, 0xBFE6FF, 0.75f * part(t, 0, 0.15f) * (1 - part(down, 0.75f, 1)), 0, 40);
+        b.pop();
+        for (int i = 0; i < 8; i++) {
+            float a = i * 45 + 12 * wave(t + i * 0.3f, 0.5f), h = (i % 2 == 0 ? 46 : 32) * up, sink = 62 * down;
+            float[] way = new float[11 * 4];
+            float r = 30, y = -4 - sink, turn;
+            for (int k = 0; k < 11; k++) {
+                float u = k / 10f;
+                // free arms wave outside, then they close around the middle
+                float free = 28 + 9 * u + 7 * sin(u * 200) * wave(t - u * 0.5f + i * 0.21f, 0.7f), tight = lerp(24, 4.6f, smooth(u * 1.7f)), rr = lerp(free, tight, grab), aa = a + lerp(14 * u * wave(t + i, 0.4f), 250 * u * u * (i % 2 == 0 ? 1 : -1), grab);
+                float yy = -4 + lerp(h * u * 1.2f, u < 0.5f ? h * u : h * 0.5f + (i % 2 == 0 ? 14 : 8) * (u - 0.5f), grab) - sink;
+                way[k * 4] = sin(aa) * rr;
+                way[k * 4 + 1] = yy;
+                way[k * 4 + 2] = cos(aa) * rr;
+                way[k * 4 + 3] = k == 10 ? 0 : (4.4f - 3.4f * u) * Math.min(1, up * 1.2f);
+            }
+            if (up <= 0 || down >= 1) continue;
+            b.pipe(8, way, c, c, mix(c, l, 0.12f), mix(c, l, 0.25f), mix(c, l, 0.4f), mix(c, l, 0.55f), mix(c, l, 0.7f), l, l, l);
+            for (int k = 2; k < 9; k++) {
+                float s = way[k * 4 + 3], q = 1 - s * 0.85f / Math.max(1, (float) Math.hypot(way[k * 4], way[k * 4 + 2]));
+                b.ball(way[k * 4] * q, way[k * 4 + 1], way[k * 4 + 2] * q, s * 0.4f, sucker);
+            }
+        }
+        // two eyes in the deep
+        float look = part(t, 0.4f, 0.7f) * (1 - part(t, 2.2f, 2.5f));
+        if (look > 0) for (int s = -1; s <= 1; s += 2) {
+            b.push().move(s * 11, 1, 18).size(1, 1, look * (fract(t * 0.9f) > 0.93f ? 0.15f : 1));
+            b.bright(true).ball(0, 0, 0, 5, 0.6f, 3.2f, 0xFFD23C).ball(0, 0.4f, 0, 1.2f, 0.5f, 2.9f, 0x12061E);
+            b.bright(false).pop();
+            b.glow(s * 11, 2, 18, 18, 0xFFC02E, 0.7f * look);
+        }
+        // bubbles
+        b.bright(true);
+        for (int i = 0; i < 26; i++) {
+            float p = part(t, 0.3f + 1.9f * rnd(i), 0.9f + 2.1f * rnd(i));
+            if (p <= 0 || p >= 1) continue;
+            float a = i * 137.5f, r = 30 * (float) Math.sqrt(rnd(i + 3));
+            b.ball(sin(a) * r, 1 + 26 * p, cos(a) * r, (1 + 1.6f * rnd(i + 5)) * (1 - 0.3f * p), alpha(0xC9A6FF, 0.55f * hill(p)));
+        }
+        b.bright(false).skin(GRAIN);
+        shock(b, (t - 2.32f) / 0.5f, 64, 10, 0xB57BFF);
+        splash(b, (t - 2.3f) * 1.5f, 0, 0);
+    }
+
+    /** A boxing glove on a spring comes from the winner. */
+    static void glove(Brush b, float t, Motion m) {
+        float hit = 0.62f, age = t - hit, out = t < 0.4f ? 0 : t < hit ? in(part(t, 0.4f, hit)) : 1, back = smooth(part(t, 1.25f, 1.7f)), gone = part(t, 1.75f, 2.1f), show = back(part(t, 0, 0.25f)) * (1 - gone);
+        // from the left of the winner: from behind it would fly through their head
+        b.push().turnY(-48);
+        // the spirit flies away and becomes a star in the sky
+        float fly = part(age, 0, 0.75f);
+        if (fly < 1) {
+            b.push().move(0, 30 * fly + 60 * fly * fly, -230 * out(fly)).turnX(-age * (age > 0 ? 900 : 0)).size(1 - 0.75f * fly);
+            if (age > 0) b.move(0, -14, 0);
+            figure(b, 0xBFE6FF, 0.75f * part(t, 0, 0.12f), 0, 40);
+            b.pop();
+        }
+        float star = part(t, hit + 0.68f, hit + 1.3f);
+        if (star > 0 && star < 1) {
+            b.push().move(0, 92, -228).turnZ(star * 200).bright(true).pic(GLINT, 46 * hill(star), 46 * hill(star), 0xFFFFFF);
+            b.turnZ(45).pic(GLINT, 30 * hill(star), 30 * hill(star), 0xFFF3B8);
+            b.bright(false).pop();
+            b.glow(0, 92, -228, 70 * hill(star), 0xFFE9A0, 1);
+        }
+        if (show > 0.01f) {
+            float z = 50 - 46 * out + 40 * back - (t < 0.4f ? -5 * smooth(part(t, 0.15f, 0.4f)) : 0) + (age > 0 && age < 0.5f ? 5 * (float) (Math.exp(-9 * age) * Math.cos(40 * age)) - 5 : 0), base = 62;
+            b.push().move(0, 20, base).size(show).move(0, -20, -base);
+            // a box with a spring
+            b.skin(METAL).push().move(0, 20, base).turnX(-90);
+            b.lathe(16, false, new float[]{0, -9, 11, -9, 11, -2, 9.4f, 0, 0, 0}, 0x5A6276, 0x7D879C, 0xA9B3C6, 0x3A4152).pop();
+            int n = 40;
+            float[] way = new float[(n + 1) * 4];
+            for (int i = 0; i <= n; i++) {
+                float u = i / (float) n, r = 5.4f * Math.min(1, Math.min(u, 1 - u) * 9);
+                way[i * 4] = sin(u * 360 * 7) * r;
+                way[i * 4 + 1] = 20 + cos(u * 360 * 7) * r;
+                way[i * 4 + 2] = lerp(base, z + 8, u);
+                way[i * 4 + 3] = 0.9f;
+            }
+            b.pipe(6, way, 0xC9D2E0);
+            b.push().move(0, 20, z).turnZ(4 * wave(t, 0.6f)).size(2.6f, 2.6f, 2.6f).skin(SMOOTH);
+            // the glove: fist, thumb and a white cuff
+            b.push().turnX(-90);
+            b.lathe(16, true, new float[]{2.4f, -4.4f, 2.7f, -3.6f, 2.5f, -1.4f}, 0xF4F0E8);
+            b.lathe(16, false, new float[]{2.55f, -3.1f, 2.85f, -3.1f, 2.85f, -2.3f, 2.55f, -2.3f}, m.color);
+            b.pop();
+            b.ball(0, 0.3f, -1.1f, 3.9f, 3.7f, 3.8f, 0xA81622, 0xD9222F, 0xE8323F, 0xF04A55);
+            b.ball(0, 1.6f, -2.1f, 3.7f, 2.4f, 3, 0xE8323F);
+            b.push().move(-3.3f, 0.4f, -1.6f).turnY(16).turnX(12).ball(0, 0, 0, 1.4f, 1.5f, 2.7f, 0xD9222F).pop();
+            b.bright(true).push().move(1.7f, 3.3f, -3).turnZ(-24).ball(0, 0, 0, 1.2f, 0.34f, 0.8f, 0xC8FFFFFF).pop().bright(false);
+            b.pop().pop();
+        }
+        if (age > 0) {
+            b.push().move(0, 21, -2).turnX(90);
+            shock(b, age / 0.42f, 56, 3, 0xFFF0C8);
+            b.pop();
+        }
+        b.pop();
+        // POW: a star of the comics
+        float pow = age > 0 ? back(part(age, 0, 0.14f)) * (1 - part(age, 0.45f, 0.62f)) : 0;
+        if (pow > 0.01f) {
+            b.push().move(0, 22, -4).turnZ(9 * wave(t, 2)).size(pow).bright(true).skin(SMOOTH);
+            for (int k = 0; k < 2; k++) for (int i = 0; i < 12; i++) {
+                float a0 = i * 30, r1 = (k == 0 ? 40 : 30) * (0.8f + 0.35f * rnd(i + 3)), r0 = k == 0 ? 21 : 15, z = k * 0.6f;
+                int col = k == 0 ? 0xFFFFB52E : 0xFFFFF3B0;
+                b.quad(0, 0, z, col, sin(a0 - 15) * r0, cos(a0 - 15) * r0, z, col, sin(a0) * r1, cos(a0) * r1, z, col, sin(a0 + 15) * r0, cos(a0 + 15) * r0, z, col);
+            }
+            b.bright(false).skin(GRAIN).pop();
+        }
+        if (age > 0) b.glow(0, 22, 0, 130, 0xFFE2A0, 1.1f * (1 - part(age, 0, 0.3f)));
+        smoke(b, age, 12, 34, 14, 0xE9E3D6, 0.5f, 55);
+        b.skin(GRAIN);
     }
 }

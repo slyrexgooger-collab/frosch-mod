@@ -125,17 +125,26 @@ public final class Outfits {
 
     // ---------- as text ----------
 
-    /** "cape,hat,wings,buddy,aura,kill,color", or "" for nothing at all. */
+    /** "cape,hat__face,wings,buddy,aura__trail,kill,color", or "" for nothing at all. Six words are what the server and older versions of the mod know. */
     static String write(Outfit o) {
         if (o.isEmpty()) return "";
-        return String.join(",", o.cape(), o.hat(), o.wings(), o.buddy(), o.aura(), o.kill(), String.format("%06x", o.color()));
+        return String.join(",", o.cape(), pair(o.hat(), o.face()), o.wings(), o.buddy(), pair(o.aura(), o.trail()), o.kill(), String.format("%06x", o.color()));
+    }
+
+    private static String pair(String a, String b) {
+        return b.isEmpty() ? a : a + "__" + b;
+    }
+
+    private static String half(String pair, int n) {
+        int cut = pair.indexOf("__");
+        return cut < 0 ? n == 0 ? pair : "" : n == 0 ? pair.substring(0, cut) : pair.substring(cut + 2);
     }
 
     /** Null if it is not a look. */
     static Outfit read(String look) {
         if (!LOOK.matcher(look).matches()) return null;
         String[] p = look.split(",");
-        return new Outfit(p[0], p[1], p[2], p[3], p[4], p[5], Integer.parseInt(p[6], 16));
+        return new Outfit(p[0], half(p[1], 0), half(p[1], 1), p[2], p[3], half(p[4], 0), half(p[4], 1), p[5], Integer.parseInt(p[6], 16));
     }
 
     private static UUID uuid(String hex) {

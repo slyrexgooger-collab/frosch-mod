@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import de.slyrex.frosch.FroschConfig;
 import de.slyrex.frosch.cosmetic.Wardrobe.Slot;
 import de.slyrex.frosch.cosmetic.Wardrobe.Thing;
+import de.slyrex.frosch.feature.Hits;
 import de.slyrex.frosch.ui.Anim;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -28,7 +29,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
-/** Kill effects: they play where somebody was beaten. */
+/** Kill effects: they play where a player was beaten, always in the same size. Mobs never start one. */
 public final class KillShow {
     /** Who hit somebody last, and when. */
     private record Hit(UUID by, long at) {
@@ -40,7 +41,7 @@ public final class KillShow {
         final long start = Anim.now();
         Thing thing;
         Vec3 at;
-        float yaw, size, heard;
+        float yaw, heard;
         int light;
 
         float time() {
@@ -49,39 +50,39 @@ public final class KillShow {
     }
 
     private static final int MOST = 5;
-    private static final Map<LivingEntity, Hit> HITS = new WeakHashMap<>();
+    private static final Map<Player, Hit> HITS = new WeakHashMap<>();
     private static final List<Show> SHOWS = new ArrayList<>();
-    private static long lastMob;
 
     private KillShow() {
     }
 
     /** Somebody was hurt. */
     public static void hit(LivingEntity victim, DamageSource source) {
-        if (victim.level().isClientSide() && source.getEntity() instanceof Player p && p != victim) HITS.put(victim, new Hit(p.getUUID(), Anim.millis()));
+        if (victim instanceof Player loser && loser.level().isClientSide() && source.getEntity() instanceof Player p && p != loser) HITS.put(loser, new Hit(p.getUUID(), Anim.millis()));
     }
 
     /** You hit somebody. In the half second after the last damage the server says nothing about new hits, so it would miss the last one on somebody who burns. */
     public static InteractionResult attack(Player player, Level level, InteractionHand hand, Entity target, EntityHitResult at) {
-        if (level.isClientSide() && !player.isSpectator() && target instanceof LivingEntity victim) HITS.put(victim, new Hit(player.getUUID(), Anim.millis()));
+        if (!level.isClientSide() || player.isSpectator()) return InteractionResult.PASS;
+        Hits.attack(player);
+        if (target instanceof Player victim) HITS.put(victim, new Hit(player.getUUID(), Anim.millis()));
         return InteractionResult.PASS;
     }
 
     /** Somebody died: the last one who hit them within 5 seconds has won. */
     public static void died(LivingEntity victim) {
+        if (!(victim instanceof Player)) return;
         Minecraft mc = Minecraft.getInstance();
         Hit h = victim.level().isClientSide() ? HITS.remove(victim) : null;
         long now = Anim.millis();
         // your own death is not a show, you would stand in the middle of it
         if (h == null || now - h.at > 5000 || mc.player == null || victim == mc.player) return;
-        boolean mine = h.by.equals(mc.player.getUUID()), mob = !(victim instanceof Player);
-        // others only show it for real fights; a mob farm shows it now and then
-        if (mob && (!mine || !FroschConfig.get().killMobs || now - lastMob < 700)) return;
+        boolean mine = h.by.equals(mc.player.getUUID());
+        if (mine) Hits.kill((Player) victim);
         Outfit o = mine ? Outfit.mine() : Outfits.effects() ? Outfits.of(h.by) : null;
         Thing thing = o == null ? null : o.thing(Slot.KILL);
         if (thing == null) return;
-        if (mob) lastMob = now;
-        play(thing, o.color(), victim.level(), victim.position(), victim, victim.level().getPlayerByUUID(h.by), Math.max(0.7f, Math.min(1.5f, victim.getBbHeight() / 1.8f)));
+        play(thing, o.color(), victim.level(), victim.position(), victim, victim.level().getPlayerByUUID(h.by));
     }
 
     /** Shows an effect a few steps in front of the player. */
@@ -90,10 +91,10 @@ public final class KillShow {
         if (mc.player == null || mc.level == null) return;
         float yaw = mc.player.getYRot();
         Vec3 ahead = mc.player.position().add(-Curves.sin(yaw) * 6, 1, Curves.cos(yaw) * 6);
-        play(thing, Outfit.mine().color(), mc.level, ahead, mc.player, mc.player, 1);
+        play(thing, Outfit.mine().color(), mc.level, ahead, mc.player, mc.player);
     }
 
-    private static void play(Thing thing, int color, Level level, Vec3 at, Entity body, Entity winner, float size) {
+    private static void play(Thing thing, int color, Level level, Vec3 at, Entity body, Entity winner) {
         // whoever died in the air close to the ground gets it on the ground
         HitResult ground = level.clip(new ClipContext(at.add(0, 0.2, 0), at.add(0, -4, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body));
         Show s = new Show();
@@ -101,7 +102,6 @@ public final class KillShow {
         s.motion.color = color;
         s.at = ground.getType() == HitResult.Type.MISS ? at : ground.getLocation();
         s.yaw = winner == null ? 0 : (float) Math.toDegrees(Math.atan2(winner.getX() - at.x, winner.getZ() - at.z));
-        s.size = size;
         BlockPos above = BlockPos.containing(s.at.x, s.at.y + 0.6, s.at.z);
         s.light = level.getBrightness(LightLayer.BLOCK, above) << 4 | level.getBrightness(LightLayer.SKY, above) << 20;
         while (SHOWS.size() >= MOST) SHOWS.removeFirst();
@@ -128,15 +128,14 @@ public final class KillShow {
     /** Draws the running effects together with the players and mobs. */
     public static void submit(PoseStack pose, SubmitNodeCollector out, Vec3 camera) {
         for (Show s : SHOWS) {
-            double away = s.at.distanceTo(camera);
-            // smaller from close up, so it never hides the rest of the fight
-            float t = s.time(), near = (float) Math.min(1, (away - 1.4) / 3.6);
-            if (t >= s.thing.size() || away > 96 || near < 0.02f) continue;
-            s.thing.painter().paint(s.brush.clear().turnY(s.yaw), t, s.motion);
+            float t = s.time();
+            if (t >= s.thing.size() || s.at.distanceTo(camera) > 96) continue;
+            s.brush.rough = s.at.distanceTo(camera) > 20;
+            Rig.paint(s.thing, s.brush.clear().turnY(s.yaw), t, s.motion);
             pose.pushPose();
             pose.translate(s.at.x - camera.x, s.at.y - camera.y, s.at.z - camera.z);
-            float scale = s.size * near / 16;
-            pose.scale(scale, scale, scale);
+            pose.scale(1 / 16f, 1 / 16f, 1 / 16f);
+            pose.translate(0, CosmeticLayer.lift(), 0);
             Ink.submit(pose, out, s.light, s.brush);
             pose.popPose();
         }

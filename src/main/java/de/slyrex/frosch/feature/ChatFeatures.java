@@ -10,6 +10,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 
@@ -17,132 +18,119 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Ad filter, times, mentions, private messages, second chat window and warnings about teleport requests. */
+/** Ad filter, times, mentions, second chat window and warnings about teleport requests. */
 public final class ChatFeatures {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
     private static final Map<String, Pattern> PATTERNS = new HashMap<>();
     /** True while the mod itself adds a line. */
     private static boolean adding;
+    /** The line that is on its way to the main chat is a private message. */
+    private static boolean privateLine;
 
-    public record Msg(boolean out, String text, long time) {
-    }
+    /** A line of the second window. who = the other player of a private message, else null. */
+    public static final class SecondLine {
+        public final Component text;
+        public final String who;
+        public final boolean out;
+        public final long time = System.currentTimeMillis();
+        private List<FormattedCharSequence> rows;
+        private int width;
 
-    public static final class Conversation {
-        public final String name;
-        public final List<Msg> messages = new ArrayList<>();
-        public int unread;
-        public long last;
+        SecondLine(Component text, String who, boolean out) {
+            this.text = text;
+            this.who = who;
+            this.out = out;
+        }
 
-        Conversation(String name) {
-            this.name = name;
+        /** The text broken into rows; kept, because the window asks for it in every frame. */
+        public List<FormattedCharSequence> rows(int width) {
+            if (rows == null || this.width != width) {
+                rows = Minecraft.getInstance().font.split(text, width);
+                this.width = width;
+            }
+            return rows;
         }
     }
 
-    public record SecondLine(Component text, long time) {
-    }
-
-    /** Conversations, the newest last. The key is the name in lower case. */
-    public static final Map<String, Conversation> CONVERSATIONS = new LinkedHashMap<>();
     public static final List<SecondLine> SECOND_CHAT = new ArrayList<>();
+    /** The last lines that were no private message, so that the player can show the mod one it did not recognize. */
+    public static final List<String> RECENT = new ArrayList<>();
 
     private ChatFeatures() {
     }
 
-    /** Called for every line of the chat. True = do not show it in the main chat. */
+    /** A line from the server or a player, before the chat gets it. False = the main chat does not show it. */
+    public static boolean receive(Component message) {
+        FroschConfig c = FroschConfig.get();
+        String plain = ChatFormatting.stripFormatting(message.getString());
+        if (plain == null || plain.isBlank()) return true;
+        privateLine = false;
+        PrivateChats.Found pm = PrivateChats.find(message, plain);
+        // somebody the player already talks to is never an ad
+        boolean known = pm != null && (pm.out() || PrivateChats.get(pm.name()) != null);
+        if (c.adBlock && !known && containsAny(plain, c.adWords)) return false;
+        if (pm != null) {
+            PrivateChats.take(pm, plain);
+            privateLine = true;
+        } else {
+            PrivateChats.refused(plain);
+            checkTeleport(plain);
+            RECENT.add(plain);
+            if (RECENT.size() > 14) RECENT.remove(0);
+        }
+        if (pm != null ? c.secondChatPms : containsAny(plain, c.secondChatWords)) {
+            second(c.streamerMode && pm != null ? hidden() : message, pm == null ? null : pm.name(), pm != null && pm.out());
+            return pm == null || !c.secondChat || !c.secondChatHidePmsInMain;
+        }
+        return true;
+    }
+
+    private static Component hidden() {
+        return Component.literal("Private message, hidden by the streamer mode").withStyle(ChatFormatting.GRAY);
+    }
+
+    /** Adds a line to the second window. */
+    static void second(Component text, String who, boolean out) {
+        FroschConfig c = FroschConfig.get();
+        if (!c.secondChat || who != null && !c.secondChatPms) return;
+        MutableComponent line = Component.empty();
+        if (c.secondChatTime) line.append(Component.literal(LocalTime.now().format(TIME) + " ").withColor(0x84968E));
+        SECOND_CHAT.add(new SecondLine(line.append(text), who, out));
+        while (SECOND_CHAT.size() > 200) SECOND_CHAT.remove(0);
+    }
+
+    /** Called for every line of the main chat. True = it was added again with the time or a mark, or without the private text. */
     public static boolean onMessage(ChatComponent chat, Component message, MessageSignature sig, GuiMessageTag tag) {
         if (adding) return false;
         FroschConfig c = FroschConfig.get();
         String plain = ChatFormatting.stripFormatting(message.getString());
         if (plain == null || plain.isEmpty() || plain.startsWith("[Frosch]")) return false;
-        if (c.adBlock && containsAny(plain, c.adWords)) return true;
-        checkTeleport(plain);
-
-        boolean pm = privateMessage(plain, c.pmPatternsIn, false) || privateMessage(plain, c.pmPatternsOut, true);
-        if (c.secondChat && (pm && c.secondChatPms || containsAny(plain, c.secondChatWords))) {
-            SECOND_CHAT.add(new SecondLine(c.streamerMode && pm
-                    ? Component.literal("[PM hidden - streamer mode]").withStyle(ChatFormatting.GRAY) : message, System.currentTimeMillis()));
-            while (SECOND_CHAT.size() > 100) SECOND_CHAT.remove(0);
-            if (pm && c.secondChatHidePmsInMain) return true;
-        }
-
-        boolean mention = c.mentions && !pm && isMention(plain);
+        boolean secret = privateLine && c.streamerMode, mention = c.mentions && !privateLine && isMention(plain);
+        privateLine = false;
         if (mention && c.mentionSound) sound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.4f);
-        if (!c.chatTimestamps && !mention) return false;
+        if (!c.chatTimestamps && !mention && !secret) return false;
 
         MutableComponent out = Component.empty();
         if (c.chatTimestamps) out.append(Component.literal("[" + LocalTime.now().format(TIME) + "] ").withStyle(ChatFormatting.DARK_GRAY));
         if (mention) out.append(Component.literal("» ").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
         adding = true;
         try {
-            chat.addMessage(out.append(message), sig, tag);
+            chat.addMessage(out.append(secret ? hidden() : message), sig, tag);
         } finally {
             adding = false;
         }
         return true;
     }
 
-    private static void sound(SoundEvent sound, float pitch) {
+    static void sound(SoundEvent sound, float pitch) {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch)));
-    }
-
-    // ---------- private messages ----------
-
-    private static boolean privateMessage(String plain, List<String> patterns, boolean out) {
-        for (String p : patterns) {
-            Matcher m = match(p, plain);
-            if (m == null) continue;
-            try {
-                String name = m.group("name");
-                if (name == null && p.contains("(?<name2>")) name = m.group("name2");
-                remember(name, m.group("msg"), out);
-                return true;
-            } catch (IllegalArgumentException e) {
-                // a pattern without the groups name and msg
-            }
-        }
-        return false;
-    }
-
-    private static void remember(String name, String text, boolean out) {
-        if (name == null || text == null) return;
-        Conversation conv = CONVERSATIONS.remove(name.toLowerCase(Locale.ROOT));
-        if (conv == null) conv = new Conversation(name);
-        conv.messages.add(new Msg(out, text.trim(), System.currentTimeMillis()));
-        while (conv.messages.size() > 200) conv.messages.remove(0);
-        if (!out) {
-            conv.unread++;
-            if (!isTrusted(name)) Reputation.checkStranger(name);
-        }
-        conv.last = System.currentTimeMillis();
-        CONVERSATIONS.put(name.toLowerCase(Locale.ROOT), conv);
-        while (CONVERSATIONS.size() > 40) CONVERSATIONS.remove(CONVERSATIONS.keySet().iterator().next());
-    }
-
-    /** Opens a conversation with somebody who has not written yet. */
-    public static void start(String name) {
-        CONVERSATIONS.putIfAbsent(name.toLowerCase(Locale.ROOT), new Conversation(name));
-    }
-
-    public static int totalUnread() {
-        int n = 0;
-        for (Conversation c : CONVERSATIONS.values()) n += c.unread;
-        return n;
-    }
-
-    /** Sends an answer. Only called when the player presses Enter or the send button. */
-    public static void sendPm(String name, String text) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || text.isBlank()) return;
-        String cmd = FroschConfig.get().msgCommand.replace("{name}", name).replace("{text}", text.trim());
-        mc.player.connection.sendCommand(cmd.startsWith("/") ? cmd.substring(1) : cmd);
     }
 
     // ---------- mentions ----------
@@ -211,7 +199,7 @@ public final class ChatFeatures {
     }
 
     /** First match of a pattern from the settings, or null. A broken pattern never matches. */
-    private static Matcher match(String pattern, String text) {
+    static Matcher match(String pattern, String text) {
         if (!PATTERNS.containsKey(pattern)) {
             Pattern p = null;
             try {

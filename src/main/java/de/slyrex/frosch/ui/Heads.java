@@ -42,6 +42,14 @@ public final class Heads {
         return find(name) != null;
     }
 
+    /** Every real name in the tab list. */
+    public static List<String> names() {
+        var net = Minecraft.getInstance().getConnection();
+        List<String> out = new ArrayList<>();
+        if (net != null) for (PlayerInfo p : net.getOnlinePlayers()) if (Reputation.validName(p.getProfile().name())) out.add(p.getProfile().name());
+        return out;
+    }
+
     /** Names in the tab list that contain a text, without the own name. Names that start with it come first. */
     public static List<String> matching(String text, int max) {
         var mc = Minecraft.getInstance();
