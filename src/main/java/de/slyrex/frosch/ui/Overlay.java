@@ -1,0 +1,134 @@
+package de.slyrex.frosch.ui;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import de.slyrex.frosch.FroschConfig;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+
+/** A piece of the Frosch menu on top of one of Minecraft's screens, e.g. the calculator next to the inventory. */
+public abstract class Overlay {
+    private static Overlay current;
+
+    protected final Screen screen;
+    /** Size of a menu unit in GUI units, and the size of the screen in menu units. */
+    protected float scale = 1;
+    protected int vw, vh;
+    /** The mouse button went down on the overlay and is still held. */
+    protected boolean held;
+
+    protected Overlay(Screen screen) {
+        this.screen = screen;
+    }
+
+    /** Draws the overlay and registers its click areas. */
+    protected abstract void draw();
+
+    /** True where the mouse belongs to the overlay and not to the screen below. */
+    protected abstract boolean covers(float x, float y);
+
+    /** A key that no text field of the overlay wanted. True if the screen below must not get it. */
+    protected boolean key(KeyEvent event) {
+        return false;
+    }
+
+    /** A typed character, before a text field of the overlay gets it. True if the overlay used it. */
+    protected boolean typed(int codepoint) {
+        return false;
+    }
+
+    /** Escape was pressed. True if the overlay closed something, else the screen closes. */
+    protected boolean escape() {
+        return false;
+    }
+
+    /** Puts an overlay on its screen. Called every time the screen is built, e.g. when the window changes its size. */
+    public static void attach(Overlay o) {
+        current = o;
+        Ui.reset();
+        ScreenMouseEvents.allowMouseClick(o.screen).register((s, e) -> !o.click(e));
+        ScreenMouseEvents.allowMouseRelease(o.screen).register((s, e) -> !o.release(e));
+        ScreenMouseEvents.allowMouseDrag(o.screen).register((s, e, dx, dy) -> !o.held);
+        ScreenMouseEvents.allowMouseScroll(o.screen).register((s, x, y, sx, sy) -> !o.scroll(x, y, sy));
+        ScreenKeyboardEvents.allowKeyPress(o.screen).register((s, e) -> !o.keyDown(e));
+        ScreenEvents.remove(o.screen).register(s -> {
+            if (current != o) return;
+            current = null;
+            Ui.reset();
+            FroschConfig.save();
+        });
+    }
+
+    /** Draws the overlay of a screen, if it has one. True if the mouse is on it. */
+    public static boolean render(Screen screen, GuiGraphicsExtractor g) {
+        return current != null && current.screen == screen && current.frame(g);
+    }
+
+    /** A character was typed somewhere in the game. True if an overlay used it. */
+    public static boolean charTyped(int codepoint) {
+        if (current == null || current.screen != Minecraft.getInstance().gui.screen()) return false;
+        if (current.typed(codepoint)) return true;
+        TextField f = Ui.focus();
+        if (f != null) f.typed(codepoint);
+        return f != null;
+    }
+
+    private boolean frame(GuiGraphicsExtractor g) {
+        g.nextStratum();
+        scale = Gfx.menuScale();
+        vw = (int) Math.ceil(screen.width / scale);
+        vh = (int) Math.ceil(screen.height / scale);
+        g.pose().pushMatrix();
+        g.pose().scale(scale, scale);
+        Gfx.begin(g, scale);
+        float x = Ui.mouseX(scale), y = Ui.mouseY(scale);
+        // the mouse can move while a button is held, also without a drag event
+        if (held) Ui.dragTo(x, y);
+        Ui.begin(x, y, vw, vh);
+        draw();
+        Ui.end();
+        Gfx.end();
+        g.pose().popMatrix();
+        return covers(x, y);
+    }
+
+    private boolean click(MouseButtonEvent e) {
+        float x = (float) (e.x() / scale), y = (float) (e.y() / scale);
+        if (!covers(x, y) && !Ui.popupOpen()) {
+            Ui.focus(null);
+            return false;
+        }
+        boolean right = e.button() == InputConstants.MOUSE_BUTTON_RIGHT;
+        if (right || e.button() == InputConstants.MOUSE_BUTTON_LEFT) Ui.click(x, y, right);
+        held = true;
+        return true;
+    }
+
+    /** Minecraft would drop the item on the cursor if it saw a release outside of the inventory. */
+    private boolean release(MouseButtonEvent e) {
+        boolean mine = held || covers((float) (e.x() / scale), (float) (e.y() / scale));
+        if (held) Ui.release();
+        held = false;
+        return mine;
+    }
+
+    private boolean scroll(double x, double y, double amount) {
+        return covers((float) (x / scale), (float) (y / scale)) && (Ui.wheel(x / scale, y / scale, amount) || true);
+    }
+
+    private boolean keyDown(KeyEvent e) {
+        if (e.isEscape()) {
+            boolean popup = Ui.popupOpen();
+            Ui.closePopup();
+            Ui.focus(null);
+            return popup || escape();
+        }
+        TextField f = Ui.focus();
+        return f != null && f.key(e) || key(e);
+    }
+}
