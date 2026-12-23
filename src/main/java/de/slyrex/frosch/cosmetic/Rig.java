@@ -1,8 +1,12 @@
 package de.slyrex.frosch.cosmetic;
 
+import de.slyrex.frosch.FroschClient;
 import de.slyrex.frosch.cosmetic.Wardrobe.Slot;
 import de.slyrex.frosch.cosmetic.Wardrobe.Thing;
 import de.slyrex.frosch.ui.Anim;
+
+import java.util.HashSet;
+import java.util.Set;
 
 import static de.slyrex.frosch.cosmetic.Curves.*;
 
@@ -26,6 +30,8 @@ public final class Rig {
     public final Motion motion = new Motion();
     /** Place of the buddy, seen from the neck of its owner. */
     float buddyX = SIDE, buddyY = UP, buddyZ = FRONT;
+    /** From far away round things need fewer sides. */
+    boolean rough;
 
     private long last;
     private double x, y, z;
@@ -89,6 +95,18 @@ public final class Rig {
         last = now;
     }
 
+    private static final Set<Thing> BROKEN = new HashSet<>();
+
+    /** Others choose what they wear, so a mistake in one of the painters must never end your game: then it is just not there. */
+    public static void paint(Thing thing, Brush brush, float t, Motion motion) {
+        try {
+            thing.painter().paint(brush, t, motion);
+        } catch (RuntimeException e) {
+            brush.clear();
+            if (BROKEN.add(thing)) FroschClient.LOG.warn("Cosmetic {} {}: ", thing.slot(), thing.id(), e);
+        }
+    }
+
     /** The painted thing. It is painted again when the last time is longer ago than wait nanoseconds. */
     Brush model(Thing thing, float t, long wait) {
         int i = thing.slot().ordinal();
@@ -98,7 +116,8 @@ public final class Rig {
         if (p.thing != thing || now - p.painted >= wait) {
             p.thing = thing;
             p.painted = now;
-            thing.painter().paint(p.brush.clear(), t, motion);
+            p.brush.rough = rough;
+            paint(thing, p.brush.clear(), t, motion);
         }
         return p.brush;
     }

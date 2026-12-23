@@ -28,6 +28,7 @@ public class PlacesPage extends Page {
         }
         Places.add(name.isEmpty() ? "Place " + (Places.here().size() + 1) : name.trimmed(), color);
         name.clear();
+        Ui.note("Saved");
         int i = 0;
         while (i < COLORS.length && COLORS[i] != color) i++;
         color = COLORS[(i + 1) % COLORS.length];
@@ -50,8 +51,14 @@ public class PlacesPage extends Page {
         Ui.primary(x2 - bw, y, bw, 18, Icon.PLACE, "Save this place", this::save);
         y += 24;
         int half = half();
-        Ui.toggle(x1, y, half, "Remember where I died", c.placesDeath, v -> c.placesDeath = v);
-        y = Ui.toggle(x1 + half + 8, y, half, "Show on the compass", "The compass itself is on the page Compass", c.compassPlaces, v -> c.compassPlaces = v);
+        int rx = x1 + half + 8, below = Ui.toggle(x1, y, half, "Show them while you play", "A mark in the direction of every place, with the distance. Look at it to read the name.", c.placesShow, v -> c.placesShow = v);
+        below = Math.max(below, Ui.toggle(rx, y, half, "Beam of light", "Stands at your places like the beam of a beacon", c.placesBeam && c.placesShow, v -> {
+            c.placesBeam = v;
+            if (v) c.placesShow = true;
+        }));
+        y = Ui.toggle(x1, below, half, "Remember where I died", c.placesDeath, v -> c.placesDeath = v);
+        y = Math.max(y, Ui.toggle(rx, below, half, "Show on the compass", "The compass itself is on the page Compass", c.compassPlaces, v -> c.compassPlaces = v));
+        if (c.streamerMode && c.placesShow) y = Gfx.wrapSmall("Streamer mode is on, so nothing is shown while you play.", x1 + 2, y, w() - 4, Gfx.GOLD) + 4;
 
         List<Place> here = Places.here();
         y = Ui.section(x1, y + 2, w(), Session.world().isEmpty() ? "Places" : "Places on " + Gfx.clipBold(Session.world(), w() / 2f), "Compass", () -> s.open(Module.COMPASS));
@@ -91,12 +98,12 @@ public class PlacesPage extends Page {
         Gfx.small(hidden ? "hidden" : Gfx.clipSmall(at, bx - x - 40), x + 34, y + 19, Gfx.MUTED);
         if (!hidden) Ui.tip(x + 34, y, bx, y + h, other(p));
 
-        Ui.iconButton(bx, y + 7, 18, Icon.EYE, p.shown ? Gfx.ACCENT : Gfx.DIM, p.shown ? "On the compass" : "Not on the compass", () -> {
+        Ui.iconButton(bx, y + 7, 18, Icon.EYE, p.shown ? Gfx.ACCENT : Gfx.DIM, p.shown ? "Shown while you play" : "Hidden while you play", () -> {
             p.shown = !p.shown;
             FroschConfig.save();
         });
         Ui.iconButton(bx + 18, y + 7, 18, Icon.COPY, "Copy the coordinates", () -> Ui.copy(p.x + " " + p.y + " " + p.z));
-        Ui.iconButton(bx + 36, y + 7, 18, Icon.TRASH, "Delete", () -> {
+        Ui.deleteButton(bx + 36, y + 7, p, "Delete this place", () -> {
             FroschConfig.get().places.remove(p);
             FroschConfig.save();
         });

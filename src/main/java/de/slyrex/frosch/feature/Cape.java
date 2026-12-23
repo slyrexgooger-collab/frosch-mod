@@ -51,24 +51,32 @@ public final class Cape {
     }
 
     private static final Map<String, CapeArt.Painter> PAINTED = new LinkedHashMap<>();
-    public static final List<Style> FROSCH = new ArrayList<>(), NEW = new ArrayList<>(), CREW = new ArrayList<>();
+    public static final List<Style> NEW = new ArrayList<>(), SCENES = new ArrayList<>(), FROSCH = new ArrayList<>(), CREW = new ArrayList<>();
     private static final Set<String> CREW_IDS = new HashSet<>();
     /** Numbers of version 2, where a cape was only an index. */
     private static final String[] OLD = {"frog", "lily", "slyrex", "accent", "midnight", "sunset"};
 
     static {
-        painted(NEW, "galaxy", "Galaxy", CapeArt::galaxy);
-        painted(NEW, "koi", "Koi pond", CapeArt::koi);
-        painted(NEW, "soulfire", "Soul fire", CapeArt::soulFire);
-        painted(NEW, "neon", "Neon drive", CapeArt::neon);
-        painted(NEW, "ender", "Ender eye", CapeArt::ender);
-        painted(NEW, "swamp", "Swamp night", CapeArt::swamp);
-        painted(NEW, "deepsea", "Deep sea", CapeArt::deepSea);
-        painted(NEW, "lava", "Lava", CapeArt::lava);
-        painted(NEW, "winter", "Winter cabin", CapeArt::winter);
-        painted(NEW, "matrix", "Matrix", CapeArt::matrix);
-        painted(NEW, "slime", "Slime", CapeArt::slime);
-        painted(NEW, "prism", "Prism", CapeArt::prism);
+        painted(NEW, "phoenix", "Phoenix", CapeArt::phoenix);
+        painted(NEW, "arcade", "Frog arcade", CapeArt::arcade);
+        painted(NEW, "nightcat", "Night cat", CapeArt::nightCat);
+        painted(NEW, "fireworks", "Fireworks", CapeArt::fireworks);
+        painted(NEW, "clockwork", "Clockwork", CapeArt::clockwork);
+        painted(NEW, "kintsugi", "Golden cracks", CapeArt::kintsugi);
+        painted(NEW, "rain", "Rainy city", CapeArt::rain);
+        painted(NEW, "glass", "Church window", CapeArt::glass);
+        painted(SCENES, "galaxy", "Galaxy", CapeArt::galaxy);
+        painted(SCENES, "koi", "Koi pond", CapeArt::koi);
+        painted(SCENES, "soulfire", "Soul fire", CapeArt::soulFire);
+        painted(SCENES, "neon", "Neon drive", CapeArt::neon);
+        painted(SCENES, "ender", "Ender eye", CapeArt::ender);
+        painted(SCENES, "swamp", "Swamp night", CapeArt::swamp);
+        painted(SCENES, "deepsea", "Deep sea", CapeArt::deepSea);
+        painted(SCENES, "lava", "Lava", CapeArt::lava);
+        painted(SCENES, "winter", "Winter cabin", CapeArt::winter);
+        painted(SCENES, "matrix", "Matrix", CapeArt::matrix);
+        painted(SCENES, "slime", "Slime", CapeArt::slime);
+        painted(SCENES, "prism", "Prism", CapeArt::prism);
         painted(FROSCH, "frog", "Frog king", CapeArt::frog);
         painted(FROSCH, "lily", "Lily pads", CapeArt::lily);
         painted(FROSCH, "slyrex", "Slyrex", CapeArt::slyrex);
@@ -100,7 +108,7 @@ public final class Cape {
     }
 
     public static String titleOf(String id) {
-        for (List<Style> group : List.of(NEW, FROSCH, CREW)) for (Style s : group) if (s.id.equals(id)) return s.title;
+        for (List<Style> group : List.of(NEW, SCENES, FROSCH, CREW)) for (Style s : group) if (s.id.equals(id)) return s.title;
         return id.startsWith(OWN) ? name(id.substring(OWN.length())) : title(id);
     }
 

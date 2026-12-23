@@ -39,6 +39,15 @@ public final class ResourcePacks {
         else PENDING.put(fileName, on);
     }
 
+    /** Files that are switched on but not loaded yet. */
+    public static List<String> turnedOn() {
+        List<String> on = new ArrayList<>();
+        PENDING.forEach((f, v) -> {
+            if (v) on.add(f);
+        });
+        return on;
+    }
+
     public static int pending() {
         return PENDING.size();
     }
@@ -56,9 +65,15 @@ public final class ResourcePacks {
      * Frosch Mix always stays on top.
      */
     public static void set(List<String> turnOn, Collection<String> turnOff) {
+        choose(turnOn, turnOff);
+        // reloads the textures only if the list really changed
+        Minecraft.getInstance().options.updateResourcePacks(Minecraft.getInstance().getResourcePackRepository());
+    }
+
+    /** The same without loading anything, for changes that load the textures anyway. */
+    static void choose(List<String> turnOn, Collection<String> turnOff) {
         PENDING.keySet().removeIf(f -> turnOn.contains(f) || turnOff.contains(f));
-        Minecraft mc = Minecraft.getInstance();
-        PackRepository repo = mc.getResourcePackRepository();
+        PackRepository repo = Minecraft.getInstance().getResourcePackRepository();
         repo.reload();
         List<String> selected = new ArrayList<>(repo.getSelectedIds());
         for (String f : turnOff) selected.remove(id(f));
@@ -69,7 +84,5 @@ public final class ResourcePacks {
         }
         if (selected.remove(TextureMixer.MIX_ID)) selected.add(TextureMixer.MIX_ID);
         repo.setSelected(selected);
-        // reloads the textures only if the list really changed
-        mc.options.updateResourcePacks(repo);
     }
 }

@@ -44,8 +44,28 @@ public final class FroschConfig {
     public Map<String, String> starterFiles = new LinkedHashMap<>();
     /** Project ids the automatic install already tried (deleted packs are not downloaded again). */
     public List<String> starterTried = new ArrayList<>();
-    /** Last look preset the player picked ("" = none yet). */
-    public String lookPreset = "";
+
+    // ---------- Home page ----------
+    /** Ids of the quick switches in the order of the tiles, see QuickSwitches. */
+    public List<String> quickSwitches = new ArrayList<>(List.of("hud", "crosshair", "compass", "keystrokes", "zoom", "outline", "hitcolor", "secondchat"));
+    public List<Look> looks = new ArrayList<>();
+    /** Ready-made looks this player already got. */
+    public List<String> looksKnown = new ArrayList<>();
+    /** What the player had before the last look, for "Undo". */
+    public Look lookBefore;
+
+    /** One click changes all of this together, see MyLooks. */
+    public static final class Look {
+        /** Only the ready-made looks have one. */
+        public String id = "";
+        public String name = "", icon = "minecraft:painting";
+        /** Texture packs from bottom to top; null = the look does not touch them. */
+        public List<String> packs;
+        /** Packs that are not in the list stay on. */
+        public boolean keepOthers;
+        /** Name of a setting in this class -> value. */
+        public JsonObject settings = new JsonObject();
+    }
 
     // ---------- HUD ----------
     /** Parts of the HUD that were moved or resized: part id -> place. */
@@ -81,6 +101,9 @@ public final class FroschConfig {
     public List<Place> places = new ArrayList<>();
     /** Remember where you died. */
     public boolean placesDeath = true;
+    /** Marks with the distance while playing, and a beam of light like the one of a beacon. */
+    public boolean placesShow = true;
+    public boolean placesBeam = true;
 
     /** Coordinates the player saved. */
     public static final class Place {
@@ -128,6 +151,19 @@ public final class FroschConfig {
     /** The painted crosshair as a share code. */
     public String crosshairPixels = "";
 
+    // ---------- Hits and kills ----------
+    /** A mark at the crosshair when a hit of yours counted. */
+    public boolean hitMarker = true;
+    /** One of HitMark.STYLES, and its color and size in percent. */
+    public int hitMarkerStyle = 0;
+    public int hitMarkerColor = 0xFFFFFF;
+    public int hitMarkerSize = 100;
+    /** One of Hits.SOUNDS; 0 = none. */
+    public int hitSound = 0;
+    public int hitSoundVolume = 60;
+    public boolean comboCounter = true;
+    public boolean killBanner = true;
+
     // ---------- Block outline ----------
     public boolean outlineEnabled = false;
     public int outlineColor = 0x4ADE80;
@@ -140,14 +176,13 @@ public final class FroschConfig {
     /** Id of the cape, see Cape. */
     public String cape = "frog";
     /** Ids from the Wardrobe, "" = nothing. */
-    public String hat = "", wings = "", buddy = "", aura = "", killEffect = "";
-    /** Kill effects also for mobs, and with sounds. */
-    public boolean killMobs = true;
+    public String hat = "", face = "", wings = "", buddy = "", aura = "", trail = "", killEffect = "";
+    /** Finishers with sounds. */
     public boolean killSound = true;
     /** Tell the other players with the mod what you wear (cape and cosmetics), and see what they wear. */
     public boolean shareLook = true;
     public boolean seeLooks = true;
-    /** Auras and kill effects of others. */
+    /** Auras, trails and finishers of others. */
     public boolean seeEffects = true;
     /** What the server knows about this player ("uuid:look"), and since when. */
     public String lookSent = "";
@@ -156,21 +191,29 @@ public final class FroschConfig {
     // ---------- Textures, colors, sky ----------
     /** Mixer category -> style. */
     public Map<String, String> textureMix = new LinkedHashMap<>();
+    /** The palette for the effects of the texture mixer. */
+    public int mixDark = 0x0E4A2A, mixLight = 0xC8FFD8;
     public boolean hitColorEnabled = false;
     public int hitColor = 0x3DDC84;
     /** Alpha of the hit overlay, 0-255 (vanilla 178) */
     public int hitColorAlpha = 150;
-    /** 0 vanilla, 1 frog, 2 gold, 3 ruby, 4 ice, 5 purple, 6 rainbow */
+    /** The hit color runs through the rainbow. */
+    public boolean hitRainbow = false;
+    /** One of Looks.TOTEMS; 0 = vanilla. */
     public int totemColors = 0;
     public boolean skyEnabled = false;
     public int skyColor = 0x7FD8B0;
     public int skyStrength = 60;
-    /** 0 = own color, otherwise one of Looks.SKY_PRESETS */
+    /** 0 = own color, otherwise one of Looks.TINTS; from PaintedSky.FIRST on a painted sky */
     public int skyPreset = 0;
+    /** Painted skies are there during the day too, and not only at night. */
+    public boolean skyAlways = true;
 
     // ---------- Item model ----------
     /** Size and position per item, key is the item id like "minecraft:totem_of_undying". */
     public Map<String, ItemLook> itemLooks = new LinkedHashMap<>();
+    /** Dropped items lie on the ground instead of floating and turning. */
+    public boolean flatItems = false;
 
     public static final class ItemLook {
         /** Percent. */
@@ -219,16 +262,18 @@ public final class FroschConfig {
     public boolean secondChatPms = true;
     public boolean secondChatHidePmsInMain = false;
     public List<String> secondChatWords = new ArrayList<>();
-    /** Patterns for incoming private messages. Groups: name, msg */
-    public List<String> pmPatternsIn = new ArrayList<>(List.of(
-            "(?<name>[A-Za-z0-9_]{3,16}) ?(?:->|→) ?(?:mir|me|dir|you)\\]? ?:? (?<msg>.+)",
-            "(?:Von|From) (?<name>[A-Za-z0-9_]{3,16}) ?: (?<msg>.+)",
-            "(?<name>[A-Za-z0-9_]{3,16}) (?:flüstert dir zu|whispers to you): (?<msg>.+)"));
-    /** Patterns for outgoing private messages. Groups: name, msg */
-    public List<String> pmPatternsOut = new ArrayList<>(List.of(
-            "(?:mir|me|ich|du|you) ?(?:->|→) ?(?<name>[A-Za-z0-9_]{3,16})\\]? ?:? (?<msg>.+)",
-            "(?:An|To) (?<name>[A-Za-z0-9_]{3,16}) ?: (?<msg>.+)",
-            "(?:Du flüsterst (?<name>[A-Za-z0-9_]{3,16}) zu|You whisper to (?<name2>[A-Za-z0-9_]{3,16})): (?<msg>.+)"));
+    public boolean secondChatTime = true;
+    public int secondChatWidth = 240;
+    public int secondChatLines = 10;
+    /** How long a line stays while the chat is closed. */
+    public int secondChatSeconds = 20;
+    /** Sound for a new private message. */
+    public boolean pmSound = true;
+    /** Keep the private messages after the game was closed. */
+    public boolean pmKeep = true;
+    /** Extra patterns for private messages the mod does not recognize by itself. Groups: name, msg */
+    public List<String> pmPatternsIn = new ArrayList<>();
+    public List<String> pmPatternsOut = new ArrayList<>();
     /** Command for replies, without the slash. {name} and {text} are replaced. */
     public String msgCommand = "msg {name} {text}";
 
@@ -279,13 +324,11 @@ public final class FroschConfig {
     }
 
     // ---------- Calculator ----------
-    /** Show the calculator next to inventories, and whether it is unfolded. */
+    /** Show the calculator at inventories, and whether it is pulled out. */
     public boolean calcInventory = true;
     public boolean calcOpen = false;
     /** Also next to chests and server menus. */
     public boolean calcChests = true;
-    /** Where the player dragged it, as a fraction of the free space (-1 = next to the inventory). */
-    public float calcX = -1, calcY = -1;
     public List<String> calcHistory = new ArrayList<>();
 
     // ---------- To-dos and timers ----------
@@ -364,6 +407,7 @@ public final class FroschConfig {
         places.removeIf(p -> p == null || p.name == null || p.world == null || p.dimension == null);
         timers.removeIf(t -> t == null || t.name == null);
         todos.removeIf(t -> t == null || t.text == null);
+        looks.removeIf(l -> l == null || l.id == null || l.name == null || l.icon == null || l.settings == null);
         if (accent == 0) accent = defaults.accent;
     }
 
@@ -381,6 +425,10 @@ public final class FroschConfig {
         }
         if (old.has("capeStyle") && !old.has("cape")) cape = Cape.oldId(old.get("capeStyle").getAsInt());
         crosshairColor &= 0xFFFFFF;
+        // up to 3.1 these lists held fixed patterns that PmReader replaces
+        for (List<String> list : java.util.Arrays.asList(pmPatternsIn, pmPatternsOut)) {
+            if (list != null) list.removeIf(p -> p == null || p.contains("[A-Za-z0-9_]{3,16}"));
+        }
     }
 
     private static float number(JsonObject o, String key) {

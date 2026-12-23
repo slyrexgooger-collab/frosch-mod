@@ -79,6 +79,7 @@ public class ItemModelPage extends Page {
     @Override
     public int render(int y) {
         FroschConfig c = FroschConfig.get();
+        y = Ui.toggle(x1, y, w(), "Items lie on the ground", "Dropped items lie flat instead of floating and turning, and they tumble while they fall", c.flatItems, v -> c.flatItems = v);
         search.draw(x1, y, w());
         y += 24;
         List<Entry> list = results();
@@ -129,7 +130,15 @@ public class ItemModelPage extends Page {
     /** The item lying on the ground, floating a little like in the game. */
     private static void ground(Entry e, FroschConfig.ItemLook l, float cx, float floor) {
         float size = Math.min(76, 17 * Anim.to("groundSize", l.ground / 100f, 14)), t = Anim.time();
+        float flat = Anim.on(Anim.id("groundFlat"), FroschConfig.get().flatItems);
         Gfx.ellipse(cx, floor, size * 0.42f, size * 0.09f, 0x50000000);
+        if (flat > 0.5f) {
+            Gfx.push();
+            Gfx.zoom(1, 1.4f - flat, cx, floor);
+            Gfx.item(e.stack, cx - size / 2, floor - size * 0.75f, size);
+            Gfx.pop();
+            return;
+        }
         Gfx.push();
         Gfx.zoom(Math.max(0.12f, Math.abs((float) Math.cos(t * 1.4f))), 1, cx, floor);
         Gfx.item(e.stack, cx - size / 2, floor - size - 2 + 1.5f * (float) Math.sin(t * 2), size);

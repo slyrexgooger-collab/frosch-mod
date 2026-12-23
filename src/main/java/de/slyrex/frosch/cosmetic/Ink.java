@@ -1,11 +1,19 @@
 package de.slyrex.frosch.cosmetic;
 
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.ProjectionType;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.slyrex.frosch.FroschClient;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -19,6 +27,16 @@ public final class Ink {
     private static final int FULL_LIGHT = 15728880;
     /** Boxes are shaded by the game. Everything see-through uses the material of the breeze, because the game does not shade that one: flat pictures would be dark from one side. */
     private static final RenderType BOXES = RenderTypes.entityCutout(SHEET), GLASS = RenderTypes.breezeWind(SHEET, 0, 0);
+    /** Like the light of the dragon, but without a depth: since 26.2 the game writes one, and then even the faint edge of a glow hides the clouds and everything see-through behind it. */
+    private static final RenderType LIGHT = RenderType.create("frosch_light", RenderSetup.builder(RenderPipelines.register(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+            .withLocation(FroschClient.id("pipeline/light"))
+            .withVertexShader("core/rendertype_lightning")
+            .withFragmentShader("core/rendertype_lightning")
+            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
+            .withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+            .build())).createRenderSetup());
     /** Walking shakes the camera this far, in blocks. A side that is seen almost from its edge is therefore always drawn. */
     private static final float SHAKE = 0.15f;
 
@@ -29,7 +47,7 @@ public final class Ink {
         Brush.Faces solid = b.faces[Brush.SOLID], glass = b.faces[Brush.GLASS], glow = b.faces[Brush.GLOW];
         if (solid.count > 0) out.submitCustomGeometry(pose, BOXES, (at, v) -> surfaces(at, v, solid, light, false));
         if (glass.count > 0) out.submitCustomGeometry(pose, GLASS, (at, v) -> surfaces(at, v, glass, light, true));
-        if (glow.count > 0) out.submitCustomGeometry(pose, RenderTypes.dragonRays(), (at, v) -> light(at, v, glow));
+        if (glow.count > 0) out.submitCustomGeometry(pose, LIGHT, (at, v) -> light(at, v, glow));
     }
 
     /** Where the camera is, seen from the model. Null in the menu: the figure there is drawn without perspective. */
@@ -51,18 +69,27 @@ public final class Ink {
         for (int i = 0; i < f.count; i++) {
             float x = f.plane[i * 4], y = f.plane[i * 4 + 1], z = f.plane[i * 4 + 2];
             if (camera != null && f.closed[i] && x * camera.x + y * camera.y + z * camera.z < f.plane[i * 4 + 3] - shake) continue;
-            boolean bright = f.bright[i];
+            boolean bright = f.bright[i], round = f.round[i] && !bright;
             // things that shine are lit from above, no matter how they are turned
             if (bright) at.transformNormal(0, 1, 0, n);
             else at.transformNormal(x, y, z, n);
-            float l = !shade || bright ? 1 : Math.min(1, 0.4f + 0.96f * Math.abs(n.y) + 0.6f * Math.abs(0.16f * n.x - 0.57f * n.z));
+            float l = !shade || bright ? 1 : shade(n);
             // counterclockwise: the game looks at the order of the corners to find out which side it has to light
             for (int k = i * 4 + 3; k >= i * 4; k--) {
                 int o = k * 5;
+                if (round) {
+                    at.transformNormal(f.normal[k * 3], f.normal[k * 3 + 1], f.normal[k * 3 + 2], n);
+                    if (shade) l = shade(n);
+                }
                 m.transformPosition(a[o], a[o + 1], a[o + 2], p);
                 v.addVertex(p.x, p.y, p.z, l < 1 ? Curves.shade(f.color[k], l) : f.color[k], a[o + 3], a[o + 4], OverlayTexture.NO_OVERLAY, bright ? FULL_LIGHT : light, n.x, n.y, n.z);
             }
         }
+    }
+
+    /** How bright a see-through surface is, close to what the game does with solid ones. */
+    private static float shade(Vector3f n) {
+        return Math.min(1, 0.4f + 0.96f * Math.abs(n.y) + 0.6f * Math.abs(0.16f * n.x - 0.57f * n.z));
     }
 
     /** Light is made of triangles, and the game skips the ones seen from behind: each gets the order of corners the camera needs. */

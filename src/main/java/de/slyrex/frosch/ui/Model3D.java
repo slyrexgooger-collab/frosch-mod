@@ -4,9 +4,10 @@ import de.slyrex.frosch.cosmetic.Brush;
 import de.slyrex.frosch.cosmetic.Ink;
 import de.slyrex.frosch.cosmetic.Motion;
 import de.slyrex.frosch.cosmetic.Print;
+import de.slyrex.frosch.cosmetic.Rig;
 import de.slyrex.frosch.cosmetic.Wardrobe.Thing;
 
-/** A hat, a pair of wings, a buddy, an aura or a kill effect as a small moving model in the menu. */
+/** A hat, a mask, a pair of wings, a buddy, an aura, a trail or a kill effect as a small moving model in the menu. */
 public final class Model3D {
     private static final int DOLL = 0x3D6B58, SHIRT = 0x2F5546, EYES = 0xB9F5D0;
     /** How many models may still be painted in this frame; the others keep their last picture for a moment. */
@@ -57,9 +58,11 @@ public final class Model3D {
         // how much of the world fits into the picture
         size *= switch (thing.slot()) {
             case HAT -> 0.036f;
+            case FACE -> 0.054f;
             case WINGS -> 0.0175f;
             case BUDDY -> 0.053f;
             case AURA -> 0.0175f;
+            case TRAIL -> 0.0195f;
             case KILL -> 0.0098f;
         };
         Gfx.picture(Ink.SHEET);
@@ -75,27 +78,36 @@ public final class Model3D {
         switch (thing.slot()) {
             case HAT -> {
                 doll(true, false);
-                thing.painter().paint(brush, t, motion);
+                Rig.paint(thing, brush, t, motion);
                 print.take(brush, 24 + sway + spin, 10, 0, 11, 0);
+            }
+            case FACE -> {
+                doll(true, false);
+                Rig.paint(thing, brush, t, motion);
+                print.take(brush, 26 + sway + spin, 8, 0, 3.6f, 1);
             }
             case WINGS -> {
                 doll(true, true);
-                thing.painter().paint(brush, t, motion);
+                Rig.paint(thing, brush, t, motion);
                 print.take(brush, 200 + sway + spin, 8, 0, -3, -2);
             }
             case BUDDY -> {
-                thing.painter().paint(brush, t, motion);
+                Rig.paint(thing, brush, t, motion);
                 print.take(brush, 20 + sway + spin, 10, 0, 3.5f, 0);
             }
             case AURA -> {
                 doll(true, true);
                 brush.push().move(0, -24, 0);
-                thing.painter().paint(brush, t, motion);
+                Rig.paint(thing, brush, t, motion);
                 brush.pop();
                 print.take(brush, 20 + sway + spin, 16, 0, -7, 0);
             }
+            case TRAIL -> {
+                Rig.paint(thing, brush, t, motion);
+                print.take(brush, 20 + sway + spin, 38, 0, 3, 0);
+            }
             case KILL -> {
-                if (effect < thing.size()) thing.painter().paint(brush, effect, motion);
+                if (effect < thing.size()) Rig.paint(thing, brush, effect, motion);
                 print.take(brush, 25 + spin, 14, 0, thing.id().equals("firework") ? 84 : 24, 0);
             }
         }
@@ -119,7 +131,11 @@ public final class Model3D {
         return thing.size() * switch (thing.id()) {
             case "slash" -> 0.12f;
             case "firework" -> 0.42f;
-            case "blades", "grave", "frogs" -> 0.55f;
+            case "blades", "grave", "frogs", "gg", "tree", "shark" -> 0.52f;
+            case "tnt" -> 0.47f;
+            case "glove" -> 0.34f;
+            case "kraken" -> 0.25f;
+            case "dust", "reaper" -> 0.38f;
             default -> 0.3f;
         };
     }
