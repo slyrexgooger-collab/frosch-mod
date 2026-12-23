@@ -1,0 +1,34 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "de.slyrex.frosch.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AbstractClientPlayerMixin",
+    "AvatarRendererMixin",
+    "BossBarsAccessor",
+    "CameraMixin",
+    "ChatComponentMixin",
+    "ChatScreenAccessor",
+    "ContainerScreenAccessor",
+    "ContainerScreenMixin",
+    "FogRendererMixin",
+    "GameRendererMixin",
+    "ItemModelResolverMixin",
+    "ItemStackMixin",
+    "ItemStackRenderStateMixin",
+    "KeyboardHandlerMixin",
+    "LevelRendererMixin",
+    "LivingEntityMixin",
+    "MouseHandlerMixin",
+    "OverlayTextureMixin",
+    "ParticleEngineMixin",
+    "ScreenEffectRendererMixin",
+    "SkyRendererMixin",
+    "SoundManagerMixin",
+    "TotemParticleMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "froschmod",
+  "version": "${version}",
+  "name": "Frosch Mod",
+  "description": "Animated menu, crowns, wings, buddies and capes that everybody with the mod can see, texture mixer and ready-made looks, crosshairs, compass, HUD, zoom, calculator in the inventory, player check with votes, private messages, emojis and timers. Client only.",
+  "authors": ["Slyrex"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/froschmod/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["de.slyrex.frosch.FroschClient"]
+  },
+  "mixins": ["froschmod.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "fabric-api": "*",
+    "minecraft": "${minecraft}",
+    "java": ">=25"
+  }
+}
