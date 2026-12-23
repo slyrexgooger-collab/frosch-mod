@@ -29,6 +29,9 @@ public final class Portrait {
     private static float turn = 24, speed, goal = Float.NaN;
     private static float from, pulled;
     private static long last;
+    /** 1 while it runs on the spot. */
+    private static float running;
+    private static boolean hurt;
     private static final Rig RIG = new Rig();
 
     private Portrait() {
@@ -62,6 +65,16 @@ public final class Portrait {
         goal = angle + 360 * Math.round((turn - angle) / 360);
     }
 
+    /** Lets the figure run on the spot, so that its trail can be seen. */
+    public static void run(boolean on) {
+        running = Anim.to("portraitRuns", on ? 1 : 0, 9);
+    }
+
+    /** The next figure lights up as if somebody had hit it. */
+    public static void hurt(boolean on) {
+        hurt = on;
+    }
+
     private static float angle() {
         return turn + 5 * (float) Math.sin(Anim.time() * 0.8f);
     }
@@ -84,10 +97,13 @@ public final class Portrait {
             body.scale = 1;
             // always standing, also after dying or while gliding
             body.deathTime = 0;
-            body.hasRedOverlay = false;
+            body.hasRedOverlay = hurt;
+            hurt = false;
             body.isAutoSpinAttack = false;
             body.bedOrientation = null;
             body.pose = Pose.STANDING;
+            body.walkAnimationSpeed = 0.85f * running;
+            body.walkAnimationPos = Anim.time() * 13;
         }
         if (state instanceof AvatarRenderState avatar) {
             avatar.isCrouching = avatar.isFallFlying = avatar.isVisuallySwimming = avatar.isPassenger = false;
@@ -96,13 +112,15 @@ public final class Portrait {
             avatar.capeFlap = 4 + 2.5f * (float) Math.sin(t * 1.7f);
             avatar.capeLean = 14 + 9 * (float) Math.sin(t * 1.1f);
             avatar.capeLean2 = 3 * (float) Math.sin(t * 0.9f);
+            avatar.capeLean += 34 * running;
+            RIG.motion.speed = running;
             CosmeticLayer.dress(avatar, outfit, RIG);
         }
         show(state, cx, bottom, height, tilt, box);
         return true;
     }
 
-    /** Plays a kill effect where the figure would stand. False when there is no world. */
+    /** Plays a finisher where the figure would stand. False when there is no world. */
     public static boolean act(Thing effect, float time, float cx, float bottom, float height, float tilt, Box box) {
         AbstractClientPlayer player = Minecraft.getInstance().player;
         if (player == null) return false;

@@ -1,7 +1,7 @@
 package de.slyrex.frosch.ui;
 
 import de.slyrex.frosch.FroschConfig;
-import de.slyrex.frosch.feature.ChatFeatures;
+import de.slyrex.frosch.feature.PrivateChats;
 
 import java.util.List;
 
@@ -63,7 +63,7 @@ final class CategoryPage extends Page {
     }
 
     private static void badge(Module m, float right, float y) {
-        String text = m == Module.MESSAGES && ChatFeatures.totalUnread() > 0 ? String.valueOf(ChatFeatures.totalUnread())
+        String text = m == Module.MESSAGES && PrivateChats.unread() > 0 ? String.valueOf(PrivateChats.unread())
                 : m.fresh() ? "New" : null;
         if (text == null) return;
         float w = Gfx.measure(true, Gfx.SMALL, text) + 9;

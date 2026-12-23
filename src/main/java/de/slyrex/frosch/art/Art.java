@@ -30,7 +30,10 @@ public final class Art {
             new Theme("pvp", "PvP", "Close to vanilla, drawn clean and sharp for fights", 0xFF5A66),
             new Theme("frosch", "Frosch", "Frog guards, lily pads and frog eyes", 0x3DDC84),
             new Theme("crystal", "Crystal", "Cut gems, cold glass and sparkles", 0x7FD8FF),
-            new Theme("royal", "Royal", "Gold, rubies and crowns", 0xFFC83D));
+            new Theme("royal", "Royal", "Gold, rubies and crowns", 0xFFC83D),
+            new Theme("inferno", "Inferno", "Black iron with flowing lava", 0xFF6A2A),
+            new Theme("galaxy", "Galaxy", "Windows into space, moons and rockets", 0x9A7BFF),
+            new Theme("sakura", "Sakura", "Cherry blossoms, a lucky cat and falling petals", 0xFF9EC4));
 
     private static final List<Design> DESIGNS = new ArrayList<>();
     private static final Map<String, Map<String, Px>> CACHE = new ConcurrentHashMap<>();
@@ -41,6 +44,9 @@ public final class Art {
         Tools.register();
         Charms.register();
         Gear.register();
+        Inferno.register();
+        Galaxy.register();
+        Sakura.register();
     }
 
     private Art() {
@@ -110,7 +116,7 @@ public final class Art {
     /** Extra metadata file needed next to a texture (.mcmeta), or null. */
     public static String meta(String path, Px img) {
         if (path.startsWith("textures/misc/enchanted_glint_")) return "{\"texture\":{\"blur\":true}}";
-        return img.anim != null ? img.anim.json() : null;
+        return img.anim != null ? img.anim.json(img.w, img.fh) : null;
     }
 
     static Map<String, Px> one(String path, Px img) {

@@ -64,6 +64,20 @@ final class Diag {
         char at(int dt, int ds);
     }
 
+    interface Area {
+        boolean in(double u, double v);
+    }
+
+    interface AreaShade {
+        int color(double u, double v, boolean edge);
+    }
+
+    /** The head of an axe: u goes from the handle to the cutting edge (upper left), v along the handle to its top; both are 0 on the handle at step t0. */
+    static void head(Px img, int t0, Area area, AreaShade shade) {
+        final double r2 = Math.sqrt(2);
+        draw(img, (s, t) -> area.in((C - s) / r2, (t - t0) / r2), (s, t, edge) -> shade.color((C - s) / r2, (t - t0) / r2, edge));
+    }
+
     /** Sets a pixel given in (s, t) space. */
     static void dot(Px img, Pal pal, int s, int t, char c) {
         if (((s + t) & 1) != 0) return;

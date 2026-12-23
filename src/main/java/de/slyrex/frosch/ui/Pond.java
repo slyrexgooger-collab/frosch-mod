@@ -1,7 +1,7 @@
 package de.slyrex.frosch.ui;
 
 import de.slyrex.frosch.FroschConfig;
-import de.slyrex.frosch.feature.ChatFeatures;
+import de.slyrex.frosch.feature.PrivateChats;
 import net.minecraft.sounds.SoundEvents;
 
 import java.util.ArrayList;
@@ -178,8 +178,8 @@ final class Pond {
                 float bob = (float) Math.sin(Anim.time() * 1.8f + i) * 0.7f;
                 tab.icon.draw(x, y - 11 + bob - 2.5f * h, 13 * show, Gfx.lerpColor(Gfx.MUTED, Gfx.TEXT, h));
             }
-            if (tab == Tab.CHAT && ChatFeatures.totalUnread() > 0) {
-                String n = String.valueOf(ChatFeatures.totalUnread());
+            if (tab == Tab.CHAT && PrivateChats.unread() > 0) {
+                String n = String.valueOf(PrivateChats.unread());
                 float w = Math.max(10, Gfx.measure(true, Gfx.SMALL, n) + 6);
                 Gfx.pill(x + 9, y - 22, x + 9 + w, y - 12, Gfx.ACCENT);
                 Gfx.centered(true, Gfx.SMALL, n, x + 9 + w / 2, y - 20, Gfx.ON_ACCENT);

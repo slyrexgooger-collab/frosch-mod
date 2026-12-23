@@ -1,7 +1,8 @@
 # 🐸 Frosch Mod
 
-A client mod for **Minecraft Java (Fabric)**: crowns, wings, buddies, animated capes, textures, a
-compass, a calculator in your inventory, player check, emojis and more, all in one menu.
+A client mod for **Minecraft Java (Fabric)**: 163 cosmetics, animated capes, a texture mixer, painted
+skies, places and a compass, a calculator in your inventory, private messages as their own chat,
+emojis and more, all in one menu.
 
 **made by Slyrex**
 
@@ -18,6 +19,32 @@ Get the `.jar` for your version from the [Releases](../../releases) page. There 
 4. Start Minecraft with the Fabric profile. Press **Right Shift** or click the frog button in the
    top left of the title screen or pause menu to open the menu.
 
+## New in 3.2
+
+- **163 cosmetics** instead of 85: 36 hats, 23 things for your back, 25 buddies, 25 auras and 25
+  finishers. Two kinds are new: **faces** (17 masks, glasses and beards) and **trails** (12 kinds of
+  footprints that stay behind you for a moment). What is round in real life is round now.
+- **Finishers only play for players**, not for mobs, and they are always the same size.
+- **Messages**: what you send with `/msg` and what others write to you both show up. If a server
+  writes private messages in its own way, show the mod one of them and it knows the format.
+- **Second chat window**, made new: scroll it, click on links, or click on a message to answer.
+- **Your own start page**: pick and sort the quick switches, and save your own looks with packs,
+  textures, cape, cosmetics, colors and crosshair. Inferno, Galaxy and Sakura are new ready-made looks.
+- **Three new texture sets**: Inferno, Galaxy and Sakura, from the sword to the enchant glint.
+- **Texture mixer**: 101 things to change, and 25 effects (neon, chrome, flames, starlight, ...) in 18
+  palettes or your own two colors.
+- **55 packs from Modrinth**, picked and sorted into five groups.
+- **Colors and sky**, made new: 8 painted skies, 13 color skies, hit colors and totem colors, all with a
+  big preview.
+- **Places** show up while you play, with a mark, the distance and a beam of light.
+- **Map art with several levels**: three shades for every color, and a plan with the height of every
+  block.
+- **Hits and kills**: hit marker, hit sounds, a combo counter and a kill banner.
+- **The calculator** slides out from behind your inventory and is exactly as high.
+- **Items on the ground** can lie flat, and they tumble while they fall.
+- On 26.1 to 26.4 the textures you pick for shield, trident and minecart show up now. On 26.2 to 26.4 the
+  light of auras and finishers no longer hides clouds and smoke.
+
 ## New in 3.1
 
 - **Hats sit close to the head**, on bare heads and on skins with hair, hoods or caps. They move up a
@@ -27,53 +54,42 @@ Get the `.jar` for your version from the [Releases](../../releases) page. There 
 - The Royal set has a new winged crown, a cut ruby and a crown shield.
 - On 26.1 to 26.4 the texture packs page now loads packs for your Minecraft version, not for 1.21.11.
 
-## New in 3.0
-
-- **New menu**: a frog pond at night. The frog jumps to the page you open, every click makes rings
-  on the water, and every page shows a small moving picture of what it does. Start typing anywhere
-  to search. Text fields are written from scratch and keep working after every click.
-- **Cosmetics**: 22 crowns and hats, 14 pairs of wings, 16 buddies that fly next to you, 17 auras and
-  16 kill effects, all moving and in 3D. Point at one in the menu and your figure tries it on.
-  **Everybody with the mod sees what you wear, your cape too.**
-- **Calculator in your inventory**: unfold it next to your inventory or a chest and click the keys.
-  It knows `k`, `m` and `b`, stacks and shulkers, remembers your last results, and adds the price
-  of an item when you point at it and press `+`. You can drag it anywhere.
-- **Player check**: look up a player before you trade. Votes now have a reason (scammed a trade,
-  TPA trap, fair trade, ...), nobody can see who voted, and the mod warns you when somebody with bad
-  votes writes you or wants to teleport.
-- **Compass** at the top of the screen, with your saved places and the place where you died.
-- **12 new animated capes** (galaxy, koi pond, soul fire, neon drive, ...), and your own picture or
-  gif as a cape: drop the file onto the menu.
-- **New crosshairs**: 13 shapes, or paint your own and share it as a code.
-- **Emojis**: click to copy, collect several at once, or pick them with the button next to the chat.
-- **To-dos and timers** on your screen while you play, and the timers ring.
-- **Zoom** key (C), a look into **shulker boxes**, food values, effect times, ping and play time in
-  the HUD.
-- Every part of the HUD can be moved and resized with the mouse.
-
 ## Features
 
 **Looks**
-- Texture packs: one-click looks (PvP, Clean, HD, Vanilla) and 15 starter packs from Modrinth
-- Texture mixer: pick a style for every main item (Frosch Originals, colors, gradients, crew packs
-  or your own packs), with 3D previews
-- 85 cosmetics (hats, wings, buddies, auras, kill effects) and 42 animated capes
-- Item model (size and position in your hand and on the ground)
-- Hit color, totem colors, sky color, custom skies in the OptiFine format without OptiFine
+- Looks: one click changes packs, textures, cape, cosmetics, colors and crosshair. Seven are ready-made
+  (PvP, Clean, HD, Vanilla, Inferno, Galaxy, Sakura), and you can save your own
+- Texture packs: 55 picked packs from Modrinth, a search for all others, and dragging to sort them
+- Texture mixer: pick a style for 101 things (Frosch Originals, colors, effects, crew packs or your own
+  packs), with 3D previews
+- 163 cosmetics (hats, faces, wings, buddies, auras, trails, finishers) and 50 animated capes, or your
+  own picture or gif as a cape. Point at one in the menu and your figure tries it on.
+  **Everybody with the mod sees what you wear, your cape too.**
+- Painted skies, sky colors, custom skies in the OptiFine format without OptiFine, hit color and totem
+  colors
+- Item model (size and position in your hand and on the ground, or items that lie flat)
 - Particles, fire and totem animation
 
 **PvP**
-- Crosshair, compass, HUD, keystrokes with clicks per second, block outline, zoom
+- Crosshair: 13 shapes, or paint your own and share it as a code
+- Hit marker, hit sounds, combo counter and kill banner, only for your own hits
+- Compass, HUD, keystrokes with clicks per second, block outline, zoom key (C)
 - Warnings for armor and tools, fight kits (see what is missing from your kit), quieter sounds
+- Every part of the HUD can be moved and resized with the mouse
 
 **Chat**
 - Private messages as their own chat, second chat window, ad filter, mentions with a sound
-- Emojis and shortcuts: type `:heart:` and it is sent as ❤
-- Player check and warnings about teleport requests
+- Emojis: click to copy, pick them with the button next to the chat, or type `:heart:` and it is sent as ❤
+- Player check: look up a player before you trade, vote with a reason, and get warned when somebody with
+  bad votes writes you or wants to teleport
 - Color codes and gradients
 
 **Tools**
-- Calculator, places, to-dos and timers, map art planner
+- Calculator, also in your inventory: it knows `k`, `m` and `b`, stacks and shulkers, remembers your
+  last results, and adds the price of an item when you point at it and press `+`
+- Places with marks, beams and the place where you died
+- Map art planner, flat or with several levels
+- To-dos and timers on your screen, and the timers ring
 - Item info: durability, food, shulker contents, and the AH and order prices you saw on your server
 
 ## Frosch Originals
@@ -98,6 +114,21 @@ copper, iron, gold, diamond, netherite), each with its own colors.
 | Hotbar | Clean | Lily | Glass | Gold | |
 | Enchant glint | Soft glint | Leaf shimmer | Prism | Gold dust | |
 
+| Item | Inferno set | Galaxy set | Sakura set |
+|---|---|---|---|
+| Swords | Flame blade ▶ | Star blade ▶ | Blossom blade ▶ |
+| Pickaxes | Magma pick ▶ | Moon pick ▶ | Branch pick ▶ |
+| Axes | Hell cleaver ▶ | Eclipse axe ▶ | Fan axe ▶ |
+| Shovels | Cinder spade ▶ | Rocket spade ▶ | Petal spade ▶ |
+| Totem | Fire imp ▶ | Astronaut ▶ | Lucky cat ▶ |
+| Ender pearl | Magma orb ▶ | Black hole ▶ | Blossom orb ▶ |
+| Golden apple | Burning apple ▶ | Comet apple ▶ | Golden peach ▶ |
+| Potions | Demon flask ▶ | Rocket flask ▶ | Gourd bottle ▶ |
+| End crystal | Magma core | Star core | Blossom core |
+| Shield | Molten shield | Moon shield | Blossom shield |
+| Hotbar | Embers ▶ | Orbit ▶ | Petals ▶ |
+| Enchant glint | Embers | Nebula | Petal shimmer |
+
 ▶ = animated. These are normal Minecraft texture animations (a column of frames plus an
 `.mcmeta` file), so they cost almost nothing. Minecraft cannot animate end crystal and shield
 textures, so those stay still. The PvP set stays still on purpose.
@@ -106,12 +137,14 @@ Potions keep their effect colors. Banner patterns still show on the shield. If a
 gives potions or other items their own models, Frosch Mix puts the normal item model back for
 the items you gave a Frosch Original, so the new texture is really used.
 
-## Starter packs
+## Packs from Modrinth
 
-The packs are **not** part of the mod. On the first start they are downloaded from their
-Modrinth pages into your resourcepacks folder. They belong to their authors. You can turn the
-download off in the menu under *Settings*. If an update by its author breaks a pack so that
-Minecraft cannot read it, the menu marks it and the mod does not turn it on.
+The packs are **not** part of the mod. Each one is downloaded from its Modrinth page when you click on
+it, and it belongs to its author. The 15 starter packs come by themselves on the first start; you can
+turn that off in the menu under *Settings*. If an update by its author breaks a pack so that Minecraft
+cannot read it, the menu marks it and the mod does not turn it on.
+
+**Starter packs**
 
 | Group | Pack | Author |
 |---|---|---|
@@ -120,16 +153,24 @@ Minecraft cannot read it, the menu marks it and the mod does not turn it on.
 | PvP | [PvP Swords](https://modrinth.com/resourcepack/short-pvp-swords) | achrp |
 | PvP | [Mini Items](https://modrinth.com/resourcepack/mini-items-pack) | ewanhowell5195 |
 | PvP | [Almost Vanilla Potions](https://modrinth.com/resourcepack/almost-vanilla-potions) | Delled |
-| Clean look | [Default Dark Mode](https://modrinth.com/resourcepack/default-dark-mode) | nebulr |
-| Clean look | [Better Leaves](https://modrinth.com/resourcepack/better-leaves) | Motschen |
-| Clean look | [Fast Better Grass](https://modrinth.com/resourcepack/fast-better-grass) | Fabulously Optimized |
-| Clean look | [Even Better Enchants](https://modrinth.com/resourcepack/even-better-enchants) | mythitorium |
-| Clean look | [Visual Armor Trims](https://modrinth.com/resourcepack/visual-armor-trims) | thanos |
-| Texture styles | [Bare Bones](https://modrinth.com/resourcepack/bare-bones) | RobotPants |
-| Texture styles | [Faithful 32x](https://modrinth.com/resourcepack/faithful-32x) | Faithful Resource Pack |
-| Texture styles | [Spunky PvP](https://modrinth.com/resourcepack/spunky-pvp-texture-pack) | spunkyinsaan |
-| Texture styles | [Fresh Weapons & Tools](https://modrinth.com/resourcepack/fresh-weapons-and-tools) | BlueHDGaming |
-| Texture styles | [Eating Animation](https://modrinth.com/resourcepack/eating-animation-resourcepack) | ThatCuteOne |
+| Items | [Even Better Enchants](https://modrinth.com/resourcepack/even-better-enchants) | mythitorium |
+| Items | [Visual Armor Trims](https://modrinth.com/resourcepack/visual-armor-trims) | thanos |
+| Items | [Fresh Weapons & Tools](https://modrinth.com/resourcepack/fresh-weapons-and-tools) | BlueHDGaming |
+| Items | [Eating Animation](https://modrinth.com/resourcepack/eating-animation-resourcepack) | ThatCuteOne |
+| Menus & text | [Default Dark Mode](https://modrinth.com/resourcepack/default-dark-mode) | nebulr |
+| World | [Better Leaves](https://modrinth.com/resourcepack/better-leaves) | Motschen |
+| World | [Fast Better Grass](https://modrinth.com/resourcepack/fast-better-grass) | Fabulously Optimized |
+| Full styles | [Faithful 32x](https://modrinth.com/resourcepack/faithful-32x) | Faithful Resource Pack |
+| Full styles | [Bare Bones](https://modrinth.com/resourcepack/bare-bones) | RobotPants |
+| Full styles | [Spunky PvP](https://modrinth.com/resourcepack/spunky-pvp-texture-pack) | spunkyinsaan |
+
+**More picked packs**
+
+- **PvP**: [Low On Fire](https://modrinth.com/resourcepack/low-on-fire) by Haikis, [No Explosion Particles](https://modrinth.com/resourcepack/no-explosion-particles) by MasterofDeath, [Reduced Particles](https://modrinth.com/resourcepack/reduced-particles) by CapTommy, [Low Mace](https://modrinth.com/resourcepack/low-mace) by Remeshko, [Cobweb Outline](https://modrinth.com/resourcepack/cobweb-outline) by GAMER_TIGE99, [No Pumpkin Blur](https://modrinth.com/resourcepack/no-pumpkin-blur) by Creanter, [SMP Basics](https://modrinth.com/resourcepack/smp-basics) by CapTommy, [Dungeons Crit Sound](https://modrinth.com/resourcepack/dungeons-crit-sound) by SylveHart
+- **Items**: [Enchantment Outlines](https://modrinth.com/resourcepack/glowing-glints) by tixul, [Enchantment Glows](https://modrinth.com/resourcepack/enchantment-glows) by Sinnelar, [Animated Items](https://modrinth.com/resourcepack/animated-items) by palettemc, [Weskerson's 3D Items](https://modrinth.com/resourcepack/tools-and-utils) by weskerson, [Glowing 3D Totem](https://modrinth.com/resourcepack/glowing-3d-totem) by tixul, [Teddy Totems](https://modrinth.com/resourcepack/teddy) by nino, [3D End Crystal](https://modrinth.com/resourcepack/3dendcrystal) by banana_monkey123, [Animated 3D End Crystals](https://modrinth.com/resourcepack/animated-3d-end-crystals) by 4RER, [Elytra Fairy Wings](https://modrinth.com/resourcepack/elytra-fairy-wings) by Avrok
+- **Menus & text**: [Unique Dark](https://modrinth.com/resourcepack/unique-dark) by amongstreality, [Recolourful Containers](https://modrinth.com/resourcepack/recolourful-containers-gui) by Vi_Tul, [Fresh Hearts](https://modrinth.com/resourcepack/fresh-hearts) by navzary, [Clearer Slot Highlight](https://modrinth.com/resourcepack/clearer-slot-highlight) by blockerlocker, [Capitalized Font](https://modrinth.com/resourcepack/qraftys-capitalized-font) by qrafty
+- **World**: [Round Trees](https://modrinth.com/resourcepack/round-trees) by Motschen, [Better Lanterns](https://modrinth.com/resourcepack/better-lanterns) by Nico4play, [Crystal Clear Water](https://modrinth.com/resourcepack/crystal-clear-water) by Sh1de, [Better Flame Particles](https://modrinth.com/resourcepack/better-flame-particles) by Tschipcraft, [3D Default](https://modrinth.com/resourcepack/3d-default) by GeForceLegend, [Dramatic Skys](https://modrinth.com/resourcepack/dramatic-skys) by thebaum64, [Nebulous Nights](https://modrinth.com/resourcepack/lads-skybox) by Magpyka
+- **Full styles**: [Faithful 64x](https://modrinth.com/resourcepack/faithful-64x) by Faithful Resource Pack, [Default HD 128x](https://modrinth.com/resourcepack/default-hd-128x) by thebaum64, [Whimscape](https://modrinth.com/resourcepack/whimscape) by kavast, [Ashen](https://modrinth.com/resourcepack/ashen) by Aim_Boot, [Golden Days](https://modrinth.com/resourcepack/golden-days) by PoeticRainbow, [Resprited](https://modrinth.com/resourcepack/resprited) by Infernalizard, [Dripped PvP](https://modrinth.com/resourcepack/dripped-pvp) by CapTommy, [White PvP](https://modrinth.com/resourcepack/white-pvp-texturpack) by kaesitius, [Pink Dreams](https://modrinth.com/resourcepack/pink-dreams) by CapTommy, [RGB PvP](https://modrinth.com/resourcepack/rgb-pvp) by CapTommy, [PvP for Cuties](https://modrinth.com/resourcepack/pvp-for-cuties) by ThatCuteOne
 
 ## What the mod does not do
 
@@ -137,14 +178,17 @@ The mod is client-side only: no macros, no radar, no freecam, no x-ray or fullbr
 movement mods and no health display of other players. Some crew packs in the texture mixer have
 glowing ores or see-through textures, and you only get those when you pick them.
 
-The keystrokes only show your own keys, the compass only shows your own places, and the calculator
-never touches an item. Cosmetics are only pictures: nothing is drawn on invisible players or through
-walls, the aura of others goes away while they sneak, and you still see the real elytra of others.
-Messages and commands are only sent when you click or press Enter yourself.
+The keystrokes only show your own keys. The hit marker, the combo and the kill banner only count your
+own hits. The compass and the marks in the world only show your own places. The calculator never touches
+an item, and the map art planner never places a block.
+
+Cosmetics are only pictures: nothing is drawn on invisible players or through walls, the auras and trails
+of others go away while they sneak, and you still see the real elytra of others. Messages and commands are
+only sent when you click or press Enter yourself.
 
 ## What the mod sends
 
-The mod talks to the Frosch server (`server/`) and to Modrinth for the starter packs.
+The mod talks to the Frosch server (`server/`) and to Modrinth for the texture packs.
 Whatever you send to the Frosch server is signed by your Minecraft account, so nobody can do it in
 your name. Your password or login never leaves your computer.
 
@@ -152,6 +196,9 @@ your name. Your password or login never leaves your computer.
   see them. Nothing is sent while you wear nothing. Your own cape pictures are never sent. You can
   turn it off under *Cosmetics → Options*. What was sent is deleted after 45 days without playing.
 - **Player check**: the name you look up, and your vote if you give one. Nobody can see who voted.
+- **Modrinth**: the packs you download and the words you type into the pack search.
+
+The mod keeps your private messages, places, looks and settings on your PC only.
 
 ## Building
 
@@ -167,5 +214,5 @@ The jar is created in `build/libs/`.
 
 - Font: [Inter](https://rsms.me/inter/) by Rasmus Andersson, SIL Open Font License 1.1
   (`src/main/resources/assets/froschmod/font/inter_license.txt`)
-- Starter packs: see the table above. They are downloaded from Modrinth and belong to their authors.
+- Packs from Modrinth: see the lists above. They are downloaded from Modrinth and belong to their authors.
 - Crew packs and crew capes (`src/main/resources/crew/`): made by Slyrex and friends.

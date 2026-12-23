@@ -1,5 +1,7 @@
 package de.slyrex.frosch.feature;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import de.slyrex.frosch.FroschClient;
 import de.slyrex.frosch.FroschConfig;
 import de.slyrex.frosch.ui.Icons;
@@ -13,9 +15,11 @@ import net.minecraft.world.item.Items;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -24,20 +28,23 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * The Frosch starter packs: a hand-picked set of popular packs. They are never
- * shipped inside the mod - they are downloaded from their Modrinth pages into the
- * resourcepacks folder (once, on the first start) and belong to their authors.
+ * Hand-picked packs from Modrinth. They are never shipped inside the mod - they are downloaded
+ * from their Modrinth pages into the resourcepacks folder and belong to their authors. The starter
+ * packs come by themselves on the first start, all others when the player wants them.
  */
 public final class StarterPacks {
     public enum Group {
         PVP("PvP", "Small changes that make fights clearer"),
-        CLEAN("Clean look", "A tidy, modern look for the whole game"),
-        STYLE("Texture styles", "Use them whole or mix single items in the Texture mixer");
+        ITEMS("Items", "Glowing, moving and 3D items"),
+        MENUS("Menus & text", "Inventories, hearts and the font"),
+        WORLD("World", "Trees, water, lights and skies"),
+        STYLE("Full styles", "Use them whole or mix single things in the Texture mixer");
 
         public final String title, desc;
 
@@ -47,7 +54,8 @@ public final class StarterPacks {
         }
     }
 
-    public record Pack(String id, String slug, String title, String author, String desc, Group group, Item icon) {
+    /** starter: comes by itself on the first start. */
+    public record Pack(String id, String slug, String title, String author, String desc, Group group, Item icon, boolean starter) {
         public ItemStack stack() {
             return Icons.of(icon);
         }
@@ -57,40 +65,75 @@ public final class StarterPacks {
         }
     }
 
-    public record Preset(String id, String name, String desc, Item icon, List<String> packs) {
-        public ItemStack stack() {
-            return Icons.of(icon);
-        }
+    public static final List<Pack> PACKS = List.of(
+            starter("CZrLuVQo", "low-shield-pack", "Low Shield", "Oculie", "Lowers your shield for a clear view", Group.PVP, Items.SHIELD),
+            starter("YSKIEHWP", "small-totem-pop", "Small Totem Pop", "JanCantCode", "A smaller totem animation on your screen", Group.PVP, Items.TOTEM_OF_UNDYING),
+            starter("BpaObV8j", "short-pvp-swords", "PvP Swords", "achrp", "Shorter swords in your hand", Group.PVP, Items.DIAMOND_SWORD),
+            starter("ZmyjTSjb", "mini-items-pack", "Mini Items", "ewanhowell5195", "Half-size items in your hand", Group.PVP, Items.ENDER_PEARL),
+            starter("XsLCz9bM", "almost-vanilla-potions", "Almost Vanilla Potions", "Delled", "Every potion type looks different", Group.PVP, Items.SPLASH_POTION),
+            pack("RRxvWKNC", "low-on-fire", "Low On Fire", "Haikis", "Less fire on your screen when you burn", Group.PVP, Items.FLINT_AND_STEEL),
+            pack("VYrNveoF", "no-explosion-particles", "No Explosion Particles", "MasterofDeath", "See through the smoke of crystals and TNT", Group.PVP, Items.TNT),
+            pack("jgv5LTWT", "reduced-particles", "Reduced Particles", "CapTommy", "Fewer particles in fights", Group.PVP, Items.GUNPOWDER),
+            pack("pEFVyTpN", "low-mace", "Low Mace", "Remeshko", "The mace takes less of your screen", Group.PVP, Items.MACE),
+            pack("akF2aZYV", "cobweb-outline", "Cobweb Outline", "GAMER_TIGE99", "Cobwebs with a clear frame", Group.PVP, Items.COBWEB),
+            pack("iQRsGaVM", "no-pumpkin-blur", "No Pumpkin Blur", "Creanter", "Wear a pumpkin and still see everything", Group.PVP, Items.CARVED_PUMPKIN),
+            pack("xF16hku7", "smp-basics", "SMP Basics", "CapTommy", "Small, tidy items for survival fights", Group.PVP, Items.GOLDEN_APPLE),
+            pack("Q2JYZUmr", "dungeons-crit-sound", "Dungeons Crit Sound", "SylveHart", "Crits sound like in Minecraft Dungeons", Group.PVP, Items.NOTE_BLOCK),
+
+            starter("6udpuGCH", "even-better-enchants", "Even Better Enchants", "mythitorium", "Every enchanted book looks different", Group.ITEMS, Items.ENCHANTED_BOOK),
+            starter("tPtjib62", "visual-armor-trims", "Visual Armor Trims", "thanos", "See armor trims in your inventory", Group.ITEMS, Items.NETHERITE_CHESTPLATE),
+            starter("sNfe5Lxl", "fresh-weapons-and-tools", "Fresh Weapons & Tools", "BlueHDGaming", "Detailed weapons and tools", Group.ITEMS, Items.DIAMOND_AXE),
+            starter("o962rBDR", "eating-animation-resourcepack", "Eating Animation", "ThatCuteOne", "Food and potions move while you eat and drink", Group.ITEMS, Items.COOKED_BEEF),
+            pack("A32gwfe8", "glowing-glints", "Enchantment Outlines", "tixul", "Enchanted items get a glowing outline", Group.ITEMS, Items.ENCHANTED_BOOK),
+            pack("m3tqASqD", "enchantment-glows", "Enchantment Glows", "Sinnelar", "Enchantments glow in their own color", Group.ITEMS, Items.EXPERIENCE_BOTTLE),
+            pack("uBBepXuH", "animated-items", "Animated Items", "palettemc", "Many items move a little", Group.ITEMS, Items.CLOCK),
+            pack("pUsTu0Hi", "tools-and-utils", "Weskerson's 3D Items", "weskerson", "Tools and items as 3D models", Group.ITEMS, Items.SPYGLASS),
+            pack("LGnScTVE", "glowing-3d-totem", "Glowing 3D Totem", "tixul", "A 3D totem with glowing eyes", Group.ITEMS, Items.TOTEM_OF_UNDYING),
+            pack("PivlO0XW", "teddy", "Teddy Totems", "nino", "Your totem is a teddy bear", Group.ITEMS, Items.BROWN_WOOL),
+            pack("603Xdxiy", "3dendcrystal", "3D End Crystal", "banana_monkey123", "The end crystal item in 3D", Group.ITEMS, Items.END_CRYSTAL),
+            pack("nywbZI8D", "animated-3d-end-crystals", "Animated 3D End Crystals", "4RER", "A 3D end crystal that turns in your hand", Group.ITEMS, Items.END_CRYSTAL),
+            pack("NkeCwvex", "elytra-fairy-wings", "Elytra Fairy Wings", "Avrok", "Fairy wings in many colors", Group.ITEMS, Items.ELYTRA),
+
+            starter("6SLU7tS5", "default-dark-mode", "Default Dark Mode", "nebulr", "Dark menus and inventories", Group.MENUS, Items.BLACK_CONCRETE),
+            pack("BaY1UdGV", "unique-dark", "Unique Dark", "amongstreality", "A new dark design for every menu", Group.MENUS, Items.BLACKSTONE),
+            pack("lewweaHO", "recolourful-containers-gui", "Recolourful Containers", "Vi_Tul", "Every container gets its own colors", Group.MENUS, Items.CHEST),
+            pack("sdu8xEBa", "fresh-hearts", "Fresh Hearts", "navzary", "New hearts for your health bar", Group.MENUS, Items.HEART_OF_THE_SEA),
+            pack("NITh4Uod", "clearer-slot-highlight", "Clearer Slot Highlight", "blockerlocker", "See which slot your mouse is on", Group.MENUS, Items.ITEM_FRAME),
+            pack("FA4ebMMU", "qraftys-capitalized-font", "Capitalized Font", "qrafty", "All text in small capital letters", Group.MENUS, Items.NAME_TAG),
+
+            starter("uvpymuxq", "better-leaves", "Better Leaves", "Motschen", "Bushy, fuller leaves", Group.WORLD, Items.OAK_LEAVES),
+            starter("dspVZXKP", "fast-better-grass", "Fast Better Grass", "Fabulously Optimized", "Grass on the sides of blocks", Group.WORLD, Items.GRASS_BLOCK),
+            pack("XlqZTP4W", "round-trees", "Round Trees", "Motschen", "Tree trunks that are really round", Group.WORLD, Items.OAK_LOG),
+            pack("PGGrfcvL", "better-lanterns", "Better Lanterns", "Nico4play", "Finer lanterns with chains", Group.WORLD, Items.LANTERN),
+            pack("mxJcvjho", "crystal-clear-water", "Crystal Clear Water", "Sh1de", "See the ground through the water", Group.WORLD, Items.WATER_BUCKET),
+            pack("ivUZsvzp", "better-flame-particles", "Better Flame Particles", "Tschipcraft", "Torches and fire with moving flames", Group.WORLD, Items.TORCH),
+            pack("5aPp18Lx", "3d-default", "3D Default", "GeForceLegend", "Vanilla blocks with real depth", Group.WORLD, Items.CRAFTING_TABLE),
+            pack("2YyNMled", "dramatic-skys", "Dramatic Skys", "thebaum64", "Realistic clouds, day and night", Group.WORLD, Items.SUNFLOWER),
+            pack("li4z04oR", "lads-skybox", "Nebulous Nights", "Magpyka", "A colorful galaxy at night", Group.WORLD, Items.AMETHYST_SHARD),
+
+            starter("w0TnApzs", "faithful-32x", "Faithful 32x", "Faithful Resource Pack", "The vanilla look in double resolution", Group.STYLE, Items.ITEM_FRAME),
+            starter("rox3U8B6", "bare-bones", "Bare Bones", "RobotPants", "Minecraft in the style of the trailers", Group.STYLE, Items.BONE),
+            starter("I1HDemew", "spunky-pvp-texture-pack", "Spunky PvP", "spunkyinsaan", "Animated PvP textures", Group.STYLE, Items.NETHERITE_SWORD),
+            pack("r4GILswZ", "faithful-64x", "Faithful 64x", "Faithful Resource Pack", "The vanilla look, four times as sharp", Group.STYLE, Items.PAINTING),
+            pack("orfTV6nk", "default-hd-128x", "Default HD 128x", "thebaum64", "The vanilla look in very high resolution", Group.STYLE, Items.DIAMOND_BLOCK),
+            pack("4YkvO5Rp", "whimscape", "Whimscape", "kavast", "A cozy fairy tale world", Group.STYLE, Items.PINK_TULIP),
+            pack("LSmohupN", "ashen", "Ashen", "Aim_Boot", "Dark, calm and medieval", Group.STYLE, Items.DEEPSLATE),
+            pack("BFzJ6aQL", "golden-days", "Golden Days", "PoeticRainbow", "The look of the very first versions", Group.STYLE, Items.GOLD_BLOCK),
+            pack("Q9KwAZ06", "resprited", "Resprited", "Infernalizard", "The old look, drawn again", Group.STYLE, Items.BRICKS),
+            pack("r1IbSpu7", "dripped-pvp", "Dripped PvP", "CapTommy", "PvP textures with style", Group.STYLE, Items.NETHERITE_HELMET),
+            pack("eEFgAnQ5", "white-pvp-texturpack", "White PvP", "kaesitius", "Fights in white and silver", Group.STYLE, Items.WHITE_CONCRETE),
+            pack("kYum4T1S", "pink-dreams", "Pink Dreams", "CapTommy", "PvP textures all in pink", Group.STYLE, Items.PINK_DYE),
+            pack("VEwj4zYu", "rgb-pvp", "RGB PvP", "CapTommy", "Crystals and obsidian in moving colors", Group.STYLE, Items.RED_DYE),
+            pack("iQx2ijVe", "pvp-for-cuties", "PvP for Cuties", "ThatCuteOne", "Cute PvP textures", Group.STYLE, Items.PINK_WOOL)
+    );
+
+    private static Pack starter(String id, String slug, String title, String author, String desc, Group group, Item icon) {
+        return new Pack(id, slug, title, author, desc, group, icon, true);
     }
 
-    public static final List<Pack> PACKS = List.of(
-            new Pack("CZrLuVQo", "low-shield-pack", "Low Shield", "Oculie", "Lowers your shield for a clear view", Group.PVP, Items.SHIELD),
-            new Pack("YSKIEHWP", "small-totem-pop", "Small Totem Pop", "JanCantCode", "A smaller totem animation on your screen", Group.PVP, Items.TOTEM_OF_UNDYING),
-            new Pack("BpaObV8j", "short-pvp-swords", "PvP Swords", "achrp", "Shorter swords in your hand", Group.PVP, Items.DIAMOND_SWORD),
-            new Pack("ZmyjTSjb", "mini-items-pack", "Mini Items", "ewanhowell5195", "Half-size items in your hand", Group.PVP, Items.ENDER_PEARL),
-            new Pack("XsLCz9bM", "almost-vanilla-potions", "Almost Vanilla Potions", "Delled", "Every potion type looks different", Group.PVP, Items.SPLASH_POTION),
-            new Pack("6SLU7tS5", "default-dark-mode", "Default Dark Mode", "nebulr", "Dark menus and inventories", Group.CLEAN, Items.BLACK_CONCRETE),
-            new Pack("uvpymuxq", "better-leaves", "Better Leaves", "Motschen", "Bushy, fuller leaves", Group.CLEAN, Items.OAK_LEAVES),
-            new Pack("dspVZXKP", "fast-better-grass", "Fast Better Grass", "Fabulously Optimized", "Grass on the sides of blocks", Group.CLEAN, Items.GRASS_BLOCK),
-            new Pack("6udpuGCH", "even-better-enchants", "Even Better Enchants", "mythitorium", "Every enchanted book looks different", Group.CLEAN, Items.ENCHANTED_BOOK),
-            new Pack("tPtjib62", "visual-armor-trims", "Visual Armor Trims", "thanos", "See armor trims in your inventory", Group.CLEAN, Items.NETHERITE_CHESTPLATE),
-            new Pack("rox3U8B6", "bare-bones", "Bare Bones", "RobotPants", "Minecraft in the style of the trailers", Group.STYLE, Items.BONE),
-            new Pack("w0TnApzs", "faithful-32x", "Faithful 32x", "Faithful Resource Pack", "The vanilla look in double resolution", Group.STYLE, Items.ITEM_FRAME),
-            new Pack("I1HDemew", "spunky-pvp-texture-pack", "Spunky PvP", "spunkyinsaan", "Animated PvP textures", Group.STYLE, Items.NETHERITE_SWORD),
-            new Pack("sNfe5Lxl", "fresh-weapons-and-tools", "Fresh Weapons & Tools", "BlueHDGaming", "Detailed weapons and tools", Group.STYLE, Items.DIAMOND_AXE),
-            new Pack("o962rBDR", "eating-animation-resourcepack", "Eating Animation", "ThatCuteOne", "Food and potions animate while you eat and drink", Group.STYLE, Items.GOLDEN_APPLE)
-    );
-
-    /** One-click looks. Pack ids from bottom to top. */
-    public static final List<Preset> PRESETS = List.of(
-            new Preset("pvp", "PvP", "Dark menus, low shield, small totem pop, short swords, clear potions", Items.END_CRYSTAL,
-                    List.of("6SLU7tS5", "6udpuGCH", "XsLCz9bM", "BpaObV8j", "YSKIEHWP", "CZrLuVQo")),
-            new Preset("clean", "Clean", "Dark menus, bushy leaves, better grass, trims", Items.OAK_LEAVES,
-                    List.of("6SLU7tS5", "dspVZXKP", "uvpymuxq", "6udpuGCH", "tPtjib62")),
-            new Preset("hd", "HD", "Faithful 32x with dark menus and better grass", Items.ITEM_FRAME,
-                    List.of("w0TnApzs", "dspVZXKP", "6SLU7tS5")),
-            new Preset("vanilla", "Vanilla", "All starter packs off, your own packs stay", Items.GRASS_BLOCK, List.of())
-    );
+    private static Pack pack(String id, String slug, String title, String author, String desc, Group group, Item icon) {
+        return new Pack(id, slug, title, author, desc, group, icon, false);
+    }
 
     public static final class Status {
         public volatile String text = "";
@@ -112,10 +155,17 @@ public final class StarterPacks {
     private static final Map<String, Identifier> ICONS = new ConcurrentHashMap<>();
     private static final Set<String> ICON_TRIED = ConcurrentHashMap.newKeySet();
     private static final AtomicInteger DOWNLOADED = new AtomicInteger();
-    private static volatile String pendingPreset;
+    /** What to do when everything is downloaded. */
+    private static final List<Runnable> AFTER = new ArrayList<>();
     private static volatile String current = "";
     private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "Frosch-StarterPacks");
+        t.setDaemon(true);
+        return t;
+    });
+    /** Apart from the downloads, so that pictures do not wait for a big pack. */
+    private static final ExecutorService ICON_READER = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "Frosch-PackIcons");
         t.setDaemon(true);
         return t;
     });
@@ -162,16 +212,16 @@ public final class StarterPacks {
         return pack == null || pack.getCompatibility() == PackCompatibility.UNKNOWN;
     }
 
-    public static int installedCount() {
+    /** Starter packs that are not there. */
+    public static int missing() {
         int n = 0;
-        for (Pack p : PACKS) if (installed(p)) n++;
+        for (Pack p : PACKS) if (p.starter() && !installed(p)) n++;
         return n;
     }
 
-    /** Installed packs that Minecraft can load. */
-    public static int readyCount() {
+    public static int installedCount() {
         int n = 0;
-        for (Pack p : PACKS) if (installed(p) && !unusable(p)) n++;
+        for (Pack p : PACKS) if (installed(p)) n++;
         return n;
     }
 
@@ -193,7 +243,7 @@ public final class StarterPacks {
         return p == null ? -1 : status(p).progress;
     }
 
-    /** True if the file belongs to a starter pack. */
+    /** The pack from the list this file belongs to, or null. */
     public static Pack forFile(String fileName) {
         for (Map.Entry<String, String> e : FroschConfig.get().starterFiles.entrySet()) {
             if (e.getValue().equals(fileName)) return byId(e.getKey());
@@ -208,12 +258,13 @@ public final class StarterPacks {
         FroschConfig c = FroschConfig.get();
         if (!c.starterAutoInstall) return;
         for (Pack p : PACKS) {
-            if (!c.starterTried.contains(p.id()) && !installed(p)) install(p, false);
+            if (p.starter() && !c.starterTried.contains(p.id()) && !installed(p)) install(p, false);
         }
     }
 
+    /** Downloads the starter packs that are missing. */
     public static void installAll() {
-        for (Pack p : PACKS) if (!installed(p)) install(p, false);
+        for (Pack p : PACKS) if (p.starter() && !installed(p)) install(p, false);
     }
 
     public static void install(Pack p, boolean enableAfter) {
@@ -314,65 +365,82 @@ public final class StarterPacks {
             if (p != null && installed(p) && !unusable(p)) on.add(file(p));
         }
         ENABLE_AFTER.clear();
-        String preset = pendingPreset;
-        pendingPreset = null;
-        if (preset != null) {
-            for (Preset pr : PRESETS) if (pr.id().equals(preset)) apply(pr, false);
-        } else if (!on.isEmpty()) {
-            ResourcePacks.set(on, List.of());
-        }
+        if (!on.isEmpty()) ResourcePacks.set(on, List.of());
+        List<Runnable> next = List.copyOf(AFTER);
+        AFTER.clear();
+        next.forEach(Runnable::run);
         if (downloaded > 0) {
-            Toasts.show("Starter packs ready", "Pick a look in the Frosch menu (" + readyCount() + "/" + PACKS.size() + " packs)", Icons.of(Items.PAINTING));
+            Toasts.show(downloaded == 1 ? "Texture pack ready" : downloaded + " texture packs ready", "Turn them on in the Frosch menu or mix them", Icons.of(Items.PAINTING));
         }
     }
 
-    // ---------- presets ----------
-
-    public static void apply(Preset preset) {
-        apply(preset, true);
+    /** Runs once on the main thread when all downloads are finished. */
+    public static void then(Runnable action) {
+        AFTER.add(action);
     }
 
-    private static void apply(Preset preset, boolean announce) {
-        FroschConfig c = FroschConfig.get();
-        c.lookPreset = preset.id();
-        FroschConfig.save();
-        List<String> on = new ArrayList<>();
-        List<String> off = new ArrayList<>();
-        boolean missing = false;
-        for (Pack p : PACKS) {
-            String f = file(p);
-            if (f != null && !preset.packs().contains(p.id())) off.add(f);
-        }
-        for (String id : preset.packs()) {
-            Pack p = byId(id);
-            if (p == null) continue;
-            String f = file(p);
-            if (f != null) {
-                if (unusable(p)) off.add(f);
-                else on.add(f);
-            } else {
-                missing = true;
-                install(p, false);
+    // ---------- what they change, icons and numbers from Modrinth ----------
+
+    private static final Map<String, Set<String>> PARTS = new HashMap<>();
+
+    static {
+        // made from the packs with a tool: id, then the things of the Texture mixer it has textures for
+        try (InputStream in = StarterPacks.class.getResourceAsStream("/assets/froschmod/packs.txt")) {
+            for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\R")) {
+                String[] p = line.split(" ");
+                PARTS.put(p[0], Set.of(p));
             }
-        }
-        if (missing) pendingPreset = preset.id();
-        ResourcePacks.set(on, off);
-        if (announce) {
-            Toasts.show("Look: " + preset.name(), missing ? "Downloading the missing packs …" : "Packs switched", preset.stack());
+        } catch (IOException | RuntimeException e) {
+            FroschClient.LOG.warn("Could not read the list of pack parts", e);
         }
     }
 
-    // ---------- icons ----------
+    /** Does the pack have a texture for this thing of the Texture mixer? */
+    public static boolean has(Pack p, String category) {
+        return PARTS.getOrDefault(p.id(), Set.of()).contains(category);
+    }
 
-    /** The pack's own pack.png (once it is installed), loaded in the background. */
+    private record Info(String icon, long downloads) {
+    }
+
+    private static final Map<String, Info> INFO = new ConcurrentHashMap<>();
+    private static boolean asked;
+
+    /** Downloads on Modrinth, or -1 while they are not known. Asks Modrinth once, for all packs together. */
+    public static long downloads(Pack p) {
+        if (!asked) {
+            asked = true;
+            ICON_READER.submit(() -> {
+                try {
+                    String ids = PACKS.stream().map(k -> "\"" + k.id() + "\"").collect(Collectors.joining(",", "[", "]"));
+                    for (JsonElement e : Modrinth.getJson(Modrinth.API + "/projects?ids=" + Modrinth.enc(ids)).getAsJsonArray()) {
+                        JsonObject o = e.getAsJsonObject();
+                        INFO.put(Modrinth.str(o, "id"), new Info(Modrinth.str(o, "raw_icon_url"), o.get("downloads").getAsLong()));
+                    }
+                } catch (Exception e) {
+                    FroschClient.LOG.debug("No numbers from Modrinth: {}", e.toString());
+                }
+            });
+        }
+        Info i = INFO.get(p.id());
+        return i == null ? -1 : i.downloads();
+    }
+
+    /** The picture of the pack: its own pack.png once it is installed, before that the one on Modrinth. */
     public static Identifier icon(Pack p) {
         Identifier id = ICONS.get(p.id());
         if (id != null) return id;
         String f = file(p);
-        if (f == null || !ICON_TRIED.add(p.id())) return null;
-        Path zip = Minecraft.getInstance().getResourcePackDirectory().resolve(f);
         Identifier tex = FroschClient.id("starter/" + p.id().toLowerCase(Locale.ROOT));
-        WORKER.submit(() -> {
+        if (f == null) {
+            downloads(p);
+            Info i = INFO.get(p.id());
+            if (i != null && ICON_TRIED.add(p.id())) Modrinth.loadIcon(i.icon(), tex, done -> ICONS.put(p.id(), done));
+            return null;
+        }
+        if (!ICON_TRIED.add(f)) return null;
+        Path zip = Minecraft.getInstance().getResourcePackDirectory().resolve(f);
+        ICON_READER.submit(() -> {
             try (ZipFile z = new ZipFile(zip.toFile())) {
                 ZipEntry e = z.getEntry("pack.png");
                 if (e == null || e.getSize() > 4L * 1024 * 1024) return;

@@ -22,9 +22,6 @@ public final class Calculator {
 
     /** Result of what is typed right now; null while there is nothing to calculate. */
     private static Double result;
-    /** The number on the display, on its way to the result. */
-    private static double shown;
-    private static long shownAt;
     /** Result of the last finished calculation. */
     private static double answer;
     /** "=" was pressed: the next digit starts a new calculation, an operator goes on with the result. */
@@ -118,22 +115,16 @@ public final class Calculator {
 
     // ---------- drawing ----------
 
-    /** Height of the display, the keys and the row of functions. */
-    public static int height(int keyH) {
-        return 50 + 5 * (keyH + GAP) + 18;
-    }
-
     /** Input and result. Returns the y below it. */
     public static int display(int x, int y, int w) {
         Gfx.round(x, y, x + w, y + 46, 8, Gfx.WELL);
         Gfx.outline(x, y, x + w, y + 46, 8, Gfx.STROKE_SOFT);
         INPUT.draw(x + 3, y + 3, w - 6);
-        roll();
         if (result == null) {
             Gfx.textRight(INPUT.isEmpty() ? "0" : "…", x + w - 9, y + 27, Gfx.DIM);
             return y + 50;
         }
-        String big = Calc.formatLong(result == Math.rint(result) ? Math.rint(shown) : shown);
+        String big = Calc.formatLong(result);
         float size = 14;
         while (size > 8 && Gfx.measure(true, size, big) > w - 18) size -= 1;
         float a = Anim.on(Anim.id("calcResult"), Ui.over(x, y + 22, x + w, y + 46));
@@ -150,28 +141,40 @@ public final class Calculator {
         return y + 50;
     }
 
-    /** The shown number runs to the result. */
-    private static void roll() {
-        long now = Anim.now();
-        double dt = Math.min(0.1, (now - shownAt) / 1e9), to = result == null ? 0 : result;
-        shownAt = now;
-        shown += (to - shown) * (1 - Math.exp(-dt * 16));
-        if (!FroschConfig.get().uiAnimations || Math.abs(to - shown) <= Math.abs(to) * 2e-3 + 0.005) shown = to;
+    /** The small display next to the inventory: input on top, result below. Returns the y below it. */
+    static int smallDisplay(int x, int y, int w, Icon icon, String hint, Runnable action) {
+        Gfx.round(x, y, x + w, y + 34, 7, Gfx.WELL);
+        Gfx.outline(x, y, x + w, y + 34, 7, Gfx.STROKE_SOFT);
+        INPUT.draw(x + 2, y + 2, w - 19);
+        Ui.iconButton(x + w - 16, y + 3, 14, icon, hint, action);
+        if (result == null) {
+            Gfx.textRight(INPUT.isEmpty() ? "0" : "…", x + w - 6, y + 21, Gfx.DIM);
+            return y + 38;
+        }
+        String big = Calc.formatLong(result), small = Calc.formatShort(result);
+        float size = 12;
+        while (size > 7 && Gfx.measure(true, size, big) > w - 12) size -= 0.5f;
+        float a = Anim.on(Anim.id("calcResult"), Ui.over(x, y + 18, x + w, y + 34)), bw = Gfx.measure(true, size, big);
+        Gfx.text(true, size, big, x + w - 6 - bw, y + 26 - size / 2, Gfx.lerpColor(Gfx.ACCENT, Gfx.TEXT, a * 0.6f));
+        if (!small.equals(big) && Gfx.width(small) + bw < w - 18) Gfx.small(small, x + 6, y + 23, Gfx.MUTED);
+        Ui.tip(x, y + 18, x + w, y + 34, "Click to copy. Right click copies the short form.");
+        Double r = result;
+        Ui.hit(x, y + 18, x + w, y + 34, () -> Ui.copy(Calc.formatPlain(r)));
+        Ui.hitRight(x, y + 18, x + w, y + 34, () -> Ui.copy(Calc.formatShort(r).replace(',', '.')));
+        return y + 38;
     }
 
-    /** The keys; appear (0 to 1) lets them pop up one after the other. Returns the y below them. */
-    public static int keys(int x, int y, int w, int keyH, float appear) {
+    /** The keys. Returns the y below them. */
+    public static int keys(int x, int y, int w, int keyH) {
         float kw = (w - GAP * (COLUMNS - 1)) / (float) COLUMNS;
         for (int i = 0; i < KEYS.length; i++) {
             int c = i % COLUMNS, r = i / COLUMNS;
-            float pop = appear >= 1 ? 1 : Anim.back(Anim.clamp(appear * 2 - (c + r) * 0.11f));
-            key(KEYS[i], x + c * (kw + GAP), y + r * (keyH + GAP), kw, keyH, pop);
+            key(KEYS[i], x + c * (kw + GAP), y + r * (keyH + GAP), kw, keyH);
         }
         return y + 5 * (keyH + GAP);
     }
 
-    private static void key(String label, float x, float y, float w, float h, float pop) {
-        if (pop <= 0.02f) return;
+    private static void key(String label, float x, float y, float w, float h) {
         long id = Anim.id("calc" + label);
         boolean hover = Ui.over(x, y, x + w, y + h), down = Ui.pressed(x, y, x + w, y + h);
         float push = Anim.spring(id, down ? 1 : 0, 800, 24), flash = Anim.to(id + 1, down ? 1 : 0, down ? 40 : 7), a = Anim.on(id + 2, hover);
@@ -193,8 +196,6 @@ public final class Calculator {
             text = label.equals("C") ? Gfx.RED : Gfx.MUTED;
         }
         int top = 0xFF000000 | Gfx.mix(base, label.equals("=") ? 0xFFFFFF : Gfx.ACCENT, 0.12f * a + 0.55f * Anim.clamp(flash));
-        Gfx.push();
-        if (pop != 1) Gfx.zoom(pop, x + w / 2, y + h / 2);
         // the key has an edge below it and sinks into it
         float sink = 1.6f * Math.max(-0.4f, Math.min(1.2f, push));
         Gfx.round(x, y + 1.5f, x + w, y + h, 5, 0xFF000000 | Gfx.mix(base, 0x000000, 0.45f));
@@ -202,7 +203,6 @@ public final class Calculator {
         float cx = x + w / 2, cy = y + (h - 1.6f) / 2 + sink;
         if (label.equals(DEL)) Icon.BACKSPACE.draw(cx, cy, 11, Gfx.TEXT);
         else Gfx.centered(true, 9, label, cx, cy - 4.5f, text);
-        Gfx.pop();
         Ui.hit(x, y, x + w, y + h, () -> press(label));
     }
 
@@ -219,10 +219,12 @@ public final class Calculator {
         String[] hints = {"Price of one item to the price of a stack", "Price of a stack to the price of one item", "Stacks to a shulker box",
                 "Puts in the last result", hint};
         int n = extra == null ? 4 : 5;
-        float bw = (w - GAP * (n - 1)) / (float) n;
-        for (int i = 0; i < n; i++) {
-            float bx = x + i * (bw + GAP);
+        float text = 0, bx = x;
+        for (int i = 0; i < n; i++) text += Gfx.smallWidth(names[i]);
+        float space = (w - GAP * (n - 1) - text) / n;
+        for (int i = 0; i < n; i++, bx += Gfx.smallWidth(names[i - 1]) + space + GAP) {
             String name = names[i];
+            float bw = Gfx.smallWidth(name) + space;
             long id = Anim.id("calcFn" + i);
             float a = Anim.on(id, Ui.over(bx, y, bx + bw, y + 14)), press = Anim.spring(id + 1, Ui.pressed(bx, y, bx + bw, y + 14) ? 1 : 0, 700, 26);
             Gfx.push();
@@ -246,7 +248,7 @@ public final class Calculator {
     /** Finished calculations, newest first. A click takes the result over. Returns the y below the list. */
     public static int history(int x, int y, int w, int max) {
         List<String> h = FroschConfig.get().calcHistory;
-        if (h.isEmpty()) return Ui.empty(x, y, w, Icon.CLOCK, "Finished calculations show up here");
+        if (h.isEmpty()) return Ui.empty(x, y, w, Icon.CLOCK, "Nothing here yet");
         for (int i = 0; i < Math.min(max, h.size()); i++) {
             String line = h.get(i);
             int eq = line.lastIndexOf('=');
