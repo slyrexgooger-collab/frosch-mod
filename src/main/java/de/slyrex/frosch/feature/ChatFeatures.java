@@ -113,6 +113,7 @@ public final class ChatFeatures {
         if (plain == null || plain.isEmpty() || plain.startsWith("[Frosch]")) return false;
         boolean secret = privateLine && c.streamerMode, mention = c.mentions && !privateLine && isMention(plain);
         privateLine = false;
+        if (mention) Moments.happened(Moments.Moment.MENTION);
         if (mention && c.mentionSound) sound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.4f);
         if (!c.chatTimestamps && !mention && !secret) return false;
 

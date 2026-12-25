@@ -6,8 +6,10 @@ import de.slyrex.frosch.mixin.BossBarsAccessor;
 import de.slyrex.frosch.ui.Anim;
 import de.slyrex.frosch.ui.Gfx;
 import de.slyrex.frosch.ui.Icon;
+import de.slyrex.frosch.ui.Ui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.Items;
 
 /** Compass strip with the points of the compass and the player's own places. It never shows other players. */
 final class CompassPart extends HudPart {
@@ -16,7 +18,7 @@ final class CompassPart extends HudPart {
     private static final float VIEW = 80;
 
     CompassPart() {
-        super("compass", "Compass", 0.5f, 0, 0, 4);
+        super("compass", "Compass", "Directions and your places", Group.WORLD, Items.COMPASS, 0.5f, 0, 0, 4);
     }
 
     @Override
@@ -27,6 +29,11 @@ final class CompassPart extends HudPart {
     @Override
     public void set(boolean on) {
         FroschConfig.get().compass = on;
+    }
+
+    @Override
+    protected boolean boxed() {
+        return false;
     }
 
     @Override
@@ -65,11 +72,11 @@ final class CompassPart extends HudPart {
         float heading = mc.player == null ? 40 : Places.heading(mc.player.getYRot());
         if (sample) heading = (heading + 25 * (float) Math.sin(Anim.time() * 0.6f) + 360) % 360;
 
-        int dark = 0x98000000 | Gfx.WINDOW_BOTTOM & 0xFFFFFF, none = dark & 0xFFFFFF;
+        int dark = boxKind() == NO_BOX ? 0 : 0x98000000 | boxColor(Gfx.WINDOW_BOTTOM) & 0xFFFFFF, none = dark & 0xFFFFFF;
         Gfx.fillSideways(0, 2, mid * 0.6f, 16, none, dark);
         Gfx.fill(mid * 0.6f, 2, w - mid * 0.6f, 16, dark);
         Gfx.fillSideways(w - mid * 0.6f, 2, w, 16, dark, none);
-        int line = Gfx.alpha(Gfx.ACCENT, 0.55f);
+        int line = Gfx.alpha(accent(), 0.55f);
         Gfx.fillSideways(mid * 0.2f, 16, mid, 16 + Gfx.hair(), line & 0xFFFFFF, line);
         Gfx.fillSideways(mid, 16, w - mid * 0.2f, 16 + Gfx.hair(), line, line & 0xFFFFFF);
 
@@ -83,11 +90,11 @@ final class CompassPart extends HudPart {
             }
             boolean main = deg % 90 == 0;
             float size = main ? 9 : 6.5f;
-            Gfx.centered(main, size, NAMES[deg / 45], x, main ? 4.5f : 6, Gfx.alpha(deg == 0 ? Gfx.ACCENT : main ? Gfx.TEXT : Gfx.MUTED, a));
+            center(main, size, NAMES[deg / 45], x, main ? 4.5f : 6, Gfx.alpha(deg == 0 ? accent() : main ? plain() : quiet(), a));
         }
         // needle
-        Gfx.pill(mid - 0.6f, 1, mid + 0.6f, 4, Gfx.ACCENT);
-        Gfx.pill(mid - 0.6f, 14, mid + 0.6f, 18, Gfx.ACCENT);
+        Gfx.pill(mid - 0.6f, 1, mid + 0.6f, 4, accent());
+        Gfx.pill(mid - 0.6f, 14, mid + 0.6f, 18, accent());
 
         FroschConfig.Place ahead = null;
         if (c.compassPlaces && mc.player != null) {
@@ -107,17 +114,26 @@ final class CompassPart extends HudPart {
         }
         float y = 21;
         if (ahead != null) label(ahead.name + "  " + Places.meters(Places.distance(ahead)), mid, y, 0xFF000000 | ahead.color);
-        else if (c.compassDegrees) label(NAMES[Math.round(heading / 45) % 8] + "  " + Math.round(heading) % 360 + "°", mid, y, Gfx.TEXT);
+        else if (c.compassDegrees) label(NAMES[Math.round(heading / 45) % 8] + "  " + Math.round(heading) % 360 + "°", mid, y, plain());
         if (c.compassDegrees || c.compassPlaces) y += 10;
         if (c.compassCoords) {
             BlockPos p = mc.player == null ? BlockPos.ZERO : mc.player.blockPosition();
-            label(c.streamerMode ? "hidden" : p.getX() + "  " + p.getY() + "  " + p.getZ(), mid, y, Gfx.TEXT);
+            label(c.streamerMode ? "hidden" : p.getX() + "  " + p.getY() + "  " + p.getZ(), mid, y, plain());
         }
     }
 
     /** Small text with a shadow, readable in front of the sky too. */
     private static void label(String s, float cx, float y, int color) {
-        Gfx.centered(true, Gfx.SMALL, s, cx + 0.5f, y + 0.5f, 0xB0000000);
-        Gfx.centered(true, Gfx.SMALL, s, cx, y, color);
+        center(true, Gfx.SMALL, s, cx + 0.5f, y + 0.5f, 0xB0000000);
+        center(true, Gfx.SMALL, s, cx, y, color);
+    }
+
+    @Override
+    public int options(int x, int y, int w) {
+        FroschConfig c = FroschConfig.get();
+        y = Ui.slider(x, y, w, "Width", c.compassWidth, 120, 340, 10, " px", v -> c.compassWidth = v);
+        y = Ui.toggle(x, y, w, "Degrees", c.compassDegrees, v -> c.compassDegrees = v);
+        y = Ui.toggle(x, y, w, "Coordinates", c.compassCoords, v -> c.compassCoords = v);
+        return Ui.toggle(x, y, w, "Your places", c.compassPlaces, v -> c.compassPlaces = v);
     }
 }

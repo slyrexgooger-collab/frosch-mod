@@ -3,6 +3,7 @@ package de.slyrex.frosch.cosmetic;
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.slyrex.frosch.cosmetic.Wardrobe.Slot;
 import de.slyrex.frosch.cosmetic.Wardrobe.Thing;
+import de.slyrex.frosch.feature.Performance;
 import de.slyrex.frosch.ui.Anim;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -35,16 +36,26 @@ public final class TrailShow {
         Vec3 origin = Vec3.ZERO;
         long painted;
         int light;
+        /** How many others are nearer, and how many blocks the trail reaches away from the player. */
+        int rank;
+        double reach;
 
         int slot(int i) {
             return (first + i) % MOST;
         }
 
-        void step(long now) {
+        /** What is too long ago disappears. */
+        void forget(long now) {
             while (count > 0 && now - time[first] > thing.size() * 1.2e9f) {
                 first = (first + 1) % MOST;
                 count--;
             }
+            reach = 0;
+            for (int i = 0; i < count; i++) reach = Math.max(reach, player.distanceToSqr(x[slot(i)], y[slot(i)], z[slot(i)]));
+            reach = Math.sqrt(reach);
+        }
+
+        void step(long now) {
             int last = slot(count + MOST - 1);
             double dx = player.getX() - x[last], dy = player.getY() - y[last], dz = player.getZ() - z[last], way = Math.sqrt(dx * dx + dy * dy + dz * dz);
             // teleported
@@ -100,20 +111,33 @@ public final class TrailShow {
             return;
         }
         long now = Anim.now();
+        boolean effects = Outfits.effects(), calm = Performance.calm();
         for (AbstractClientPlayer p : mc.level.players()) {
-            Outfit o = p == mc.player ? Outfit.mine() : Outfits.effects() ? Outfits.of(p.getUUID()) : null;
-            Thing thing = o == null ? null : o.thing(Slot.TRAIL);
+            boolean own = p == mc.player;
+            Outfit o = own ? Outfit.mine() : effects ? Outfits.of(p.getUUID()) : null;
+            Thing thing = o == null || o.trail().isEmpty() ? null : o.thing(Slot.TRAIL);
+            double far = own || thing == null ? 0 : Math.sqrt(p.distanceToSqr(mc.player));
             // who sneaks or is invisible wants to hide: then nothing stays behind
-            if (thing == null || p.isInvisible() || p.isSpectator() || p.isDiscrete() || p.isPassenger() || p.isSleeping() || p.isDeadOrDying() || p.distanceToSqr(mc.player) > FAR * FAR) {
-                WALKS.remove(p.getUUID());
+            if (thing == null || p.isInvisible() || p.isSpectator() || p.isDiscrete() || p.isPassenger() || p.isSleeping() || p.isDeadOrDying() || far > FAR) {
+                if (!WALKS.isEmpty()) WALKS.remove(p.getUUID());
                 continue;
             }
-            Walk w = WALKS.computeIfAbsent(p.getUUID(), id -> new Walk());
-            if (w.motion.trail == null) w.motion.trail = new Trail();
+            // outside of the limits no new steps are added, and the rest of the trail ends by itself
+            int rank = own ? 0 : CosmeticLayer.rankOf(p, far);
+            boolean grows = rank >= 0 && !calm;
+            Walk w = WALKS.get(p.getUUID());
+            if (w == null) {
+                if (!grows) continue;
+                WALKS.put(p.getUUID(), w = new Walk());
+                w.motion.trail = new Trail();
+            }
             w.player = p;
             w.thing = thing;
+            w.rank = Math.max(0, rank);
             w.motion.color = o.color();
-            w.step(now);
+            w.motion.style = o.style(Slot.TRAIL);
+            w.forget(now);
+            if (grows) w.step(now);
             BlockPos above = BlockPos.containing(p.getX(), p.getY() + 0.5, p.getZ());
             w.light = mc.level.getBrightness(LightLayer.BLOCK, above) << 4 | mc.level.getBrightness(LightLayer.SKY, above) << 20;
         }
@@ -128,21 +152,26 @@ public final class TrailShow {
         float part = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), t = Math.floorMod(now, 3_600_000_000_000L) / 1e9f;
         for (Walk w : WALKS.values()) {
             Vec3 here = w.player.getPosition(part);
+            if (w.count == 0 || !CosmeticLayer.onScreen(here, w.reach + 2)) continue;
+            long from = Performance.start();
+            boolean own = w.player == mc.player;
             double far = here.distanceTo(camera);
-            // your own one is painted for every frame
-            if (w.player == mc.player || now - w.painted > CosmeticLayer.pause(far)) {
+            long age = now - w.painted, wait = own ? Performance.ownPause() : CosmeticLayer.pause(far, w.rank);
+            if (age >= wait && (own || Rig.left > 0 || age > wait * 3)) {
                 w.painted = now;
-                w.look(here, now, w.player == mc.player && mc.options.getCameraType().isFirstPerson());
+                w.look(here, now, own && mc.options.getCameraType().isFirstPerson());
                 w.brush.rough = far > 12;
                 w.brush.clear();
                 if (w.motion.trail.count > 1) Rig.paint(w.thing, w.brush, t, w.motion);
+                if (!own) Rig.left -= System.nanoTime() - from;
             }
             pose.pushPose();
             pose.translate(w.origin.x - camera.x, w.origin.y - camera.y, w.origin.z - camera.z);
             pose.scale(1 / 16f, 1 / 16f, 1 / 16f);
             pose.translate(0, CosmeticLayer.lift(), 0);
-            Ink.submit(pose, out, w.light, w.brush);
+            Ink.submit(pose, out, w.light, w.brush, own);
             pose.popPose();
+            Performance.stop(own ? Performance.YOURS : Performance.OTHERS, from);
         }
     }
 }

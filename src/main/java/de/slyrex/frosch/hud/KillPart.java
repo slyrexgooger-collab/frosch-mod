@@ -3,7 +3,9 @@ package de.slyrex.frosch.hud;
 import de.slyrex.frosch.FroschConfig;
 import de.slyrex.frosch.feature.Hits;
 import de.slyrex.frosch.ui.Anim;
+import de.slyrex.frosch.ui.Boxes;
 import de.slyrex.frosch.ui.Gfx;
+import net.minecraft.world.item.Items;
 import de.slyrex.frosch.ui.Heads;
 
 /** Shows for three seconds who the player has beaten, and how many in a row. */
@@ -13,7 +15,7 @@ final class KillPart extends HudPart {
     private static final String[] MULTI = {"Double kill", "Triple kill", "Quad kill", "Penta kill", "Frog mode"};
 
     KillPart() {
-        super("kills", "Kill banner", 0.5f, 0, 0, 60);
+        super("kills", "Kill banner", "Who you have beaten, for three seconds", Group.FIGHT, Items.NETHERITE_SWORD, 0.5f, 0, 0, 60);
     }
 
     @Override
@@ -48,30 +50,32 @@ final class KillPart extends HudPart {
         int multi = sample ? 2 : Hits.multi(), row = sample ? 3 : Hits.row();
         String name = sample ? "Player" : Hits.beaten();
         boolean many = multi > 1;
-        int color = many ? Gfx.GOLD : Gfx.ACCENT;
+        int color = many ? Gfx.GOLD : accent();
 
         float old = Gfx.fade(Anim.clamp(t * 9) * (1 - end));
         Gfx.push();
         Gfx.move(0, -16 * (1 - Anim.back(Anim.clamp(t / 0.3f))) - 10 * end * end);
         if (many) burst(t, color);
-        Gfx.shadow(0, 1, W, H + 1, 9, 7, Gfx.alpha(many ? color : 0xFF000000, 0.4f));
-        Gfx.round(0, 0, W, H, 9, 0xD0000000 | Gfx.WINDOW_TOP & 0xFFFFFF);
-        Gfx.outline(0, 0, W, H, 9, Gfx.alpha(color, 0.7f));
+        if (boxKind() == GLASS) {
+            Gfx.shadow(0, 1, W, H + 1, 9, 7, Gfx.alpha(many ? color : 0xFF000000, 0.4f));
+            Boxes.fill(0, 0, W, H, 9, 0xD0000000 | boxColor(Gfx.WINDOW_TOP) & 0xFFFFFF);
+            Boxes.line(0, 0, W, H, 9, Gfx.hair(), Gfx.alpha(color, 0.7f));
+        } else box(0, 0, W, H);
         shine(t);
         Heads.draw(name, 6, 6, 20);
 
         int right = row > 1 ? W - 36 : W - 8;
         if (many) {
-            Gfx.text(true, 10.5f, MULTI[Math.min(multi, MULTI.length + 1) - 2], 32, 5.5f, color);
-            Gfx.small(Gfx.clipSmall(name, right - 34), 32, 19.5f, Gfx.TEXT);
+            write(true, 10.5f, MULTI[Math.min(multi, MULTI.length + 1) - 2], 32, 5.5f, color);
+            write(false, Gfx.SMALL, clip(false, Gfx.SMALL, name, right - 34), 32, 19.5f, plain());
         } else {
-            Gfx.small("You beat", 32, 6, Gfx.MUTED);
-            Gfx.text(true, 10, Gfx.clip(name, right - 34, true, 10), 32, 15, Gfx.TEXT);
+            write(false, Gfx.SMALL, "You beat", 32, 6, quiet());
+            write(true, 10, clip(true, 10, name, right - 34), 32, 15, plain());
         }
         if (row > 1) {
             Gfx.fill(W - 33, 7, W - 32.5f, H - 7, 0x30FFFFFF);
-            Gfx.centered(true, 12, String.valueOf(row), W - 17, 5, color);
-            Gfx.smallCentered("in a row", W - 17, 20, Gfx.MUTED);
+            center(true, 12, String.valueOf(row), W - 17, 5, color);
+            center(false, Gfx.SMALL, "in a row", W - 17, 20, quiet());
         }
         Gfx.pop();
         Gfx.unfade(old);

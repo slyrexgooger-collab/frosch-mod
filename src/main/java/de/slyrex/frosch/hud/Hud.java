@@ -10,7 +10,12 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 
 /** Draws every part of the Frosch HUD. */
 public final class Hud {
@@ -18,9 +23,47 @@ public final class Hud {
             EFFECTS = new EffectsPart(), TIMERS = new TimersPart(), TODOS = new TodosPart(),
             COMBO = new ComboPart(), KILLS = new KillPart();
     public static final ChatPart CHAT = new ChatPart();
-    public static final List<HudPart> PARTS = List.of(CHAT, INFO, TIMERS, TODOS, EFFECTS, KEYS, COMPASS, COMBO, KILLS);
+    public static final List<HudPart> PARTS = Stream.of(List.of(CHAT, INFO, TIMERS, TODOS, EFFECTS, KEYS, COMPASS, COMBO, KILLS), MoreParts.all())
+            .flatMap(List::stream).toList();
+    private static final Map<String, HudPart> BY_ID = new HashMap<>();
+
+    static {
+        for (HudPart p : PARTS) BY_ID.put(p.id, p);
+    }
+
+    /** The wish the sorted list was made for. */
+    private static List<String> wish;
+    private static List<HudPart> sorted = PARTS;
+    /** Places of the parts whose items are still waiting, see HudPart.item. */
+    private static final float[][] DRAWN = new float[80][];
 
     private Hud() {
+    }
+
+    /** The part with this id, or null. */
+    public static HudPart part(String id) {
+        return BY_ID.get(id);
+    }
+
+    /** Every part from the back to the front. */
+    public static List<HudPart> order() {
+        List<String> now = FroschConfig.get().hud.order;
+        if (now != wish) {
+            wish = now;
+            List<HudPart> all = new ArrayList<>(PARTS);
+            // parts that came later lie on top
+            if (now != null && !now.isEmpty()) all.sort(Comparator.comparingInt(p -> Math.floorMod(now.indexOf(p.id), Integer.MAX_VALUE)));
+            sorted = List.copyOf(all);
+        }
+        return sorted;
+    }
+
+    /** Puts a part on top of all others, or below them. */
+    public static void layer(HudPart p, boolean front) {
+        List<String> ids = new ArrayList<>(order().stream().map(o -> o.id).toList());
+        ids.remove(p.id);
+        ids.add(front ? ids.size() : 0, p.id);
+        FroschConfig.get().hud.order = ids;
     }
 
     public static void render(GuiGraphics g, DeltaTracker delta) {
@@ -32,8 +75,36 @@ public final class Hud {
             float scale = Math.max(1, mc.getWindow().getGuiScale());
             HitMark.draw(mc.getWindow().getWidth() / 2 / scale, mc.getWindow().getHeight() / 2 / scale, Hits.mark(), Hits.sinceMark());
         }
-        for (HudPart p : PARTS) if (p.on() && p.filled()) p.show(g.guiWidth(), g.guiHeight(), false);
+        parts(mc, g.guiWidth(), g.guiHeight());
         Warnings.draw(g.guiWidth(), g.guiHeight());
         Gfx.end();
+    }
+
+    private static void parts(Minecraft mc, int w, int h) {
+        Layouts.keep();
+        Rules.look(mc);
+        HudPart.holdItems(true);
+        int n = 0;
+        for (HudPart p : order()) {
+            float a = p.visible();
+            if (a <= 0) continue;
+            float[] at = p.place(w, h, false);
+            // the items of a part below this one must not come out on top of it
+            boolean crowded = n == DRAWN.length;
+            for (int i = 0; i < n && !crowded; i++) crowded = meet(DRAWN[i], at);
+            if (crowded) {
+                HudPart.drawItems();
+                n = 0;
+            }
+            DRAWN[n++] = at;
+            p.show(at[0], at[1], a);
+        }
+        HudPart.drawItems();
+        HudPart.holdItems(false);
+    }
+
+    /** True when two places (x, y, width, height) overlap. */
+    public static boolean meet(float[] a, float[] b) {
+        return a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
     }
 }

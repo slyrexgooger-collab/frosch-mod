@@ -26,7 +26,7 @@ import java.util.Map;
 
 /** Texture mixer: a style for every thing of the game, from Frosch originals, effects, colors or packs. */
 public class MixerPage extends Page {
-    private static final String[] FILTERS = {"All", "Original", "Effects", "Colors", "Crew", "Packs"};
+    private static final String[] FILTERS = {"All", "Crew", "Original", "Effects", "Colors", "Packs"};
     private static final int SET_H = 22, ROW = 21;
     private static final TextField SEARCH = new TextField("Search", 24).icon(Icon.SEARCH);
     /** The chosen thing and the group that is open in the list. */
@@ -191,16 +191,16 @@ public class MixerPage extends Page {
 
     private static boolean fits(Style s) {
         return s.id().equals("vanilla") || switch (filter) {
-            case 1 -> s.badge().equals("Original");
-            case 2 -> s.id().startsWith("fx:");
-            case 3 -> s.badge().equals("Color");
-            case 4 -> s.badge().equals("Crew");
+            case 1 -> s.badge().equals("Crew");
+            case 2 -> s.badge().equals("Original");
+            case 3 -> s.id().startsWith("fx:");
+            case 4 -> s.badge().equals("Color");
             case 5 -> s.badge().equals("Your pack") || s.badge().equals("Modrinth");
             default -> true;
         };
     }
 
-    /** Originals first, then the effects in the chosen palette, colors and packs. */
+    /** The crew first, then originals, the effects in the chosen palette, colors and packs. */
     private List<Style> shown(Category cat) {
         List<Style> all = TextureMixer.styles(cat);
         String key = cat.id() + filter + "|" + dark + "|" + light + "|" + System.identityHashCode(all);
@@ -211,7 +211,7 @@ public class MixerPage extends Page {
             effects.add(new Style(Dye.style("grad", dark, light), "Own fade", "Color"));
         }
         for (Style s : all) {
-            if (!s.badge().equals("Minecraft") && !s.badge().equals("Original")) {
+            if (!s.badge().equals("Minecraft") && !s.badge().equals("Crew") && !s.badge().equals("Original")) {
                 out.addAll(effects);
                 effects.clear();
             }
@@ -244,7 +244,7 @@ public class MixerPage extends Page {
         y += 22;
         if (w >= 232) y = Ui.tabs("mixFilter", x, y, w, FILTERS, filter, this::filter);
         else y = Ui.choice(x, y, w, "", FILTERS, filter, this::filter);
-        if (cat.colors() && (filter == 0 || filter == 2 || filter == 3)) y = palettes(cat, x, y - 2, w);
+        if (cat.colors() && (filter == 0 || filter == 3 || filter == 4)) y = palettes(cat, x, y - 2, w);
 
         int cols = Math.max(2, (w + 6) / 62), h = 70, n = shown.size() + offers.size();
         int start = grid.begin(x - 3, y - 3, right + 2, bottom), gy = start + 3;
@@ -258,7 +258,7 @@ public class MixerPage extends Page {
             if (i < shown.size()) style(cat, shown.get(i), tx, ty, tw, h, shown.get(i).id().equals(chosen), in);
             else offer(cat, offers.get(i - shown.size()), tx, ty, tw, h, in);
         }
-        if (n == 1 && filter > 0) Ui.empty(x + 70, gy + 10, w - 80, Icon.IMAGE, filter == 4 ? "The crew has not changed this yet" : filter == 5 ? "No pack changes this" : "Nothing here yet");
+        if (n == 1 && filter > 0) Ui.empty(x + 70, gy + 10, w - 80, Icon.IMAGE, filter == 1 ? "The crew has not changed this yet" : filter == 5 ? "No pack changes this" : "Nothing here yet");
         grid.end(start, gy + (n + cols - 1) / cols * (h + 6));
     }
 
@@ -308,7 +308,7 @@ public class MixerPage extends Page {
         }
         FroschConfig.save();
         if (style.startsWith("fx:")) TextureMixer.select(cat, Dye.style(style.substring(0, style.indexOf(':', 3)), c.mixDark, c.mixLight));
-        else if (style.startsWith("grad:") && filter == 3) TextureMixer.select(cat, Dye.style("grad", c.mixDark, c.mixLight));
+        else if (style.startsWith("grad:") && filter == 4) TextureMixer.select(cat, Dye.style("grad", c.mixDark, c.mixLight));
     }
 
     private void style(Category cat, Style st, float x, int y, float w, int h, boolean chosen, float in) {

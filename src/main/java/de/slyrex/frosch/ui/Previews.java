@@ -12,7 +12,7 @@ import de.slyrex.frosch.feature.TextureMixer.Style;
 import de.slyrex.frosch.hud.HitMark;
 import de.slyrex.frosch.hud.Hud;
 import de.slyrex.frosch.hud.HudPart;
-import de.slyrex.frosch.ui.pages.OutlinePage;
+import de.slyrex.frosch.ui.pages.*;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Random;
 
 /** Small moving pictures on the cards of the overview: every page shows what it does. */
-final class Previews {
+public final class Previews {
     private static final float R = 7;
     private static final int RED = 0xFFFF6B6B;
     private static final ItemStack[] PACKS = stacks(Items.GRASS_BLOCK, Items.DIAMOND_SWORD, Items.END_CRYSTAL, Items.GOLDEN_APPLE, Items.BOOKSHELF),
@@ -53,7 +53,7 @@ final class Previews {
     }
 
     /** Draws the picture of a page into a box. lift goes to 1 while the mouse is on the card. */
-    static void draw(Module m, float x1, float y1, float x2, float y2, float lift) {
+    public static void draw(Module m, float x1, float y1, float x2, float y2, float lift) {
         // everything goes faster under the mouse; without animations it stands still at a good moment
         float t = FroschConfig.get().uiAnimations ? Anim.seconds("preview" + m.name(), 1 + 0.5f * lift) : 2.7f;
         float w = x2 - x1, h = y2 - y1, cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
@@ -67,6 +67,20 @@ final class Previews {
             Gfx.move(lift * 4 * away("previewX" + m.name(), Ui.mouseX, x1, x2), lift * 3 * away("previewY" + m.name(), Ui.mouseY, y1, y2));
         }
         switch (m) {
+            case SCREEN -> ScreenPage.card(x1, y1, x2, y2, t, lift);
+            case SEARCH -> SearchPage.card(x1, y1, x2, y2, t, lift);
+            case GALLERY -> GalleryPage.card(x1, y1, x2, y2, t, lift);
+            case BUILDER -> BuilderPage.card(x1, y1, x2, y2, t, lift);
+            case BUDDY -> BuddyPage.card(x1, y1, x2, y2, t, lift);
+            case TASKS -> TasksPage.card(x1, y1, x2, y2, t, lift);
+            case STATS -> StatsPage.card(x1, y1, x2, y2, t, lift);
+            case GAMES -> GamesPage.card(x1, y1, x2, y2, t, lift);
+            case DESIGN -> DesignPage.card(x1, y1, x2, y2, t, lift);
+            case PROFILES -> ProfilesPage.card(x1, y1, x2, y2, t, lift);
+            case HOTKEYS -> HotkeysPage.card(x1, y1, x2, y2, t, lift);
+            case PERFORMANCE -> PerformancePage.card(x1, y1, x2, y2, t, lift);
+            case GENERAL -> SettingsPage.card(x1, y1, x2, y2, t, lift);
+            case NEWS -> NewsPage.card(x1, y1, x2, y2, t, lift);
             case PACKS -> packs(cx, cy, h, lift, t);
             case MIXER -> crystals(cx, cy, w, h, t);
             case COSMETICS -> cosmetics(cx, cy, h, lift);

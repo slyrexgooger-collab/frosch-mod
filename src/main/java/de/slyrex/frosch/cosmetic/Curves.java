@@ -2,6 +2,14 @@ package de.slyrex.frosch.cosmetic;
 
 /** Small functions that make things move nicely. */
 final class Curves {
+    /** Sines of a whole turn. Between two of them it is a straight line; that is exact to seven digits and much faster than Math.sin. */
+    private static final int TURN = 8192;
+    private static final float[] SINES = new float[TURN + 1];
+
+    static {
+        for (int i = 0; i <= TURN; i++) SINES[i] = (float) Math.sin(i * 2 * Math.PI / TURN);
+    }
+
     private Curves() {
     }
 
@@ -51,17 +59,24 @@ final class Curves {
         return v - (float) Math.floor(v);
     }
 
+    /** The sine at a place in the table; it may be far outside. */
+    private static float sine(double place) {
+        double whole = Math.floor(place);
+        int i = (int) ((long) whole & TURN - 1);
+        return SINES[i] + (SINES[i + 1] - SINES[i]) * (float) (place - whole);
+    }
+
     static float sin(float degrees) {
-        return (float) Math.sin(Math.toRadians(degrees));
+        return sine(degrees * (TURN / 360.0));
     }
 
     static float cos(float degrees) {
-        return (float) Math.cos(Math.toRadians(degrees));
+        return sine(degrees * (TURN / 360.0) + TURN / 4);
     }
 
     /** Swings between -1 and 1, so many times a second. */
     static float wave(float t, float perSecond) {
-        return (float) Math.sin(t * perSecond * 2 * Math.PI);
+        return sine(t * perSecond * (double) TURN);
     }
 
     /** Always the same "random" number from 0 to 1 for the same i. */
