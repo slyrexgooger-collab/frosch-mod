@@ -54,6 +54,7 @@ final class QuickSwitches {
         page("emojis", Module.EMOTES);
         add("scam", "Scammer warning", "Tells you when a stranger wants to teleport", Items.SHIELD, Module.SCAM, c -> c.tpaGuard, (c, on) -> c.tpaGuard = on);
         page("calculator", Module.CALC);
+        add("search", "Item search", "A search field at chests and your inventory", Items.HOPPER, Module.SEARCH, c -> c.search.on, (c, on) -> c.search.on = on);
         add("places", "Places", "Marks and beams at the places you saved", Items.RECOVERY_COMPASS, Module.PLACES, c -> c.placesShow, (c, on) -> c.placesShow = on);
         add("flatitems", "Flat items", "Dropped items lie on the ground", Items.DIAMOND, Module.ITEM_MODEL, c -> c.flatItems, (c, on) -> c.flatItems = on);
         add("shulker", "Shulker preview", "Shows what is inside of a shulker box", Items.SHULKER_BOX, Module.TOOLTIPS, c -> c.shulkerPreview, (c, on) -> c.shulkerPreview = on);

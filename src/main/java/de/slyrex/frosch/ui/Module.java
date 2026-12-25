@@ -18,7 +18,7 @@ import java.util.function.Supplier;
 
 /** Every page of the menu. The last text holds more words for the search, also German ones. */
 public enum Module {
-    PACKS(Tab.LOOKS, "Texture packs", "Ready-made looks and packs from Modrinth", Items.PAINTING, PacksPage::new, null, true,
+    PACKS(Tab.LOOKS, "Texture packs", "Ready-made looks and packs from Modrinth", Items.PAINTING, PacksPage::new, null, false,
             "texturen pakete modrinth look preset design aussehen"),
     MIXER(Tab.LOOKS, "Texture mixer", "Mix single items from different packs", Items.END_CRYSTAL, MixerPage::new, null, true,
             "texturen mischen schwert crystal totem erze"),
@@ -26,21 +26,23 @@ public enum Module {
             "krone hut huete hüte maske brille gesicht fluegel flügel begleiter haustier pet aura spur fussspuren fußspuren kill effekt animation kosmetik verkleiden"),
     CAPE(Tab.LOOKS, "Capes", "Animated capes, others with the mod see them too", Items.ELYTRA, CapePage::new,
             new Main(c -> c.capeEnabled, (c, on) -> c.capeEnabled = on), true, "umhang cape elytra eigenes bild"),
-    LOOKS(Tab.LOOKS, "Colors and sky", "Hit color, totem colors and your own sky", Items.TOTEM_OF_UNDYING, LooksPage::new, null, true,
+    LOOKS(Tab.LOOKS, "Colors and sky", "Hit color, totem colors and your own sky", Items.TOTEM_OF_UNDYING, LooksPage::new, null, false,
             "farben himmel treffer rot hit totem"),
     ITEM_MODEL(Tab.LOOKS, "Item model", "Item size on the ground and in your hand, or lying flat", Items.DIAMOND_SWORD, ItemModelPage::new, null, false,
             "gegenstand groesse größe hand boden klein"),
     PARTICLES(Tab.LOOKS, "Effects", "Particles, fire and totem animation", Items.BLAZE_POWDER, ParticlesPage::new, null, false,
             "partikel feuer explosion effekte"),
+    SCREEN(Tab.LOOKS, "Screen effects", "Color looks, film bars, frames and falling petals", Items.SPYGLASS, ScreenPage::new, null, true,
+            "filter farbfilter kino film unschaerfe unschärfe bewegungsunschaerfe schwarz weiss bild"),
 
     CROSSHAIR(Tab.PVP, "Crosshair", "Many shapes, or paint your own", Items.TARGET, CrosshairPage::new,
             new Main(c -> c.crosshairCustom, (c, on) -> c.crosshairCustom = on), false, "fadenkreuz visier kreuz punkt malen"),
-    HITS(Tab.PVP, "Hits and kills", "Hit marker, sounds, combo and kill banner", Items.IRON_SWORD, HitsPage::new, null, true,
+    HITS(Tab.PVP, "Hits and kills", "Hit marker, sounds, combo and kill banner", Items.IRON_SWORD, HitsPage::new, null, false,
             "treffer hitmarker kombo combo kill banner ton sound schlag serie"),
     COMPASS(Tab.PVP, "Compass", "Directions and places at the top", Items.COMPASS, CompassPage::new,
             new Main(c -> c.compass, (c, on) -> c.compass = on), false, "kompass richtung norden himmelsrichtung"),
-    HUD(Tab.PVP, "HUD", "Info panel, effect times and armor warnings", Items.CLOCK, HudPage::new,
-            new Main(c -> c.hudEnabled, (c, on) -> c.hudEnabled = on), false, "anzeige fps koordinaten uhr totem warnung ping effekte"),
+    HUD(Tab.PVP, "HUD", "Place, size and color every part as you like", Items.CLOCK, HudPage::new,
+            new Main(c -> c.hudEnabled, (c, on) -> c.hudEnabled = on), true, "anzeige fps koordinaten uhr totem warnung ping effekte"),
     KEYSTROKES(Tab.PVP, "Keystrokes", "Your keys and clicks per second", Items.TRIAL_KEY, KeystrokesPage::new,
             new Main(c -> c.keystrokes, (c, on) -> c.keystrokes = on), false, "tasten cps klicks wasd"),
     KITS(Tab.PVP, "Fight kits", "See what is missing from your kit", Items.NETHERITE_CHESTPLATE, KitsPage::new, null, false,
@@ -52,7 +54,7 @@ public enum Module {
     SOUNDS(Tab.PVP, "Sounds", "Make loud sounds quieter", Items.NOTE_BLOCK, SoundsPage::new, null, false,
             "ton geraeusche geräusche leise laut"),
 
-    MESSAGES(Tab.CHAT, "Messages", "Private messages as their own chat", Items.WRITABLE_BOOK, MessagesPage::new, null, true,
+    MESSAGES(Tab.CHAT, "Messages", "Private messages as their own chat", Items.WRITABLE_BOOK, MessagesPage::new, null, false,
             "nachrichten pn msg privat schreiben"),
     EMOTES(Tab.CHAT, "Emojis", "Click to copy, or pick them in the chat", Items.SUNFLOWER, EmotesPage::new,
             new Main(c -> c.emotes, (c, on) -> c.emotes = on), false, "emojis emotes smiley herz zeichen kopieren symbole"),
@@ -65,14 +67,42 @@ public enum Module {
 
     CALC(Tab.TOOLS, "Calculator", "With k, m and b, also in your inventory", Items.EMERALD, CalcPage::new,
             new Main(c -> c.calcInventory, (c, on) -> c.calcInventory = on), false, "taschenrechner rechnen plus mal preis inventar"),
-    PLACES(Tab.TOOLS, "Places", "Save coordinates and find your way back", Items.RECOVERY_COMPASS, PlacesPage::new, null, true,
+    PLACES(Tab.TOOLS, "Places", "Save coordinates and find your way back", Items.RECOVERY_COMPASS, PlacesPage::new, null, false,
             "orte koordinaten wegpunkt strahl beacon base tod gestorben"),
     TODOS(Tab.TOOLS, "To-dos and timers", "Your tasks, and timers that ring", Items.BOOK, TodosPage::new, null, false,
             "aufgaben liste timer wecker erinnerung uhr"),
     TOOLTIPS(Tab.TOOLS, "Item info", "Prices, durability and a look into shulker boxes", Items.SHULKER_BOX, TooltipsPage::new, null, false,
             "shulker inhalt preis ah order haltbarkeit tooltip"),
-    MAPART(Tab.TOOLS, "Map art", "Turn a picture into a building plan, flat or with several levels", Items.FILLED_MAP, MapArtPage::new, null, true,
-            "karte bild bloecke blöcke stufen mehrstoeckig mehrstöckig treppe staircase");
+    MAPART(Tab.TOOLS, "Map art", "Turn a picture into a building plan, flat or with several levels", Items.FILLED_MAP, MapArtPage::new, null, false,
+            "karte bild bloecke blöcke stufen mehrstoeckig mehrstöckig treppe staircase"),
+    SEARCH(Tab.TOOLS, "Item search", "Find items in chests and shulker boxes", Items.HOPPER, SearchPage::new, null, true,
+            "suche suchen kiste truhe finden inventar gegenstand"),
+    GALLERY(Tab.TOOLS, "Gallery", "Your screenshots as a wall of pictures", Items.ITEM_FRAME, GalleryPage::new, null, true,
+            "bilder fotos screenshots kamera aufnahme foto"),
+    BUILDER(Tab.TOOLS, "Builder", "Circles, block colors, portals and amounts", Items.BRICKS, BuilderPage::new, null, true,
+            "bauen kreis kugel farben verlauf nether portal koordinaten stacks menge"),
+
+    BUDDY(Tab.PLAY, "Your buddy", "Name, level, mood and tricks", Items.FROGSPAWN, BuddyPage::new, null, true,
+            "begleiter haustier freund fuettern füttern streicheln level name"),
+    TASKS(Tab.PLAY, "Tasks", "Daily tasks and long goals", Items.WRITTEN_BOOK, TasksPage::new, null, true,
+            "aufgaben erfolge ziele belohnung quests taeglich täglich"),
+    STATS(Tab.PLAY, "Statistics", "What you did today and over time", Items.KNOWLEDGE_BOOK, StatsPage::new, null, true,
+            "statistik zahlen spielzeit kills bloecke blöcke verlauf"),
+    GAMES(Tab.PLAY, "Games", "Small games for waiting times", Items.SLIME_BALL, GamesPage::new, null, true,
+            "spiele minispiel snake schlange 2048 huepfen hüpfen warten"),
+
+    DESIGN(Tab.SETTINGS, "Design", "Colors, shapes, fonts and motion of the menu", Items.PAINTING, DesignPage::new, null, true,
+            "farbe theme aussehen schrift rund eckig hell dunkel menue menü oberflaeche oberfläche"),
+    PROFILES(Tab.SETTINGS, "Profiles", "Save everything, share it, switch by server", Items.ENDER_CHEST, ProfilesPage::new, null, true,
+            "profil speichern teilen code server wechseln sichern"),
+    HOTKEYS(Tab.SETTINGS, "Hotkeys", "Own keys for switches, looks and pages", Items.TRIAL_KEY, HotkeysPage::new, null, true,
+            "tasten kuerzel kürzel belegung taste"),
+    PERFORMANCE(Tab.SETTINGS, "Performance", "How much the mod may cost", Items.RABBIT_FOOT, PerformancePage::new, null, true,
+            "leistung fps schnell lag ruckeln"),
+    GENERAL(Tab.SETTINGS, "General", "Sounds, privacy and downloads", Items.COMPARATOR, SettingsPage::new, null, false,
+            "einstellungen allgemein ton streamer update menuetaste menütaste"),
+    NEWS(Tab.SETTINGS, "What is new", "Everything that came with this version", Items.FIREWORK_ROCKET, NewsPage::new, null, true,
+            "neu neuigkeiten version aenderungen änderungen");
 
     /** The one switch that turns the whole page on or off. */
     public record Main(Predicate<FroschConfig> is, BiConsumer<FroschConfig, Boolean> change) {
@@ -122,12 +152,12 @@ public enum Module {
 
     /** New in this version and not opened yet. */
     boolean fresh() {
-        return isNew && !FroschConfig.get().seenPages.contains(name() + "3.2");
+        return isNew && !FroschConfig.get().seenPages.contains(name() + "4.0");
     }
 
     void seen() {
         if (!fresh()) return;
-        FroschConfig.get().seenPages.add(name() + "3.2");
+        FroschConfig.get().seenPages.add(name() + "4.0");
         FroschConfig.save();
     }
 

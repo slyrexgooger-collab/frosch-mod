@@ -76,6 +76,7 @@ public final class Timers {
             if (!ringing(t)) continue;
             long over = now - t.endsAt;
             if (ANNOUNCED.add(t)) {
+                Moments.happened(Moments.Moment.TIMER, t.name);
                 Toasts.show("Time is up", t.name, Icons.of(Items.CLOCK));
                 FroschClient.notify("Timer \"" + t.name + (over > RING ? "\" ran out while you were away." : "\" is done."), ChatFormatting.GOLD);
             }

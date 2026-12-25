@@ -48,7 +48,7 @@ public final class SortGrid<T> {
     /** Under a tile that hangs on the mouse: it covers the others and throws a shadow. */
     public void lift(float px, float py, float r) {
         Gfx.shadow(px, py + 3, px + cw, py + h + 3, r, 9, 0x90000000);
-        Gfx.round(px, py, px + cw, py + h, r, 0xFF14231F);
+        Gfx.round(px, py, px + cw, py + h, r, 0xFF000000 | Gfx.PANEL);
     }
 
     /** Lets the player drag a tile that lies at px, py. */

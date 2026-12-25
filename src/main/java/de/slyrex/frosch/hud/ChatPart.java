@@ -15,6 +15,7 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,7 +47,7 @@ public final class ChatPart extends HudPart {
     private String hint = "";
 
     ChatPart() {
-        super("chat", "Second chat", 1, 1, -4, -48);
+        super("chat", "Second chat", "Private messages and lines with your words", Group.TOOLS, Items.OAK_SIGN, 1, 1, -4, -48);
     }
 
     @Override
@@ -113,7 +114,7 @@ public final class ChatPart extends HudPart {
             if (!sample) return;
             int top = bottom - 2 * LINE - HEAD - 4;
             box(0, top, w, bottom);
-            Gfx.smallBold("Second chat", 7, top + 4, Gfx.ACCENT);
+            write(true, Gfx.SMALL, "Second chat", 7, top + 4, accent());
             for (int i = 0; i < 2; i++) {
                 Gfx.raw().text(Minecraft.getInstance().font, Component.literal(i == 0 ? "Private messages show up here" : "Lines with your words too"), 7, top + HEAD + i * LINE, 0xFFFFFFFF, true);
             }
@@ -123,7 +124,7 @@ public final class ChatPart extends HudPart {
         int top = bottom - rows.size() * LINE - HEAD - 4;
         float old = Gfx.fade(rows.get(0).alpha);
         box(0, top, w, bottom);
-        Gfx.smallBold("Second chat", 7, top + 4, Gfx.ACCENT);
+        write(true, Gfx.SMALL, "Second chat", 7, top + 4, accent());
         Gfx.unfade(old);
         int y = bottom - LINE - 3;
         for (Row r : rows) {
@@ -143,6 +144,14 @@ public final class ChatPart extends HudPart {
         Gfx.move(0, y);
         Gfx.raw().text(Minecraft.getInstance().font, text(l).get(r.index), left(l), 0, Gfx.alpha(0xFFFFFFFF, r.alpha), true);
         Gfx.pop();
+    }
+
+    @Override
+    public int options(int x, int y, int w) {
+        FroschConfig c = FroschConfig.get();
+        y = Ui.slider(x, y, w, "Width", c.secondChatWidth, 140, 360, 10, " px", v -> c.secondChatWidth = v);
+        y = Ui.slider(x, y, w, "Lines", c.secondChatLines, 3, 24, 1, "", v -> c.secondChatLines = v);
+        return Ui.slider(x, y, w, "Stays", c.secondChatSeconds, 5, 60, 5, " s", v -> c.secondChatSeconds = v);
     }
 
     // ---------- while the chat is open ----------

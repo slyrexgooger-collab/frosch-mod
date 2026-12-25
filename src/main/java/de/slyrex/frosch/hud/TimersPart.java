@@ -3,7 +3,9 @@ package de.slyrex.frosch.hud;
 import de.slyrex.frosch.FroschConfig;
 import de.slyrex.frosch.feature.Timers;
 import de.slyrex.frosch.ui.Anim;
+import de.slyrex.frosch.ui.Boxes;
 import de.slyrex.frosch.ui.Gfx;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,7 +22,7 @@ final class TimersPart extends HudPart {
     }
 
     TimersPart() {
-        super("timers", "Timers", 0, 0, 5, 3);
+        super("timers", "Timers", "The timers you started under Tools", Group.TOOLS, Items.CLOCK, 0, 0, 5, 3);
     }
 
     @Override
@@ -54,9 +56,14 @@ final class TimersPart extends HudPart {
         return WIDTH;
     }
 
+    /** From one timer to the next. */
+    private static int step() {
+        return ROW + 3 + 2 * padding();
+    }
+
     @Override
     public int height(boolean sample) {
-        return Math.max(1, shown(sample).size()) * (ROW + 3) - 3;
+        return (Math.max(1, shown(sample).size()) - 1) * step() + ROW;
     }
 
     @Override
@@ -65,16 +72,16 @@ final class TimersPart extends HudPart {
         for (FroschConfig.Timer t : shown(sample)) {
             long left = Timers.left(t);
             boolean rings = Timers.ringing(t);
-            int color = rings || left < 10_000 ? Gfx.RED : t.left > 0 ? Gfx.MUTED : Gfx.ACCENT;
+            int color = rings || left < 10_000 ? Gfx.RED : t.left > 0 ? quiet() : accent();
             box(0, y, WIDTH, y + ROW);
-            if (rings) Gfx.round(0, y, WIDTH, y + ROW, 6, Gfx.alpha(Gfx.RED, 0.25f + 0.2f * (float) Math.sin(Anim.time() * 9)));
+            if (rings) Boxes.fill(0, y, WIDTH, y + ROW, corners(), Gfx.alpha(Gfx.RED, 0.25f + 0.2f * (float) Math.sin(Anim.time() * 9)));
             Gfx.arc(10, y + 9, 5.5f, 1.8f, 0, 360, 0x30FFFFFF);
             Gfx.arc(10, y + 9, 5.5f, 1.8f, 0, 360 * Anim.clamp(left / (t.seconds * 1000f)), color);
             String time = rings ? "Time is up" : Timers.format(left);
-            float tw = Gfx.measure(true, Gfx.BODY, time);
-            Gfx.small(Gfx.clipSmall(t.name, WIDTH - 30 - tw), 20, y + 6, Gfx.TEXT);
-            Gfx.text(true, Gfx.BODY, time, WIDTH - 6 - tw, y + 5, color);
-            y += ROW + 3;
+            float tw = measure(true, Gfx.BODY, time);
+            write(false, Gfx.SMALL, clip(false, Gfx.SMALL, t.name, WIDTH - 30 - tw), 20, y + 6, plain());
+            write(true, Gfx.BODY, time, WIDTH - 6 - tw, y + 5, color);
+            y += step();
         }
     }
 }
