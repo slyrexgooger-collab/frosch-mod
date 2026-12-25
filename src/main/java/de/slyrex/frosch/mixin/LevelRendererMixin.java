@@ -2,6 +2,7 @@ package de.slyrex.frosch.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.slyrex.frosch.cosmetic.CosmeticLayer;
+import de.slyrex.frosch.cosmetic.Ink;
 import de.slyrex.frosch.cosmetic.KillShow;
 import de.slyrex.frosch.cosmetic.TrailShow;
 import de.slyrex.frosch.feature.Outline;
@@ -31,6 +32,7 @@ public abstract class LevelRendererMixin {
     /** Before the players, so the rings around them lie on top. */
     @Inject(method = "submitEntities", at = @At("HEAD"))
     private void frosch$effects(PoseStack pose, LevelRenderState state, SubmitNodeCollector out, CallbackInfo ci) {
+        Ink.begin();
         KillShow.submit(pose, out, state.cameraRenderState.pos);
         TrailShow.submit(pose, out, state.cameraRenderState.pos);
     }
@@ -39,5 +41,6 @@ public abstract class LevelRendererMixin {
     private void frosch$afterEntities(PoseStack pose, LevelRenderState state, SubmitNodeCollector out, CallbackInfo ci) {
         Places.submit(pose, out, state.cameraRenderState.pos);
         CosmeticLayer.drawn();
+        Ink.end(pose, out);
     }
 }

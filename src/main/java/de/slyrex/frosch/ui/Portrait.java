@@ -19,6 +19,8 @@ import org.joml.Quaternionf;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 
+import java.util.function.Consumer;
+
 /** The player's own figure in the menu with everything it wears. It can be turned to every side and its cape moves in the wind. */
 public final class Portrait {
     /** The part of the menu a figure is drawn into. */
@@ -26,12 +28,16 @@ public final class Portrait {
     }
 
     /** 0 = seen from behind, 180 = from the front; speed in degrees per second. */
-    private static float turn = 24, speed, goal = Float.NaN;
+    private static float turn = 202, speed, goal = Float.NaN;
+    /** How fast it turns to its goal, and when the mouse turned it the last time; 0 = it is where it belongs. */
+    private static float pull = 7;
+    private static long touched;
+    private static Consumer<AvatarRenderState> pose;
     private static float from, pulled;
     private static long last;
-    /** 1 while it runs on the spot. */
-    private static float running;
-    private static boolean hurt;
+    /** All of these are only for the next figure: how fast it walks on the spot, where its head looks, and whether it sneaks or was hit. */
+    private static float running, headTurn, headTilt;
+    private static boolean sneaking, hurt;
     private static final Rig RIG = new Rig();
 
     private Portrait() {
@@ -44,11 +50,13 @@ public final class Portrait {
             pulled += (from - x) * 2.2f;
             from = x;
             goal = Float.NaN;
+            touched = Anim.now();
         });
         long now = Anim.now();
         float dt = Math.min(0.1f, (now - last) / 1e9f);
         last = now;
         if (Ui.dragging()) {
+            if (touched != 0) touched = now;
             turn += pulled;
             if (dt > 0) speed += (pulled / dt - speed) * (1 - (float) Math.exp(-25 * dt));
         } else {
@@ -56,18 +64,47 @@ public final class Portrait {
             turn += speed * dt;
             speed *= (float) Math.exp(-4 * dt);
         }
-        if (!Float.isNaN(goal)) turn += (goal - turn) * (1 - (float) Math.exp(-7 * dt));
+        if (!Float.isNaN(goal)) turn += (goal - turn) * (1 - (float) Math.exp(-pull * dt));
         pulled = 0;
     }
 
     /** Turns to a side by itself, the short way around. */
     public static void face(float angle) {
+        pull = 7;
+        touched = 0;
         goal = angle + 360 * Math.round((turn - angle) / 360);
     }
 
-    /** Lets the figure run on the spot, so that its trail can be seen. */
-    public static void run(boolean on) {
-        running = Anim.to("portraitRuns", on ? 1 : 0, 9);
+    /** Turns back to a side softly when nobody has turned the figure for some seconds. Called every frame. */
+    public static void comeBack(float angle, float seconds) {
+        if (touched == 0 || Ui.dragging() || Anim.now() - touched < seconds * 1e9) return;
+        face(angle);
+        pull = 2.4f;
+    }
+
+    /** How the next figure stands: gets its state right before it is dressed and drawn. */
+    public static void pose(Consumer<AvatarRenderState> how) {
+        pose = how;
+    }
+
+    /** The next figure walks on the spot: 1 is running. From 0.5 on its trail can be seen. */
+    public static void run(float speed) {
+        running = Anim.to("portraitRuns", speed, 9);
+    }
+
+    public static void sneak(boolean on) {
+        sneaking = on;
+    }
+
+    /** The next figure looks at something this far to the right of and below its head, but turns its head only by some degrees. */
+    public static void lookAt(float right, float below, float most) {
+        // where the head has to point to, seen from the body: to the front is 180
+        float way = 180 - (float) Math.toDegrees(Math.atan2(right, 110)) - angle();
+        way -= 360 * Math.round(way / 360);
+        // whatever is behind its back does not matter to it
+        float sees = Anim.clamp((150 - Math.abs(way)) / 50);
+        headTurn = Anim.to("portraitTurns", Math.max(-most, Math.min(most, way)) * sees, 7);
+        headTilt = Anim.to("portraitTilts", Math.max(-most, Math.min(most, (float) Math.toDegrees(Math.atan2(below, 170)))) * 0.7f * sees, 7);
     }
 
     /** The next figure lights up as if somebody had hit it. */
@@ -75,7 +112,8 @@ public final class Portrait {
         hurt = on;
     }
 
-    private static float angle() {
+    /** The side the figure is seen from right now. */
+    public static float angle() {
         return turn + 5 * (float) Math.sin(Anim.time() * 0.8f);
     }
 
@@ -87,13 +125,21 @@ public final class Portrait {
 
     /** Draws the player standing on a point. False when there is no world. */
     public static boolean draw(float cx, float bottom, float height, float tilt, Outfit outfit, Box box) {
+        float run = running;
+        boolean low = sneaking;
+        running = 0;
+        sneaking = false;
+        Consumer<AvatarRenderState> how = pose;
+        pose = null;
         LivingEntity player = Minecraft.getInstance().player;
         if (player == null) return false;
         EntityRenderer<? super LivingEntity, ?> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
         EntityRenderState state = renderer.createRenderState(player, 1);
         if (state instanceof LivingEntityRenderState body) {
             body.bodyRot = angle();
-            body.yRot = body.xRot = 0;
+            body.yRot = headTurn;
+            body.xRot = headTilt;
+            headTurn = headTilt = 0;
             body.scale = 1;
             // always standing, also after dying or while gliding
             body.deathTime = 0;
@@ -101,19 +147,21 @@ public final class Portrait {
             hurt = false;
             body.isAutoSpinAttack = false;
             body.bedOrientation = null;
-            body.pose = Pose.STANDING;
-            body.walkAnimationSpeed = 0.85f * running;
-            body.walkAnimationPos = Anim.time() * 13;
+            body.pose = low ? Pose.CROUCHING : Pose.STANDING;
+            body.walkAnimationSpeed = 0.85f * run;
+            body.walkAnimationPos = Anim.seconds("portraitSteps", 5 + 8 * run);
         }
         if (state instanceof AvatarRenderState avatar) {
-            avatar.isCrouching = avatar.isFallFlying = avatar.isVisuallySwimming = avatar.isPassenger = false;
+            avatar.isCrouching = low;
+            avatar.isFallFlying = avatar.isVisuallySwimming = avatar.isPassenger = false;
             avatar.swimAmount = avatar.elytraRotX = 0;
             float t = Anim.time();
             avatar.capeFlap = 4 + 2.5f * (float) Math.sin(t * 1.7f);
             avatar.capeLean = 14 + 9 * (float) Math.sin(t * 1.1f);
             avatar.capeLean2 = 3 * (float) Math.sin(t * 0.9f);
-            avatar.capeLean += 34 * running;
-            RIG.motion.speed = running;
+            avatar.capeLean += 34 * run;
+            if (how != null) how.accept(avatar);
+            RIG.motion.speed = run;
             CosmeticLayer.dress(avatar, outfit, RIG);
         }
         show(state, cx, bottom, height, tilt, box);
@@ -121,14 +169,14 @@ public final class Portrait {
     }
 
     /** Plays a finisher where the figure would stand. False when there is no world. */
-    public static boolean act(Thing effect, float time, float cx, float bottom, float height, float tilt, Box box) {
+    public static boolean act(Thing effect, int style, float time, float cx, float bottom, float height, float tilt, Box box) {
         AbstractClientPlayer player = Minecraft.getInstance().player;
         if (player == null) return false;
         AvatarRenderState state = new AvatarRenderState();
         state.entityType = EntityTypes.PLAYER;
         state.skin = player.getSkin();
         state.bodyRot = angle();
-        CosmeticLayer.act(state, effect, time, Gfx.ACCENT & 0xFFFFFF, RIG);
+        CosmeticLayer.act(state, effect, style, time, Gfx.ACCENT & 0xFFFFFF, RIG);
         show(state, cx, bottom, height, tilt, box);
         return true;
     }

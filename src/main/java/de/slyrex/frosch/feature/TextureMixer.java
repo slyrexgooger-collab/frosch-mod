@@ -239,6 +239,9 @@ public final class TextureMixer {
     private static List<Style> findStyles(Category c) {
         List<Style> list = new ArrayList<>();
         list.add(new Style("vanilla", "Vanilla", "Minecraft"));
+        Set<String> seen = new java.util.HashSet<>();
+        // the crew packs are at the very top, packs of the player and from the internet at the end
+        packs(c, true, seen, list);
         for (Art.Design d : Art.forCategory(c.id())) list.add(new Style("orig:" + d.id(), d.name(), "Original"));
         if (c.id().equals("sun_moon")) {
             for (Map.Entry<String, String> e : SUNS.entrySet()) list.add(new Style("sun:" + e.getValue(), e.getKey(), "Original"));
@@ -247,18 +250,21 @@ public final class TextureMixer {
             for (Map.Entry<String, Integer> e : Dye.TINTS.entrySet()) list.add(new Style("tint:" + Integer.toHexString(e.getValue()), e.getKey(), "Color"));
             for (Map.Entry<String, int[]> e : Dye.PALETTES.entrySet()) list.add(new Style(Dye.style("grad", e.getValue()[0], e.getValue()[1]), e.getKey(), "Color"));
         }
+        packs(c, false, seen, list);
+        return list;
+    }
+
+    private static void packs(Category c, boolean crew, Set<String> seen, List<Style> list) {
         List<String> packs = new ArrayList<>(PACK_FILES.keySet());
-        // your own packs first, then the crew packs
-        packs.sort(Comparator.comparing((String s) -> s.startsWith(CREW)).thenComparing(s -> packName(s).toLowerCase(Locale.ROOT)));
-        Set<String> seen = new java.util.HashSet<>();
+        packs.removeIf(p -> p.startsWith(CREW) != crew);
+        packs.sort(Comparator.comparing(p -> packName(p).toLowerCase(Locale.ROOT)));
         for (String pack : packs) {
             String sig = SIGNATURES.get(pack + "|" + c.id());
             // hide packs that change nothing here or look exactly like a pack already listed
             if (sig == null || sig.isEmpty() || !seen.add(sig)) continue;
-            String badge = pack.startsWith(CREW) ? "Crew" : StarterPacks.forFile(pack) != null ? "Modrinth" : "Your pack";
+            String badge = crew ? "Crew" : StarterPacks.forFile(pack) != null ? "Modrinth" : "Your pack";
             list.add(new Style("pack:" + pack, packName(pack), badge));
         }
-        return list;
     }
 
     private static final Map<String, List<Style>> EFFECTS = new ConcurrentHashMap<>();

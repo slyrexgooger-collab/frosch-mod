@@ -2,6 +2,7 @@ package de.slyrex.frosch.ui.pages;
 
 import de.slyrex.frosch.FroschClient;
 import de.slyrex.frosch.FroschConfig;
+import de.slyrex.frosch.config.ThemeSettings;
 import de.slyrex.frosch.feature.StarterPacks;
 import de.slyrex.frosch.ui.Anim;
 import de.slyrex.frosch.ui.Frog;
@@ -16,66 +17,75 @@ import de.slyrex.frosch.ui.Ui;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.sounds.SoundEvents;
 
-/** Theme, menu, HUD and starter packs. */
+/** Menu key, privacy, notifications, HUD and starter packs. How the menu looks is on the page "Design". */
 public class SettingsPage extends Page {
+    private static final String[] CORNERS = {"Top left", "Top right", "Bottom left", "Bottom right"};
+
     @Override
     public int render(int y) {
-        FroschConfig c = FroschConfig.get();
-        y = colors(y) + 6;
         int half = half(), rx = x1 + half + 8;
+        int left = notifications(x1, menu(x1, y, half) + 6, half), right = packs(rx, hud(rx, y, half) + 6, half);
+        return about(Math.max(left, right) + 4);
+    }
 
-        int yl = Ui.section(x1, y, half, "Menu");
-        yl = Ui.toggle(x1, yl, half, "Animations", c.uiAnimations, v -> c.uiAnimations = v);
-        yl = Ui.toggle(x1, yl, half, "Click sounds", c.uiSounds, v -> c.uiSounds = v);
-        yl = Ui.toggle(x1, yl, half, "Notifications", "Small messages at the edge of the screen, e.g. when a timer rings", c.toasts, v -> {
-            c.toasts = v;
-            if (v) Toasts.show("Notifications on", "They look like this", null);
+    private int menu(int x, int y, int w) {
+        FroschConfig c = FroschConfig.get();
+        y = Ui.section(x, y, w, "Menu");
+        y = Ui.toggle(x, y, w, "Click sounds", "The kind of sound is on the page Design", c.uiSounds, v -> c.uiSounds = v);
+        y = Ui.toggle(x, y, w, "Frosch button in menus", "In the title screen and the pause menu", c.menuButton, v -> c.menuButton = v);
+        Ui.button(x, y, w, 20, Icon.KEYBOARD, "Menu key: " + FroschClient.openKey().getTranslatedKeyMessage().getString(), () -> mc().gui.setScreen(new KeyBindsScreen(s, mc().options)));
+        Ui.button(x, y + 24, w, 20, Icon.PALETTE, "Colors and shapes of the menu", () -> s.open(Module.DESIGN));
+        return y + 48;
+    }
+
+    private int notifications(int x, int y, int w) {
+        FroschConfig c = FroschConfig.get();
+        ThemeSettings t = c.theme;
+        y = Ui.section(x, y, w, "Notifications");
+        y = Ui.toggle(x, y, w, "Show notifications", "Small messages at the edge of the screen, e.g. when a timer rings", c.toasts, v -> c.toasts = v);
+        if (!c.toasts) return y;
+        y = Ui.choice(x, y, w, "Place", CORNERS, t.toastCorner, v -> {
+            t.toastCorner = v;
+            example();
         });
-        yl = Ui.toggle(x1, yl, half, "Frosch button in menus", "In the title screen and the pause menu", c.menuButton, v -> c.menuButton = v);
-        Ui.button(x1, yl, half, 20, Icon.KEYBOARD, "Menu key: " + FroschClient.openKey().getTranslatedKeyMessage().getString(), () -> mc().gui.setScreen(new KeyBindsScreen(s, mc().options)));
-        yl += 26;
+        y = Ui.slider(x, y, w, "Size of notifications", t.toastSize, 80, 140, 10, " %", v -> t.toastSize = v);
+        y = Ui.slider(x, y, w, "Time on the screen", t.toastSeconds, 2, 12, 1, " s", v -> t.toastSeconds = v);
+        Ui.button(x, y, w, 20, Icon.BELL, "Show one", SettingsPage::example);
+        return y + 24;
+    }
 
-        int yr = Ui.section(rx, y, half, "Streaming and HUD");
-        yr = Ui.toggle(rx, yr, half, "Streamer mode", "Hides your coordinates, your places and the text of private messages", c.streamerMode, v -> c.streamerMode = v);
-        Ui.button(rx, yr, half, 20, Icon.MOVE, "Move and resize the HUD", () -> mc().gui.setScreen(new HudEditorScreen(s)));
-        Ui.button(rx, yr + 24, half, 20, Icon.UNDO, "Put the HUD back", () -> {
+    private static void example() {
+        Toasts.show("Notification", "They look like this", null);
+    }
+
+    private int hud(int x, int y, int w) {
+        FroschConfig c = FroschConfig.get();
+        y = Ui.section(x, y, w, "Streaming and HUD");
+        y = Ui.toggle(x, y, w, "Streamer mode", "Hides your coordinates, your places and the text of private messages", c.streamerMode, v -> c.streamerMode = v);
+        Ui.button(x, y, w, 20, Icon.MOVE, "Move and resize the HUD", () -> mc().gui.setScreen(new HudEditorScreen(s)));
+        Ui.button(x, y + 24, w, 20, Icon.UNDO, "Put the HUD back", () -> {
             c.hudSpots.clear();
             FroschConfig.save();
             Ui.note("Back in place");
         });
-        yr = Ui.toggle(rx, yr + 48, half, "Starter packs on first start", "Downloads the starter packs from Modrinth when the mod is new", c.starterAutoInstall, v -> c.starterAutoInstall = v);
-        int missing = StarterPacks.missing();
-        if (StarterPacks.busy()) Ui.busyButton(rx, yr, half, 20, StarterPacks.activity(), StarterPacks.activityProgress());
-        else if (missing > 0) Ui.button(rx, yr, half, 20, Icon.DOWNLOAD, "Get " + missing + " starter packs", StarterPacks::installAll);
-        else Ui.button(rx, yr, half, 20, Icon.IMAGE, "Texture packs", () -> s.open(Module.PACKS));
-
-        return about(Math.max(yl, yr + 26));
+        return y + 48;
     }
 
-    /** The theme colors as big drops. The menu changes its color right away. */
-    private int colors(int y) {
+    private int packs(int x, int y, int w) {
         FroschConfig c = FroschConfig.get();
-        int n = Gfx.ACCENTS.length, h = 44;
-        Ui.card(x1, y, x2, y + h);
-        float step = (w() - 16) / (float) n;
-        for (int i = 0; i < n; i++) {
-            int color = Gfx.ACCENTS[i];
-            boolean on = color == (c.accent & 0xFFFFFF);
-            float cx = x1 + 8 + step * (i + 0.5f), cy = y + 17;
-            boolean hover = Ui.over(cx - step / 2, y, cx + step / 2, y + h);
-            float r = Anim.spring(Anim.id("theme", i), on ? 10 : hover ? 9.5f : 7.5f, 420, 14);
-            Gfx.glow(cx, cy, 22, 22, Gfx.alpha(0xFF000000 | color, 0.45f * Anim.on(Anim.id("themeGlow", i), hover || on)));
-            Gfx.ellipse(cx, cy, r, r, 0xFF000000 | Gfx.mix(color, 0xFFFFFF, 0.25f), 0xFF000000 | Gfx.mix(color, 0x000000, 0.12f));
-            float check = Anim.spring(Anim.id("themeCheck", i), on ? 1 : 0, 480, 15);
-            if (check > 0.05f) Icon.CHECK.draw(cx, cy, 11 * check, Gfx.luminance(color) > 0.35f ? 0xFF08140D : 0xFFFFFFFF);
-            Gfx.smallCentered(Gfx.clipSmall(Gfx.ACCENT_NAMES[i], step - 2), cx, y + 32, on ? Gfx.TEXT : Gfx.DIM);
-            Ui.hit(cx - step / 2, y, cx + step / 2, y + h, () -> {
-                c.accent = color;
-                Gfx.applyTheme(color);
-                FroschConfig.save();
-            });
-        }
-        return y + h;
+        y = Ui.section(x, y, w, "Texture packs");
+        y = Ui.toggle(x, y, w, "Starter packs on first start", "Downloads the starter packs from Modrinth when the mod is new", c.starterAutoInstall, v -> c.starterAutoInstall = v);
+        int missing = StarterPacks.missing();
+        if (StarterPacks.busy()) Ui.busyButton(x, y, w, 20, StarterPacks.activity(), StarterPacks.activityProgress());
+        else if (missing > 0) Ui.button(x, y, w, 20, Icon.DOWNLOAD, "Get " + missing + " starter packs", StarterPacks::installAll);
+        else Ui.button(x, y, w, 20, Icon.IMAGE, "Texture packs", () -> s.open(Module.PACKS));
+        return y + 24;
+    }
+
+    /** The small moving picture on the card of this page. */
+    public static void card(float x1, float y1, float x2, float y2, float t, float lift) {
+        float cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+        for (int i = 0; i < 3; i++) Ui.switchAt(Anim.id("generalCard", i), cx - 11, cy - 25 + i * 19, (int) (t * 0.7f + i * 1.3f) % 3 != 0);
     }
 
     private int about(int y) {
@@ -89,7 +99,7 @@ public class SettingsPage extends Page {
             Ui.sound(SoundEvents.FROG_AMBIENT, 1, 0.6f);
         });
         Gfx.bold("Frosch Mod " + FroschScreen.VERSION, x1 + 46, y + 10, Gfx.TEXT);
-        Gfx.small("Made by Slyrex. Texture packs belong to their authors.", x1 + 46, y + 23, Gfx.MUTED);
+        Gfx.small(Gfx.clipSmall("Made by Slyrex. Texture packs belong to their authors.", w() - 56), x1 + 46, y + 23, Gfx.MUTED);
         return y + h;
     }
 }

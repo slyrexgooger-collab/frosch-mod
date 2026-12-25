@@ -144,9 +144,14 @@ public final class Anim {
 
     private static float step(Value v) {
         long now = Anim.now();
-        float dt = Math.min(0.1f, (now - v.time) / 1e9f);
+        float dt = Math.min(0.1f, (now - v.time) / 1e9f) * speed();
         v.time = now;
         return dt;
+    }
+
+    /** How fast the player wants everything to move, 1 = normal. */
+    static float speed() {
+        return Gfx.theme().speed;
     }
 
     private static boolean off() {

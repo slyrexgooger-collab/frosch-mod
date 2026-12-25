@@ -8,6 +8,7 @@ import de.slyrex.frosch.FroschClient;
 import de.slyrex.frosch.FroschConfig;
 import de.slyrex.frosch.art.Art;
 import de.slyrex.frosch.FroschConfig.Look;
+import de.slyrex.frosch.cosmetic.Fit;
 import de.slyrex.frosch.cosmetic.Outfit;
 import de.slyrex.frosch.cosmetic.Wardrobe;
 import de.slyrex.frosch.ui.Gfx;
@@ -33,12 +34,14 @@ public final class MyLooks {
     public enum Part {
         PACKS("Texture packs"),
         TEXTURES("Texture mixer", "textureMix"),
-        OUTFIT("Cape and cosmetics", "capeEnabled", "cape", "hat", "face", "wings", "buddy", "aura", "trail", "killEffect"),
+        OUTFIT("Cape and cosmetics", "capeEnabled", "cape", "hat", "face", "wings", "buddy", "aura", "trail", "killEffect", "fit"),
         COLORS("Hit color and sky", "hitColorEnabled", "hitColor", "hitColorAlpha", "hitRainbow", "totemColors", "skyEnabled", "skyColor", "skyStrength", "skyPreset", "skyAlways"),
         CROSSHAIR("Crosshair and block outline", "crosshairCustom", "crosshairStyle", "crosshairColor", "crosshairSize", "crosshairGap", "crosshairThickness",
                 "crosshairOpacity", "crosshairOutline", "crosshairRainbow", "crosshairDynamic", "crosshairFine", "crosshairPixels",
                 "outlineEnabled", "outlineColor", "outlineWidth", "outlineRainbow"),
-        MENU("Menu color", "accent");
+        HUD("HUD", "hudSpots", "hud", "hudEnabled", "hudFps", "hudPing", "hudCoords", "hudClock", "hudSession", "hudTotems", "hudArmor", "hudEffects", "hudTimers", "hudTodos",
+                "keystrokes", "keystrokesCps", "keystrokesSpace", "compass"),
+        MENU("Menu design", "accent", "theme");
 
         public final String title;
         private final String[] fields;
@@ -197,6 +200,33 @@ public final class MyLooks {
         return p != null ? StarterPacks.file(p) : entry.startsWith(STARTER) ? null : entry;
     }
 
+    /** The packs that are on right now, the way they are written down in looks and profiles. */
+    static List<String> packsNow() {
+        Look l = new Look();
+        take(l, Part.PACKS);
+        return l.packs;
+    }
+
+    /** Puts on exactly these packs, for profiles. Packs that are not on this computer are left out, nothing is downloaded. mixed: the texture mixer changed too. */
+    static void usePacks(List<String> entries, boolean mixed) {
+        Look l = new Look();
+        l.packs = new ArrayList<>(entries);
+        l.packs.removeIf(e -> file(e) == null);
+        packs(l, mixed);
+    }
+
+    // ---------- looks by name ----------
+
+    /** How keys and rules remember a look: the ready-made ones have an id, the others only their name. */
+    public static String key(Look l) {
+        return l.id.isEmpty() ? "~" + l.name : l.id;
+    }
+
+    public static Look byKey(String key) {
+        for (Look l : FroschConfig.get().looks) if (key(l).equals(key)) return l;
+        return null;
+    }
+
     // ---------- using ----------
 
     /** The look that waits for its packs to be downloaded. */
@@ -245,6 +275,7 @@ public final class MyLooks {
                 }
             }
         }
+        c.fillGaps();
         FroschConfig.save();
         Gfx.applyTheme();
         Looks.applyHitColor();
@@ -313,7 +344,7 @@ public final class MyLooks {
 
     private static boolean fits(Look l, Part p) {
         if (p != Part.PACKS) {
-            for (String f : p.fields) if (l.settings.has(f) && !l.settings.get(f).equals(now(f))) return false;
+            for (String f : p.fields) if (l.settings.has(f) && !ProfileParts.text(l.settings.get(f)).equals(ProfileParts.text(now(f)))) return false;
             return true;
         }
         if (l.packs == null) return true;
@@ -334,7 +365,12 @@ public final class MyLooks {
     }
 
     public static ItemStack icon(Look l) {
-        return ICONS.computeIfAbsent(l.icon, k -> {
+        return icon(l.icon);
+    }
+
+    /** The picture for the id of an item; a painting when there is no such item. */
+    public static ItemStack icon(String item) {
+        return ICONS.computeIfAbsent(item, k -> {
             Identifier id = Identifier.tryParse(k);
             ItemStack st = id == null ? ItemStack.EMPTY : Icons.of(BuiltInRegistries.ITEM.getValue(id));
             return st.isEmpty() ? Icons.of(net.minecraft.world.item.Items.PAINTING) : st;
@@ -346,7 +382,7 @@ public final class MyLooks {
         if (!has(l, Part.OUTFIT)) return null;
         String cape = text(l, "cape");
         return new Outfit(l.settings.get("capeEnabled").getAsBoolean() ? cape : "", text(l, "hat"), text(l, "face"), text(l, "wings"), text(l, "buddy"),
-                text(l, "aura"), text(l, "trail"), text(l, "killEffect"), number(l, "accent", FroschConfig.get().accent));
+                text(l, "aura"), text(l, "trail"), text(l, "killEffect"), number(l, "accent", FroschConfig.get().accent), new Fit(text(l, "fit")));
     }
 
     private static String text(Look l, String field) {
@@ -386,6 +422,9 @@ public final class MyLooks {
             case CROSSHAIR -> {
                 return (yes(l, "crosshairCustom") ? Crosshair.STYLES[Math.floorMod(number(l, "crosshairStyle", 0), Crosshair.STYLES.length)] : "Normal crosshair")
                         + (yes(l, "outlineEnabled") ? ", own outline" : "");
+            }
+            case HUD -> {
+                return yes(l, "hudEnabled") ? "Parts, places and style" : "HUD without the info panel";
             }
             default -> {
                 return String.format("#%06X", number(l, "accent", 0) & 0xFFFFFF);
