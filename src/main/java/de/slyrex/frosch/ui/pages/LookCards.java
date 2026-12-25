@@ -14,28 +14,32 @@ import de.slyrex.frosch.feature.StarterPacks;
 import de.slyrex.frosch.ui.Anim;
 import de.slyrex.frosch.ui.Gfx;
 import de.slyrex.frosch.ui.Icon;
-import de.slyrex.frosch.ui.Model3D;
 import de.slyrex.frosch.ui.SortGrid;
 import de.slyrex.frosch.ui.Ui;
 import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Consumer;
 
 /** The looks as cards. A click uses one; while they are edited, they can be sorted, changed and deleted. */
 final class LookCards {
-    private static final int H = 80, PICTURE = 46, GAP = 6;
+    /** The heading is drawn by the page. */
+    static final int HEAD = 17;
+    private static final int H = 80, PICTURE = 46, GAP = HomeGrid.GAP;
     private static final Slot[] SHOWN = {Slot.WINGS, Slot.HAT, Slot.FACE, Slot.BUDDY, Slot.AURA};
     private final SortGrid<Look> grid = new SortGrid<>();
-    private final Map<Thing, Model3D> models = new HashMap<>();
 
-    /** editor opens a look to change it. Returns the y below the cards. */
-    int draw(int x, int y, int w, boolean editing, Consumer<Look> editor) {
+    /** With its heading. */
+    static int height(int cols, boolean editing) {
+        int n = FroschConfig.get().looks.size() + (editing ? 0 : 1);
+        return HEAD + Math.max(1, (n + cols - 1) / cols) * (H + GAP) - GAP;
+    }
+
+    /** editor opens a look to change it. */
+    void draw(int x, int y, int w, int cols, boolean editing, Consumer<Look> editor) {
         List<Look> list = FroschConfig.get().looks;
-        int cols = w >= 420 ? 4 : 2, end = grid.begin(list.size() + (editing ? 0 : 1), x, y, w, cols, H, GAP);
+        grid.begin(list.size() + (editing ? 0 : 1), x, y, w, cols, H, GAP);
         for (int pass = 0; pass < 2; pass++) {
             for (int i = 0; i < list.size(); i++) {
                 Look l = list.get(i);
@@ -67,7 +71,6 @@ final class LookCards {
             float[] at = grid.at(null, list.size(), "newLook");
             if (Ui.visible((int) at[1], (int) at[1] + H)) add(at[0], at[1], grid.width(), editor);
         }
-        return end;
     }
 
     /** The last card saves everything the player has right now. */
@@ -132,7 +135,7 @@ final class LookCards {
         }
         for (Thing t : things) {
             if (left + 26 > x + w) break;
-            models.computeIfAbsent(t, Model3D::new).draw(left + 15, y + h / 2 + (t.slot() == Slot.HAT ? 3 : 0), 34 + 3 * lift, hover);
+            HomeWidgets.model(t, o.style(t.slot())).draw(left + 15, y + h / 2 + (t.slot() == Slot.HAT ? 3 : 0), 34 + 3 * lift, hover);
             left += 29;
         }
         if (left < x + 8) {

@@ -51,7 +51,9 @@ public final class Hits {
         boolean same = now - comboAt < 60;
         if (!same) combo = now - comboAt < COMBO ? combo + 1 : 1;
         comboAt = now;
-        mark(now - critAt < 600 ? CRIT : HIT);
+        boolean crit = now - critAt < 600;
+        mark(crit ? CRIT : HIT);
+        if (!same) Moments.happened(crit ? Moments.Moment.CRIT : Moments.Moment.HIT);
         critAt = 0;
         if (!same) play(FroschConfig.get().hitSound, 1 + 0.05f * Math.min(12, combo - 1));
     }
@@ -65,6 +67,7 @@ public final class Hits {
         beaten = victim.getName().getString();
         mark(KILL);
         play(FroschConfig.get().hitSound, 1.9f);
+        Moments.happened(Moments.Moment.KILL, beaten);
     }
 
     private static void mark(int kind) {

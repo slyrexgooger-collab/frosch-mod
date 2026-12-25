@@ -4,7 +4,7 @@ package de.slyrex.frosch.ui;
 public final class Frog {
     private static final int GREEN = 0xFF3DDC84, DARK = 0xFF1E8C4E, LIGHT = 0xFFB8F5C8, BLACK = 0xFF0B1A10;
 
-    private static final String[] SITTING = {
+    static final String[] SITTING = {
             "..GG....GG..",
             ".GWBG..GWBG.",
             ".GGGGGGGGGG.",
@@ -16,7 +16,7 @@ public final class Frog {
             "GG.LLLLLL.GG",
             "GGG......GGG",
     };
-    private static final String[] JUMPING = {
+    static final String[] JUMPING = {
             "..GG....GG..",
             ".GWBG..GWBG.",
             ".GGGGGGGGGG.",

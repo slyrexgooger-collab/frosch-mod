@@ -102,7 +102,7 @@ public final class TextField {
         blink = Anim.millis();
     }
 
-    void selectAll() {
+    public void selectAll() {
         mark = 0;
         cursor = value.length();
     }
@@ -124,8 +124,8 @@ public final class TextField {
         long id = System.identityHashCode(this);
         float a = Anim.to(id, on ? 1 : 0, 16), h = Anim.on(id + 1, hover);
         if (a > 0.01f) Gfx.shadow(x, y, x + w, y + HEIGHT, 6, 5, Gfx.alpha(Gfx.ACCENT, 0.28f * a));
-        Gfx.round(x, y, x + w, y + HEIGHT, 6, Gfx.lerpColor(Gfx.WELL, 0x66000000, a));
-        Gfx.outline(x, y, x + w, y + HEIGHT, 6, Gfx.lerpColor(Gfx.lerpColor(Gfx.STROKE, 0x48FFFFFF, h), Gfx.ACCENT, a));
+        Gfx.round(x, y, x + w, y + HEIGHT, 6, Gfx.lerpColor(Gfx.WELL, Gfx.theme().field, a));
+        Gfx.outline(x, y, x + w, y + HEIGHT, 6, Gfx.lerpColor(Gfx.border(h), Gfx.ACCENT, a));
         if (icon != null) icon.draw(x + 11, y + 9, 9, on ? Gfx.ACCENT : Gfx.DIM);
 
         float tx = textX(), room = room(), ty = y + 5;

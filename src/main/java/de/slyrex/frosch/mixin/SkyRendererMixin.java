@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import de.slyrex.frosch.feature.CustomSky;
 import de.slyrex.frosch.feature.Looks;
+import de.slyrex.frosch.feature.Performance;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SkyRenderer;
@@ -38,6 +39,8 @@ public class SkyRendererMixin {
     @Inject(method = "renderSunMoonAndStars", at = @At("HEAD"))
     private void frosch$customSky(RenderPass pass, PoseStack poseStack, float sunAngle, float moonAngle, float starAngle, MoonPhase moonPhase,
                                   float rainBrightness, float starBrightness, CallbackInfo ci) {
+        long from = Performance.start();
         CustomSky.render(pass, sunAngle);
+        Performance.stop(Performance.SKY, from);
     }
 }

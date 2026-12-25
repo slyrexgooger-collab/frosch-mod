@@ -3,6 +3,19 @@ package de.slyrex.frosch;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
+import de.slyrex.frosch.config.BuilderSettings;
+import de.slyrex.frosch.config.ClosetSettings;
+import de.slyrex.frosch.config.GallerySettings;
+import de.slyrex.frosch.config.GameSettings;
+import de.slyrex.frosch.config.HomeSettings;
+import de.slyrex.frosch.config.HudSettings;
+import de.slyrex.frosch.config.PerformanceSettings;
+import de.slyrex.frosch.config.PetSettings;
+import de.slyrex.frosch.config.ProfileSettings;
+import de.slyrex.frosch.config.ProgressSettings;
+import de.slyrex.frosch.config.ScreenSettings;
+import de.slyrex.frosch.config.SearchSettings;
+import de.slyrex.frosch.config.ThemeSettings;
 import de.slyrex.frosch.feature.Cape;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -23,6 +36,21 @@ public final class FroschConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("froschmod.json");
     private static FroschConfig instance = new FroschConfig();
+
+    // ---------- Settings that have their own class ----------
+    public ThemeSettings theme = new ThemeSettings();
+    public HomeSettings home = new HomeSettings();
+    public ClosetSettings closet = new ClosetSettings();
+    public PetSettings pet = new PetSettings();
+    public ProgressSettings progress = new ProgressSettings();
+    public GameSettings games = new GameSettings();
+    public HudSettings hud = new HudSettings();
+    public ProfileSettings profiles = new ProfileSettings();
+    public GallerySettings gallery = new GallerySettings();
+    public ScreenSettings screen = new ScreenSettings();
+    public SearchSettings search = new SearchSettings();
+    public PerformanceSettings performance = new PerformanceSettings();
+    public BuilderSettings builder = new BuilderSettings();
 
     // ---------- Menu and theme ----------
     /** Accent color of the menu and HUD (RGB). */
@@ -85,6 +113,8 @@ public final class FroschConfig {
     /** Place of a HUD part as a fraction of the free screen space (0 = left or top, 1 = right or bottom). */
     public static final class Spot {
         public float x = -1, y = -1, size = 1;
+        /** Turned on or off by the player; null = like the part is from the start. */
+        public Boolean on;
     }
 
     // ---------- Keystrokes ----------
@@ -177,6 +207,10 @@ public final class FroschConfig {
     public String cape = "frog";
     /** Ids from the Wardrobe, "" = nothing. */
     public String hat = "", face = "", wings = "", buddy = "", aura = "", trail = "", killEffect = "";
+    /** Styles, sizes and the place of the buddy, see Fit. */
+    public String fit = "";
+    /** The style the player picked last for a thing: "HAT gold" -> number. */
+    public Map<String, Integer> thingStyles = new LinkedHashMap<>();
     /** Finishers with sounds. */
     public boolean killSound = true;
     /** Tell the other players with the mod what you wear (cape and cosmetics), and see what they wear. */
@@ -394,21 +428,26 @@ public final class FroschConfig {
     }
 
     /** Values that are null (edited by hand or broken) go back to their default. */
-    private void fillGaps() {
+    public void fillGaps() {
         FroschConfig defaults = new FroschConfig();
-        for (Field f : FroschConfig.class.getFields()) {
-            if (Modifier.isStatic(f.getModifiers())) continue;
-            try {
-                if (f.get(this) == null) f.set(this, f.get(defaults));
-            } catch (IllegalAccessException e) {
-                FroschClient.LOG.warn("Setting {}: {}", f.getName(), e.toString());
-            }
-        }
+        fillGaps(this, defaults);
         places.removeIf(p -> p == null || p.name == null || p.world == null || p.dimension == null);
         timers.removeIf(t -> t == null || t.name == null);
         todos.removeIf(t -> t == null || t.text == null);
         looks.removeIf(l -> l == null || l.id == null || l.name == null || l.icon == null || l.settings == null);
         if (accent == 0) accent = defaults.accent;
+    }
+
+    private static void fillGaps(Object mine, Object defaults) {
+        for (Field f : mine.getClass().getFields()) {
+            if (Modifier.isStatic(f.getModifiers())) continue;
+            try {
+                if (f.get(mine) == null) f.set(mine, f.get(defaults));
+                else if (f.getType().getPackage() == ThemeSettings.class.getPackage()) fillGaps(f.get(mine), f.get(defaults));
+            } catch (IllegalAccessException e) {
+                FroschClient.LOG.warn("Setting {}: {}", f.getName(), e.toString());
+            }
+        }
     }
 
     /** Settings of version 2 that are stored in another way now. */

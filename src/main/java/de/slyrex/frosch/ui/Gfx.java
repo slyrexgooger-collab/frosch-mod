@@ -2,7 +2,8 @@ package de.slyrex.frosch.ui;
 
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
-import de.slyrex.frosch.FroschConfig;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -31,13 +32,17 @@ public final class Gfx {
     public static final String[] ACCENT_NAMES = {"Frog", "Mint", "Ice", "Ocean", "Lavender", "Pink", "Ruby", "Sunset", "Gold", "Snow"};
     public static final int[] ACCENTS = {0x4ADE80, 0x5EEAD4, 0x7DD3FC, 0x60A5FA, 0xB197FC, 0xF9A8D4, 0xFB7185, 0xFDBA74, 0xFCD34D, 0xE5E7EB};
 
-    // Theme colors (ARGB). They follow the accent color picked in the settings.
+    // Theme colors (ARGB), worked out by Theme from the design of the player.
     public static int ACCENT, ACCENT_BG, ON_ACCENT, WINDOW_TOP, WINDOW_BOTTOM, PANEL, CARD, CARD_HOVER, TEXT, MUTED, DIM, WATER, DEEP;
-    public static final int STROKE = 0x26FFFFFF, STROKE_SOFT = 0x14FFFFFF, WELL = 0x4A000000;
-    public static final int RED = 0xFFFF7070, GOLD = 0xFFFFD166;
+    /** Lines around things, the ground of fields, and the empty part of sliders, switches and progress bars. */
+    public static int STROKE, STROKE_SOFT, WELL, TRACK;
+    public static int RED, GOLD;
+    private static Theme theme;
+    /** True while a part of the menu is drawn and not the HUD, see {@link #veil}. */
+    private static boolean menu;
 
     static {
-        applyTheme(0x4ADE80);
+        applyTheme();
     }
 
     private static GuiGraphicsExtractor g;
@@ -58,33 +63,65 @@ public final class Gfx {
 
     // ---------- theme ----------
 
-    /** Derives every theme color from one accent color. */
-    public static void applyTheme(int rgb) {
-        rgb &= 0xFFFFFF;
-        ACCENT = 0xFF000000 | rgb;
-        ACCENT_BG = 0x33000000 | rgb;
-        ON_ACCENT = luminance(rgb) > 0.5f ? 0xFF07120C : 0xFFFFFFFF;
-        WINDOW_TOP = 0xF4000000 | mix(0x111917, rgb, 0.05f);
-        WINDOW_BOTTOM = 0xF8000000 | mix(0x080D0C, rgb, 0.03f);
-        PANEL = 0xFA000000 | mix(0x141D1A, rgb, 0.05f);
-        CARD = 0x12000000 | mix(0xFFFFFF, rgb, 0.25f);
-        CARD_HOVER = 0x22000000 | mix(0xFFFFFF, rgb, 0.35f);
-        TEXT = 0xFF000000 | mix(0xF3F6F5, rgb, 0.04f);
-        MUTED = 0xFF000000 | mix(0xA3AFAA, rgb, 0.12f);
-        DIM = 0xFF000000 | mix(0x6C7873, rgb, 0.12f);
-        WATER = 0xFF000000 | mix(0x12303A, rgb, 0.20f);
-        DEEP = 0xFF000000 | mix(0x050D12, rgb, 0.05f);
+    /** Takes over the design from the settings. */
+    public static void applyTheme() {
+        use(Theme.of(Design.now()));
     }
 
-    public static void applyTheme() {
-        applyTheme(FroschConfig.get().accent);
+    /** What everything is drawn with right now. */
+    static Theme theme() {
+        return theme;
+    }
+
+    /** True if the window is bright and the texts on it are dark. */
+    public static boolean light() {
+        return theme.light;
+    }
+
+    /** Draws with another theme from now on, e.g. for a small picture of it. Returns the old one, which has to be set again. */
+    static Theme use(Theme t) {
+        Theme old = theme;
+        theme = t;
+        ACCENT = t.accent;
+        ACCENT_BG = t.accentBg;
+        ON_ACCENT = t.onAccent;
+        WINDOW_TOP = t.windowTop;
+        WINDOW_BOTTOM = t.windowBottom;
+        PANEL = t.panel;
+        CARD = t.card;
+        CARD_HOVER = t.cardHover;
+        TEXT = t.text;
+        MUTED = t.muted;
+        DIM = t.dim;
+        WATER = t.water;
+        DEEP = t.deep;
+        STROKE = t.stroke;
+        STROKE_SOFT = t.strokeSoft;
+        WELL = t.well;
+        TRACK = t.track;
+        RED = t.red;
+        GOLD = t.gold;
+        Ui.rows(t.rows);
+        return old;
+    }
+
+    /**
+     * Pages put thin layers of white and black on the window to make a place lighter or darker. On a light
+     * window they change places: white becomes a dark layer, and black a bright one below the dark texts.
+     */
+    private static int veil(int color) {
+        int a = color >>> 24, rgb = color & 0xFFFFFF;
+        if (!menu || !theme.light || a == 0 || a > 0xDC || rgb == (ACCENT & 0xFFFFFF)) return color;
+        if (rgb == 0xFFFFFF) return a * 3 / 4 << 24 | theme.smoke;
+        return luminance(rgb) < 0.12f ? a << 24 | theme.sheet : color;
     }
 
     // ---------- frame ----------
 
-    /** Starts drawing with the size of the normal GUI. */
+    /** Starts drawing with the size of the normal GUI, for the HUD and everything else outside of the menu. */
     public static void begin(GuiGraphicsExtractor graphics) {
         begin(graphics, 1);
+        menu = false;
     }
 
     /** Starts drawing; menuScale is how much the caller scaled the pose. */
@@ -95,6 +132,7 @@ public final class Gfx {
         scale = Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
         unit = scale * menuScale;
         fade = 1;
+        menu = true;
         glide = false;
         picture = null;
         count = 0;
@@ -162,6 +200,11 @@ public final class Gfx {
     private static void resetBounds() {
         minX = minY = Float.MAX_VALUE;
         maxX = maxY = -Float.MAX_VALUE;
+    }
+
+    /** Where drawing happens right now, without handing over anything. */
+    static Matrix3x2f pose() {
+        return g.pose();
     }
 
     /** For Minecraft's own drawing calls. */
@@ -285,23 +328,29 @@ public final class Gfx {
     private static int points;
     private static float mirror;
     private static int paintA, paintB;
-    private static float paintFrom, paintTo;
-    private static boolean sideways;
+    /** Where the color starts and ends to change, and how much a step to the right and a step down count. */
+    private static float paintFrom, paintTo, paintX, paintY;
 
     private static void paint(int color) {
         paintA = paintB = alpha(color, fade);
     }
 
-    private static void paint(int a, int b, float from, float to, boolean horizontal) {
+    /** From top to bottom. */
+    private static void paint(int a, int b, float from, float to) {
+        paint(a, b, from, to, 0, 1);
+    }
+
+    private static void paint(int a, int b, float from, float to, float x, float y) {
         paintA = alpha(a, fade);
         paintB = alpha(b, fade);
         paintFrom = from;
         paintTo = to;
-        sideways = horizontal;
+        paintX = x;
+        paintY = y;
     }
 
     private static int paintAt(float x, float y, float a) {
-        int c = paintA == paintB ? paintA : lerpColor(paintA, paintB, ((sideways ? x : y) - paintFrom) / (paintTo - paintFrom));
+        int c = paintA == paintB ? paintA : lerpColor(paintA, paintB, (x * paintX + y * paintY - paintFrom) / (paintTo - paintFrom));
         return a == 1 ? c : alpha(c, a);
     }
 
@@ -385,21 +434,97 @@ public final class Gfx {
     /** Box with different corners at the top and bottom, colored from top to bottom. */
     public static void round(float x1, float y1, float x2, float y2, float rTop, float rBottom, int top, int bottom) {
         if (((top | bottom) & 0xFF000000) == 0 || x2 <= x1 || y2 <= y1) return;
-        paint(top, bottom, y1, y2, false);
-        box(x1, y1, x2, y2, rTop, rBottom);
+        paint(veil(top), veil(bottom), y1, y2);
+        box(x1, y1, x2, y2, rTop * theme.round, rBottom * theme.round);
         fillShape();
     }
 
-    /** Thin line around a box. */
+    /** Box in the accent color; it runs into the second one if the design wants that. a = how much of it can be seen, shine = how much lighter it is. */
+    static void accent(float x1, float y1, float x2, float y2, float r, float a, float shine) {
+        if (a <= 0.01f || x2 <= x1 || y2 <= y1) return;
+        float even = Math.max(0, shine - 0.12f) * 0.67f, w = x2 - x1, h = y2 - y1;
+        int from = alpha(0xFF000000 | mix(ACCENT, 0xFFFFFF, theme.blend == 0 ? shine : even), a), to = alpha(0xFF000000 | mix(theme.second, 0xFFFFFF, even), a);
+        switch (theme.blend) {
+            case 1 -> paint(from, to, x1, x2, 1, 0);
+            case 3 -> paint(from, to, x1 / w + y1 / h, x2 / w + y2 / h, 1 / w, 1 / h);
+            default -> paint(from, to, y1, y2);
+        }
+        box(x1, y1, x2, y2, r * theme.round, r * theme.round);
+        fillShape();
+    }
+
+    /** The ground of a window: its color, and the block that shines through it if the design has one. */
+    static void window(float x1, float y1, float x2, float y2, float r) {
+        float cover = 1;
+        if (theme.block != null) {
+            tiles(theme.block, x1, y1, x2, y2, r, 16, alpha(theme.light ? 0xFFFFFFFF : 0xFFA0A0A0, theme.opacity / 100f));
+            cover -= theme.grain / 100f;
+        }
+        round(x1, y1, x2, y2, r, r, alpha(WINDOW_TOP, cover), alpha(WINDOW_BOTTOM, cover));
+    }
+
+    /** Thin line around a box. In designs that look like blocks it is a light and a dark edge. */
     public static void outline(float x1, float y1, float x2, float y2, float r, int color) {
-        outline(x1, y1, x2, y2, r, hair(), color);
+        rim(x1, y1, x2, y2, r, r, color);
+    }
+
+    /** The same with different corners at the top and bottom. */
+    static void rim(float x1, float y1, float x2, float y2, float rTop, float rBottom, int color) {
+        if (color >>> 24 == 0 || x2 <= x1 || y2 <= y1) return;
+        rTop *= theme.round;
+        rBottom *= theme.round;
+        // around very small things there is no room for the edges of a block
+        if (theme.edges == Theme.PIXEL && Math.min(x2 - x1, y2 - y1) >= 8) {
+            block(x1, y1, x2, y2, rTop, rBottom, (color ^ STROKE) << 8 == 0 ? theme.frame : color);
+            return;
+        }
+        paint(color);
+        box(x1, y1, x2, y2, rTop, rBottom);
+        strokeShape(hair());
     }
 
     public static void outline(float x1, float y1, float x2, float y2, float r, float width, int color) {
         if (color >>> 24 == 0 || x2 <= x1 || y2 <= y1) return;
-        paint(color);
-        box(x1, y1, x2, y2, r, r);
+        paint(veil(color));
+        box(x1, y1, x2, y2, r * theme.round, r * theme.round);
         strokeShape(width);
+    }
+
+    /** The edge of buttons and handles in designs that look like blocks; others have none. */
+    static void bevel(float x1, float y1, float x2, float y2, float r) {
+        if (theme.edges == Theme.PIXEL) block(x1, y1, x2, y2, r * theme.round, r * theme.round, theme.frame);
+    }
+
+    /** Color of the line around something that can be clicked. */
+    static int border(float hover) {
+        return theme.edges == Theme.PIXEL ? lerpColor(theme.frame, TEXT, hover) : lerpColor(STROKE_SOFT, STROKE, hover);
+    }
+
+    /** The edge of a block: a line around it, and light that comes from the top left. */
+    private static void block(float x1, float y1, float x2, float y2, float rTop, float rBottom, int frame) {
+        // one pixel of Minecraft's GUI; big windows have a broader edge
+        float p = Math.max(1, Math.round(unit)) / unit, side = y2 - y1 > 150 ? 2 * p : p;
+        if (Math.max(rTop, rBottom) > 0.9f) {
+            paint(frame);
+            box(x1, y1, x2, y2, rTop, rBottom);
+            strokeShape(p);
+            paint(theme.shine, theme.shade, y1, y2);
+            box(x1 + p, y1 + p, x2 - p, y2 - p, Math.max(0, rTop - p), Math.max(0, rBottom - p));
+            strokeShape(p);
+            return;
+        }
+        x1 = snap(x1);
+        y1 = snap(y1);
+        x2 = snap(x2);
+        y2 = snap(y2);
+        fill(x1, y1, x2, y1 + p, frame);
+        fill(x1, y2 - p, x2, y2, frame);
+        fill(x1, y1 + p, x1 + p, y2 - p, frame);
+        fill(x2 - p, y1 + p, x2, y2 - p, frame);
+        fill(x1 + p, y1 + p, x2 - p, y1 + p + side, theme.shine);
+        fill(x1 + p, y1 + p + side, x1 + p + side, y2 - p, theme.shine);
+        fill(x1 + p + side, y2 - p - side, x2 - p, y2 - p, theme.shade);
+        fill(x2 - p - side, y1 + p + side, x2 - p, y2 - p - side, theme.shade);
     }
 
     private static void strokeShape(float width) {
@@ -413,7 +538,8 @@ public final class Gfx {
     /** Light around a point, for example the mouse, that only falls on a box with round corners. */
     static void light(float x1, float y1, float x2, float y2, float r, float lx, float ly, float size, int color) {
         color = alpha(color, fade);
-        if (color >>> 24 == 0) return;
+        if (color >>> 24 == 0 || !theme.spot) return;
+        r *= theme.round;
         int cols = Math.max(2, Math.round((x2 - x1) / 9)), rows = Math.max(6, Math.round((y2 - y1) / 4));
         float h = (y2 - y1) / rows;
         for (int j = 0; j < rows; j++) {
@@ -441,8 +567,10 @@ public final class Gfx {
     /** Soft shadow (or colored glow) around a box. */
     public static void shadow(float x1, float y1, float x2, float y2, float r, float size, int color) {
         if (color >>> 24 == 0 || x2 <= x1 || y2 <= y1) return;
-        paint(color);
-        box(x1, y1, x2, y2, Math.max(1, r), Math.max(1, r));
+        // colored light stays when the shadows are off
+        if ((color & 0xFFFFFF) == 0 && !theme.shadows) return;
+        paint(theme.light ? alpha(color, 0.55f) : color);
+        box(x1, y1, x2, y2, Math.max(1, r * theme.round), Math.max(1, r * theme.round));
         for (int i = 0; i < 5; i++) {
             float a = 1 - i / 5f, b = 1 - (i + 1) / 5f;
             band(size * i / 5f, a * a, size * (i + 1) / 5f, b * b);
@@ -469,7 +597,7 @@ public final class Gfx {
 
     public static void ellipse(float cx, float cy, float rx, float ry, int top, int bottom) {
         if (((top | bottom) & 0xFF000000) == 0 || rx <= 0 || ry <= 0) return;
-        paint(top, bottom, cy - ry, cy + ry, false);
+        paint(top, bottom, cy - ry, cy + ry);
         oval(cx, cy, rx, ry);
         fillShape();
     }
@@ -619,6 +747,29 @@ public final class Gfx {
         picture(null);
     }
 
+    /** Covers a box with a block texture; tile is the size of a block. */
+    static void tiles(Identifier texture, float x1, float y1, float x2, float y2, float r, float tile, int color) {
+        flush();
+        AbstractTexture t = Minecraft.getInstance().getTextureManager().getTexture(texture);
+        picture = TextureSetup.singleTexture(t.getTextureView(), RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST));
+        r = Math.min(r * theme.round, (y2 - y1) / 2);
+        // thin stripes where the corners are round
+        int steps = r < 0.5f ? 0 : 7;
+        for (int i = -steps; i <= steps; i++) {
+            float ya = i < 0 ? y1 - r * i / steps - r / steps : i == 0 ? y1 + r : y2 - r + r * (i - 1) / steps, yb = i == 0 ? y2 - r : ya + r / steps;
+            if (steps == 0) {
+                ya = y1;
+                yb = y2;
+            }
+            float a = inset(ya, y1, y2, r), b = inset(yb, y1, y2, r), va = (ya - y1) / tile, vb = (yb - y1) / tile;
+            corner(x1 + a, ya, a / tile, va, color);
+            corner(x1 + b, yb, b / tile, vb, color);
+            corner(x2 - b, yb, (x2 - b - x1) / tile, vb, color);
+            corner(x2 - a, ya, (x2 - a - x1) / tile, va, color);
+        }
+        picture(null);
+    }
+
     /** How big something is drawn that cannot be see-through: it grows while the page around it fades in. */
     static float grown() {
         return fade >= 1 ? 1 : Anim.out((fade - 0.3f) / 0.7f);
@@ -733,7 +884,64 @@ public final class Gfx {
         return x;
     }
 
+    /**
+     * Writes with Minecraft's letters. middle is the height of the middle of the capital letters.
+     */
+    private static void pixels(float size, String s, float x, float middle, int color) {
+        int c = alpha(color, fade);
+        if (c >>> 24 == 0) return;
+        Matrix3x2f m = g.pose();
+        float k = PixelType.scale(size), now = scale * m.m00, sharp = sharp(now);
+        // every dot of a letter is a whole number of real pixels in its picture
+        int px = Math.max(1, Math.round(k * unit));
+        float part = k * now / px, top = scale * (m.m11 * (middle - PixelType.halfCaps(size) * k) + m.m21);
+        top += (Math.round(top) - top) * sharp;
+        for (int i = 0, n = s.length(); i < n; ) {
+            int cp = s.codePointAt(i), next = i + Character.charCount(cp);
+            float adv = PixelType.advance(size, cp);
+            if (Float.isNaN(adv)) {
+                // Minecraft has these letters in another picture, so it draws them itself
+                while (next < n && Float.isNaN(PixelType.advance(size, s.codePointAt(next)))) next += Character.charCount(s.codePointAt(next));
+                String rest = s.substring(i, next);
+                float dot = foreign(size);
+                vanilla(Component.literal(rest), x, middle - 3.5f * dot, 8 * dot, color);
+                x += font().width(rest) * dot;
+            } else {
+                if (cp != ' ') {
+                    float pen = scale * (m.m00 * x + m.m20);
+                    pen += (Math.round(pen) - pen) * sharp;
+                    Atlas.Cell cell = PixelType.glyph(size, cp, px);
+                    corners(cell, pen / scale, top / scale, (pen + cell.w() * part) / scale, (top + cell.h() * part) / scale, c);
+                }
+                x += adv * k;
+            }
+            i = next;
+        }
+    }
+
+    /** Size of a dot of the letters that Minecraft draws itself. */
+    private static float foreign(float size) {
+        return size < 7.5f ? size / 8 : PixelType.scale(size);
+    }
+
+    private static float pixelWidth(float size, String s) {
+        float w = 0, k = PixelType.scale(size);
+        for (int i = 0; i < s.length(); ) {
+            int cp = s.codePointAt(i);
+            float adv = PixelType.advance(size, cp);
+            w += Float.isNaN(adv) ? font().width(Character.toString(cp)) * foreign(size) : adv * k;
+            i += Character.charCount(cp);
+        }
+        return w;
+    }
+
+    /** The text size of the player. Big headings stay as they are. */
+    private static float sized(float size) {
+        return size > 14 ? size : size * theme.textScale;
+    }
+
     public static float measure(boolean bold, float size, String s) {
+        if (bold ? theme.pixelHeadings : theme.pixelTexts) return pixelWidth(size, s);
         int face = bold ? Type.BOLD : Type.REGULAR;
         float w = 0;
         for (int i = 0; i < s.length(); ) {
@@ -742,12 +950,35 @@ public final class Gfx {
             w += Float.isNaN(adv) ? font().width(Character.toString(cp)) / 8f : adv;
             i += Character.charCount(cp);
         }
-        return w * size;
+        return w * sized(size);
     }
+
+    /** Where the middle of the capital letters is below the top of the line, and half of their height, as parts of the text size. */
+    private static final float MIDDLE = 0.511f, HALF_CAPS = 0.364f;
 
     /** Text of any size; y is the top of the line like everywhere else. */
     public static void text(boolean bold, float size, String s, float x, float y, int color) {
-        write(bold ? Type.BOLD : Type.REGULAR, size, s, x, y + size * 0.875f, color);
+        boolean pixel = bold ? theme.pixelHeadings : theme.pixelTexts;
+        float middle = y + size * MIDDLE;
+        if (theme.textShadow && luminance(color) > 0.35f) {
+            float off = pixel ? PixelType.scale(size) : 0.6f;
+            letters(bold, pixel, size, s, x + off, middle + off, color & 0xFF000000 | (color & 0xFCFCFC) >> 2);
+        }
+        letters(bold, pixel, size, s, x, middle, color);
+    }
+
+    private static void letters(boolean bold, boolean pixel, float size, String s, float x, float middle, int color) {
+        if (pixel) pixels(size, s, x, middle, color);
+        else write(bold ? Type.BOLD : Type.REGULAR, sized(size), s, x, middle + sized(size) * HALF_CAPS, color);
+    }
+
+    /** Distance of two lines of small text. */
+    static int smallLine() {
+        return theme.pixelTexts ? 9 : Math.round(9 * Math.max(1, theme.textScale));
+    }
+
+    private static int bodyLine() {
+        return theme.pixelTexts ? 11 : Math.round(11 * Math.max(1, theme.textScale));
     }
 
     public static int width(String s) {
@@ -871,7 +1102,7 @@ public final class Gfx {
     public static int wrap(String s, float x, int y, float w, int color) {
         for (String line : lines(s, w, BODY)) {
             text(line, x, y, color);
-            y += 11;
+            y += bodyLine();
         }
         return y;
     }
@@ -879,13 +1110,13 @@ public final class Gfx {
     public static int wrapSmall(String s, float x, int y, float w, int color) {
         for (String line : lines(s, w, SMALL)) {
             small(line, x, y, color);
-            y += 9;
+            y += smallLine();
         }
         return y;
     }
 
     public static int wrapSmallHeight(String s, float w) {
-        return lines(s, w, SMALL).size() * 9;
+        return lines(s, w, SMALL).size() * smallLine();
     }
 
     /** Text with Minecraft's own font and formatting (chat previews, emojis). */

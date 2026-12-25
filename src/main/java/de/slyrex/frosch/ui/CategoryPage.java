@@ -29,7 +29,7 @@ final class CategoryPage extends Page {
             float x = x1 + at % cols * (cw + SPACE), width = i == 0 ? cw + wide * (cw + SPACE) : cw;
             int cy = y + at / cols * (h + SPACE);
             // the cards come up one after the other
-            float t = FroschConfig.get().uiAnimations ? Anim.back(((Anim.now() - opened) / 1e6f - i * 32) / 320f) : 1;
+            float t = FroschConfig.get().uiAnimations ? Anim.back(((Anim.now() - opened) / 1e6f * Anim.speed() - i * 32) / 320f) : 1;
             if (t <= 0 || !Ui.visible(cy, cy + h)) continue;
             float old = Gfx.fade(t);
             Gfx.push();
