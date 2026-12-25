@@ -1,8 +1,8 @@
 # 🐸 Frosch Mod
 
-A client mod for **Minecraft Java (Fabric)**: 163 cosmetics, animated capes, a texture mixer, painted
-skies, places and a compass, a calculator in your inventory, private messages as their own chat,
-emojis and more, all in one menu.
+A client mod for **Minecraft Java (Fabric)**: 247 cosmetics in 1685 styles, living buddies, animated capes,
+a texture mixer, a HUD you build yourself, small games and tasks, painted skies, places, a calculator in
+your inventory and much more, all in one menu that looks the way you want.
 
 **made by Slyrex**
 
@@ -18,6 +18,30 @@ Get the `.jar` for your version from the [Releases](../../releases) page. There 
 3. Put the Frosch Mod jar and the Fabric API jar into `%appdata%\.minecraft\mods`.
 4. Start Minecraft with the Fabric profile. Press **Right Shift** or click the frog button in the
    top left of the title screen or pause menu to open the menu.
+
+## New in 4.0
+
+- **247 cosmetics**, all made new in Minecraft style, with 1685 styles to pick from: 51 hats, 28 faces,
+  31 things for your back, 48 buddies, 34 auras, 22 trails and 33 finishers. A dragon, an axolotl or a
+  capybara comes in many colors, and you can set the size and the place of what you wear.
+- **Buddies are alive**: they jump, sleep at night, get scared and learn tricks. Yours has a name, a level
+  and a page of its own, and it eats the flies you earn in games and tasks.
+- **The menu looks the way you want**: 16 designs (Pond, Block, Chest, Neon, Sakura, Nether, ...) and your
+  own colors, shapes, fonts and motion. Tabs can be at the top or at the side.
+- **A start page out of parts**: move, resize and add widgets, and pick a scene and a pose for your figure,
+  which looks at you now.
+- **HUD editor**: more than 50 parts. Drag them, line them up, change size, color and look, and show them
+  only when you need them. HUDs can be shared as a code.
+- **Tasks and statistics**: daily tasks, long goals with badges, and what you did today and over time.
+- **Five small games** in the menu, with high scores and flies for your buddy: Frog Hop, Fly Catcher,
+  Tadpole, Ore Merge and Creeper Field.
+- **Profiles and hotkeys**: save everything, share it as a code, switch by server, and put switches, looks
+  and pages on your own keys.
+- **Gallery** of your screenshots, **screen effects** (film bars, color looks, frames, falling petals),
+  **item search** for chests, and a **builder** page with circles, block colors and portals.
+- **Crew packs** come first in the texture mixer.
+- **Faster**: players far away are drawn with less detail, and the page *Performance* shows what the mod
+  costs and lets you set a limit.
 
 ## New in 3.2
 
@@ -62,7 +86,7 @@ Get the `.jar` for your version from the [Releases](../../releases) page. There 
 - Texture packs: 55 picked packs from Modrinth, a search for all others, and dragging to sort them
 - Texture mixer: pick a style for 101 things (Frosch Originals, colors, effects, crew packs or your own
   packs), with 3D previews
-- 163 cosmetics (hats, faces, wings, buddies, auras, trails, finishers) and 50 animated capes, or your
+- 247 cosmetics in 1685 styles (hats, faces, wings, buddies, auras, trails, finishers) and 50 animated capes, or your
   own picture or gif as a cape. Point at one in the menu and your figure tries it on.
   **Everybody with the mod sees what you wear, your cape too.**
 - Painted skies, sky colors, custom skies in the OptiFine format without OptiFine, hit color and totem
@@ -75,7 +99,7 @@ Get the `.jar` for your version from the [Releases](../../releases) page. There 
 - Hit marker, hit sounds, combo counter and kill banner, only for your own hits
 - Compass, HUD, keystrokes with clicks per second, block outline, zoom key (C)
 - Warnings for armor and tools, fight kits (see what is missing from your kit), quieter sounds
-- Every part of the HUD can be moved and resized with the mouse
+- HUD editor with more than 50 parts: place, size, color and look of every part, and rules when it shows
 
 **Chat**
 - Private messages as their own chat, second chat window, ad filter, mentions with a sound

@@ -1,8 +1,6 @@
 package de.slyrex.frosch.ui;
 
 import de.slyrex.frosch.FroschConfig;
-import de.slyrex.frosch.feature.PrivateChats;
-import net.minecraft.sounds.SoundEvents;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -10,7 +8,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * The navigation of the menu: a pond with one lily pad per tab. The frog sits on the open tab and
+ * The navigation of the menu: a pond with one lily pad per tab. The mascot sits on the open tab and
  * jumps when another one is picked. The water is a row of springs, so it really makes waves.
  */
 final class Pond {
@@ -23,15 +21,7 @@ final class Pond {
     private long last;
     private float lag, lastMouseX, lastMouseY;
     private int hovered = -1;
-
-    // the frog
-    private int seat = -1;
-    private boolean jumping;
-    private float frogX, frogY, startX, startY;
-    private long jumpStart;
-    /** Seconds the frog ducks before it leaves the ground, and seconds in the air. */
-    private float duck, jumpTime;
-    private long lastCroak;
+    private final Mascot mascot = new Mascot();
 
     void layout(float x1, float x2, float surface, float bottom, float radius) {
         this.x1 = x1;
@@ -69,9 +59,10 @@ final class Pond {
         long now = Anim.now();
         float dt = last == 0 ? 0 : Math.min(0.1f, (now - last) / 1e9f);
         last = now;
-        if (!FroschConfig.get().uiAnimations) {
+        if (!FroschConfig.get().uiAnimations || !Gfx.theme().waves) {
             Arrays.fill(height, 0);
             Arrays.fill(before, 0);
+            Arrays.fill(speed, 0);
             drops.clear();
             return;
         }
@@ -102,7 +93,7 @@ final class Pond {
 
     void splash(float x, float power) {
         poke(x, power);
-        for (int i = 0; i < 9 && FroschConfig.get().uiAnimations; i++) {
+        for (int i = 0; i < 9 && FroschConfig.get().uiAnimations && Gfx.theme().waves; i++) {
             double r = Math.random();
             drops.add(new float[]{x + (i - 4) * 2.5f, surface - 2, (i - 4) * (7 + 8 * (float) r), -45 - 60 * (float) Math.random() * Math.min(1, power / 5), 0.8f + (float) r});
         }
@@ -149,7 +140,7 @@ final class Pond {
         return bottom - radius + (float) Math.sqrt(Math.max(0, radius * radius - k * k));
     }
 
-    // ---------- pads and frog ----------
+    // ---------- pads ----------
 
     private float padX(int i) {
         int n = Tab.values().length;
@@ -159,8 +150,10 @@ final class Pond {
 
     void draw(Tab active, Consumer<Tab> open) {
         move();
-        moveFrog(active.ordinal());
+        float seat = padX(active.ordinal());
+        mascot.move(active.ordinal(), seat, water(seat) + 1, x -> poke(x, 2.5f), x -> splash(x, 5));
         drawWater();
+        Theme t = Gfx.theme();
         Tab[] tabs = Tab.values();
         float step = padX(1) - padX(0), rx = Math.min(25, step * 0.36f);
         int over = -1;
@@ -168,29 +161,25 @@ final class Pond {
         for (int i = 0; i < tabs.length; i++) {
             Tab tab = tabs[i];
             float x = padX(i);
-            boolean on = i == seat && !jumping, hover = Ui.over(x - step / 2, surface - 24, x + step / 2, bottom);
+            boolean on = mascot.on(i), hover = Ui.over(x - step / 2, surface - 24, x + step / 2, bottom);
             if (hover) over = i;
             float h = Anim.on(Anim.id("pad", i), hover && !on), dip = Anim.spring(Anim.id("dip", i), on ? 1.6f : hover ? 0.7f : 0, 240, 11);
             float y = water(x) + dip + 0.5f;
             pad(x, y, rx, h);
-            float show = Anim.spring(Anim.id("padIcon", i), i == active.ordinal() ? 0 : 1, 320, 20);
+            float show = Anim.spring(Anim.id("padIcon", i), i == active.ordinal() && !Mascot.none() ? 0 : 1, 320, 20);
             if (show > 0.05f) {
                 float bob = (float) Math.sin(Anim.time() * 1.8f + i) * 0.7f;
-                tab.icon.draw(x, y - 11 + bob - 2.5f * h, 13 * show, Gfx.lerpColor(Gfx.MUTED, Gfx.TEXT, h));
+                tab.icon.draw(x, y - 11 + bob - 2.5f * h, 13 * show, i == active.ordinal() ? Gfx.ACCENT : Gfx.lerpColor(Gfx.MUTED, Gfx.TEXT, h));
             }
-            if (tab == Tab.CHAT && PrivateChats.unread() > 0) {
-                String n = String.valueOf(PrivateChats.unread());
-                float w = Math.max(10, Gfx.measure(true, Gfx.SMALL, n) + 6);
-                Gfx.pill(x + 9, y - 22, x + 9 + w, y - 12, Gfx.ACCENT);
-                Gfx.centered(true, Gfx.SMALL, n, x + 9 + w / 2, y - 20, Gfx.ON_ACCENT);
-            }
+            Bar.unread(tab, x + 9, y - 17);
             float a = Anim.to(Anim.id("padText", i), i == active.ordinal() ? 1 : 0, 14), ty = Math.min(bottom - 11, surface + 13);
-            Gfx.centered(false, 7, tab.title, x, ty, Gfx.alpha(Gfx.lerpColor(Gfx.MUTED, Gfx.TEXT, h), 1 - a));
-            Gfx.centered(true, 7, tab.title, x, ty, Gfx.alpha(Gfx.TEXT, a));
+            Gfx.centered(false, 7, tab.title, x, ty, Gfx.alpha(Gfx.lerpColor(t.waterMuted, t.waterText, h), 1 - a));
+            Gfx.centered(true, 7, tab.title, x, ty, Gfx.alpha(t.waterText, a));
             int pick = i;
             Ui.hitSilent(x - step / 2, surface - 14, x + step / 2, bottom, () -> {
                 poke(Ui.mouseX, 2.5f);
-                if (pick == active.ordinal() && !jumping) croak();
+                if (pick == active.ordinal()) mascot.greet();
+                if (Mascot.none()) Ui.sound();
                 open.accept(tabs[pick]);
             });
             if (hover) Gfx.hand();
@@ -200,17 +189,17 @@ final class Pond {
             if (over >= 0) poke(padX(over), 0.9f);
         }
         for (float[] d : drops) Gfx.circle(d[0], d[1], d[4], Gfx.alpha(Gfx.mix(Gfx.ACCENT, 0xFFFFFF, 0.5f) | 0xFF000000, 0.85f));
-        drawFrog();
+        mascot.draw(2);
         Gfx.glide(false);
     }
 
     private void pad(float x, float y, float rx, float hover) {
-        int top = 0xFF000000 | Gfx.mix(0x3FA85F, Gfx.ACCENT, 0.25f), low = 0xFF000000 | Gfx.mix(0x1F6B3C, Gfx.ACCENT, 0.10f);
-        top = Gfx.lerpColor(top, 0xFFFFFFFF, 0.14f * hover);
+        Theme t = Gfx.theme();
+        int top = Gfx.lerpColor(t.pad, 0xFFFFFFFF, 0.14f * hover);
         float ry = rx * 0.24f;
         Gfx.ellipse(x, y + 2.6f, rx * 1.05f, ry * 1.1f, 0x50000000);
-        Gfx.ellipse(x, y + 1.3f, rx, ry, 0xFF123F25);
-        Gfx.ellipse(x, y, rx, ry, top, low);
+        Gfx.ellipse(x, y + 1.3f, rx, ry, t.padSide);
+        Gfx.ellipse(x, y, rx, ry, top, t.padLow);
         // the cut every lily pad has
         int gap = Gfx.lerpColor(Gfx.WATER, Gfx.ACCENT, 0.16f);
         Gfx.triangle(x + rx * 0.12f, y - ry * 0.1f, x + rx * 1.02f, y - ry * 0.62f, x + rx * 1.06f, y + ry * 0.12f, gap);
@@ -220,60 +209,4 @@ final class Pond {
         }
     }
 
-    private void moveFrog(int active) {
-        long now = Anim.now();
-        if (seat < 0) {
-            // the menu opens: the frog falls into the picture
-            seat = active;
-            startX = padX(active) - 26;
-            startY = surface - 74;
-            start(now, 0, 0.38f);
-        } else if (seat != active) {
-            startX = frogX;
-            startY = frogY;
-            seat = active;
-            // it can only push off from the ground, in the air it just changes its direction
-            if (!jumping) poke(startX, 2.5f);
-            start(now, jumping ? 0 : 0.06f, 0.35f + 0.05f * Math.min(4, Math.abs(startX - padX(active)) / 100));
-            Ui.sound(SoundEvents.FROG_LONG_JUMP, 1.35f, 0.22f);
-        }
-        float tx = padX(seat), ty = water(tx) + 1;
-        float u = Math.max(0, ((now - jumpStart) / 1e9f - duck) / jumpTime);
-        if (jumping && (u >= 1 || !FroschConfig.get().uiAnimations)) {
-            jumping = false;
-            splash(tx, 5);
-            Anim.kick(Anim.id("frogSquash"), -13);
-            Ui.sound(SoundEvents.FROG_STEP, 1.1f, 0.35f);
-        }
-        if (!jumping) {
-            frogX = tx;
-            frogY = ty;
-            return;
-        }
-        float arc = Math.min(44, 16 + Math.abs(tx - startX) * 0.16f);
-        frogX = startX + (tx - startX) * u;
-        frogY = startY + (ty - startY) * u - arc * 4 * u * (1 - u);
-    }
-
-    private void start(long now, float duck, float seconds) {
-        jumping = true;
-        jumpStart = now;
-        this.duck = duck;
-        jumpTime = seconds;
-    }
-
-    private void drawFrog() {
-        boolean air = jumping && (Anim.now() - jumpStart) / 1e9f >= duck;
-        // one spring for everything: small before the jump, long in the air, flat when it lands
-        float high = Anim.spring(Anim.id("frogSquash"), air ? 1.1f : jumping ? 0.7f : 1, jumping ? 900 : 380, jumping ? 40 : 13);
-        float croak = Math.max(0, (float) Math.sin((Anim.millis() - lastCroak) / 90.0)) * Anim.clamp(1 - (Anim.millis() - lastCroak) / 900f);
-        // in the air it looks where it goes
-        Frog.draw(frogX, frogY, 2, 2 - high, high, air, (jumping ? padX(seat) : Ui.mouseX) < frogX ? -1 : 1, croak);
-    }
-
-    private void croak() {
-        lastCroak = Anim.millis();
-        Anim.kick(Anim.id("frogSquash"), -7);
-        Ui.sound(SoundEvents.FROG_AMBIENT, 1.1f, 0.5f);
-    }
 }

@@ -5,22 +5,32 @@ import de.slyrex.frosch.cosmetic.KillShow;
 import de.slyrex.frosch.cosmetic.TrailShow;
 import de.slyrex.frosch.cosmetic.Outfits;
 import de.slyrex.frosch.feature.AhPrices;
+import de.slyrex.frosch.feature.BuddyCare;
 import de.slyrex.frosch.feature.Cape;
 import de.slyrex.frosch.feature.ChatFeatures;
 import de.slyrex.frosch.feature.Crosshair;
 import de.slyrex.frosch.feature.CustomSky;
 import de.slyrex.frosch.feature.Emotes;
+import de.slyrex.frosch.feature.Gallery;
 import de.slyrex.frosch.feature.Hits;
+import de.slyrex.frosch.feature.Hotkeys;
 import de.slyrex.frosch.feature.ItemInfo;
+import de.slyrex.frosch.feature.ItemSearch;
 import de.slyrex.frosch.feature.Looks;
 import de.slyrex.frosch.feature.MyLooks;
+import de.slyrex.frosch.feature.Performance;
 import de.slyrex.frosch.feature.Places;
 import de.slyrex.frosch.feature.PrivateChats;
+import de.slyrex.frosch.feature.Profiles;
+import de.slyrex.frosch.feature.ScreenEffects;
 import de.slyrex.frosch.feature.Session;
 import de.slyrex.frosch.feature.StarterPacks;
+import de.slyrex.frosch.feature.Stats;
+import de.slyrex.frosch.feature.Tasks;
 import de.slyrex.frosch.feature.TextureMixer;
 import de.slyrex.frosch.feature.Timers;
 import de.slyrex.frosch.feature.Warnings;
+import de.slyrex.frosch.feature.Watcher;
 import de.slyrex.frosch.feature.Zoom;
 import de.slyrex.frosch.hud.Hud;
 import de.slyrex.frosch.ui.CalcOverlay;
@@ -63,6 +73,10 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 public final class FroschClient implements ClientModInitializer {
@@ -71,6 +85,9 @@ public final class FroschClient implements ClientModInitializer {
 
     private static KeyMapping openKey;
     private static int ticks;
+    /** Features that run on their own. One that fails is left out until the next start, so it cannot stop the game. */
+    private static final List<Consumer<Minecraft>> FEATURES = new ArrayList<>(List.of(Watcher::tick, BuddyCare::tick, Stats::tick, Tasks::tick, Profiles::tick, Hotkeys::tick,
+            Gallery::tick, ScreenEffects::tick, Performance::tick));
 
     public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
@@ -96,6 +113,14 @@ public final class FroschClient implements ClientModInitializer {
         HudElementRegistry.addLast(id("hud"), Hud::render);
         HudElementRegistry.addLast(id("toasts"), Toasts::renderHud);
         HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, Crosshair::replace);
+
+        for (Runnable init : List.<Runnable>of(BuddyCare::init, Stats::init, Tasks::init, Profiles::init, Hotkeys::init, Gallery::init, ScreenEffects::init, Performance::init)) {
+            try {
+                init.run();
+            } catch (RuntimeException e) {
+                LOG.error("A part of the mod could not start", e);
+            }
+        }
 
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> onScreen(screen));
         ClientSendMessageEvents.MODIFY_CHAT.register(Emotes::apply);
@@ -145,7 +170,10 @@ public final class FroschClient implements ClientModInitializer {
         if (Minecraft.getInstance().gui.screen() != screen) return;
         boolean menu = screen instanceof TitleScreen || screen instanceof PauseScreen pause && pause.showsPauseMenu();
         if (menu && FroschConfig.get().menuButton) Screens.getWidgets(screen).add(new FroschButton(6, 6, screen));
-        if (screen instanceof AbstractContainerScreen<?> container && CalcOverlay.wanted(container)) CalcOverlay.attach(container);
+        if (screen instanceof AbstractContainerScreen<?> container) {
+            if (CalcOverlay.wanted(container)) CalcOverlay.attach(container);
+            ItemSearch.attach(container);
+        }
         if (screen instanceof ChatScreen chat) ChatOverlay.attach(chat);
         ScreenEvents.afterExtract(screen).register((s, g) -> {
             // the calculator is drawn earlier, so that tooltips and the item on the cursor stay above it
@@ -173,6 +201,14 @@ public final class FroschClient implements ClientModInitializer {
             Timers.tick(mc);
         }
         if (ticks % 20 == 0) Outfits.tick(mc);
+        for (Iterator<Consumer<Minecraft>> i = FEATURES.iterator(); i.hasNext(); ) {
+            try {
+                i.next().accept(mc);
+            } catch (RuntimeException e) {
+                LOG.error("A part of the mod is off until the next start", e);
+                i.remove();
+            }
+        }
     }
 
     /** Shows a Frosch message in the player's own chat. Nothing is sent. */

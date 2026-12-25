@@ -302,6 +302,7 @@ public final class PrivateChats {
         if (!f.out) {
             boolean stranger = get(f.name) == null || get(f.name).messages.isEmpty();
             add(f.name, new Msg(false, f.text));
+            Moments.happened(Moments.Moment.MESSAGE, f.name);
             if (FroschConfig.get().pmSound) ChatFeatures.sound(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.6f);
             if (stranger && !ChatFeatures.isTrusted(f.name)) Reputation.checkStranger(f.name);
             return;

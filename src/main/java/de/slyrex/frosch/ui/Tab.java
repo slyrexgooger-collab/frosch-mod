@@ -6,8 +6,9 @@ public enum Tab {
     LOOKS("Looks", "Textures, colors, capes and effects", Icon.BRUSH),
     PVP("PvP", "HUD, crosshair, keys and kits", Icon.SWORD),
     CHAT("Chat", "Messages, emojis and player check", Icon.CHAT),
-    TOOLS("Tools", "Calculator, places, timers and more", Icon.TOOLS),
-    SETTINGS("Settings", "Theme, sounds and menu", Icon.SLIDERS);
+    TOOLS("Tools", "Calculator, places, timers, gallery and more", Icon.TOOLS),
+    PLAY("Play", "Your buddy, tasks, statistics and small games", Icon.GAMEPAD),
+    SETTINGS("Settings", "Design, profiles, keys and performance", Icon.SLIDERS);
 
     public final String title, sub;
     public final Icon icon;

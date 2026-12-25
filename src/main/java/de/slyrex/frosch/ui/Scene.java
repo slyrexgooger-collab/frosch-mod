@@ -10,7 +10,7 @@ public final class Scene {
     /** zoom looks closer at the moon (or the sun). */
     public static void draw(float x1, float y1, float x2, float y2, float r, float zoom, boolean day) {
         float w = x2 - x1, h = y2 - y1, t = Anim.time(), mx = x1 + w * 0.70f, my = y1 + h * 0.27f;
-        int skyTop = day ? 0xFF4F9BD9 : 0xFF07131F, skyLow = day ? 0xFFBFE3F2 : Gfx.lerpColor(0xFF1C4A4A, Gfx.ACCENT, 0.16f);
+        int skyTop = day ? 0xFF4F9BD9 : night(0xFF07131F), skyLow = day ? 0xFFBFE3F2 : Gfx.lerpColor(night(0xFF1C4A4A), Gfx.ACCENT, 0.16f);
         // the water closes the box at the bottom; close to the moon there is only sky and hills
         float shore = my + (y1 + h * 0.70f - my) * zoom;
         boolean wet = shore < y2 - r;
@@ -24,8 +24,8 @@ public final class Scene {
             Gfx.circle(x, y, (0.35f + 0.35f * rnd.nextFloat()) * (float) Math.sqrt(zoom), Gfx.alpha(0xFFFFFFFF, 0.35f + 0.35f * (float) Math.sin(t * 1.7f + a)));
         }
         light(mx, my, h * 0.105f * zoom, day);
-        hills(x1, y1, x2, wet ? shore + 1 : y2, wet ? 0 : r, h, zoom, mx, my, 0.60f, 0.15f, 0.021f, 1.3f, day ? 0xFF7FB48F : 0xFF14373A);
-        hills(x1, y1, x2, wet ? shore + 1 : y2, wet ? 0 : r, h, zoom, mx, my, 0.68f, 0.11f, 0.034f, 4.1f, day ? 0xFF4E9560 : 0xFF0E2A2A);
+        hills(x1, y1, x2, wet ? shore + 1 : y2, wet ? 0 : r, h, zoom, mx, my, 0.60f, 0.15f, 0.021f, 1.3f, day ? 0xFF7FB48F : night(0xFF14373A));
+        hills(x1, y1, x2, wet ? shore + 1 : y2, wet ? 0 : r, h, zoom, mx, my, 0.68f, 0.11f, 0.034f, 4.1f, day ? 0xFF4E9560 : night(0xFF0E2A2A));
         if (wet) water(x1, shore, x2, y2, r, h, zoom, mx, day);
         for (int i = 0; i < 9; i++) {
             float x = mx + (x1 + w * (i < 5 ? 0.03f + i * 0.022f : 0.90f + (i - 5) * 0.022f) - mx) * zoom;
@@ -86,7 +86,7 @@ public final class Scene {
     }
 
     private static void reed(float x, float bottom, float h, float t, int i, boolean day) {
-        int color = day ? 0xFF3C7A46 : 0xFF0A1F1C;
+        int color = day ? 0xFF3C7A46 : night(0xFF0A1F1C);
         float sway = (float) Math.sin(t * 0.9f + i * 0.8f) * h * 0.07f, px = x, py = bottom;
         for (int k = 1; k <= 5; k++) {
             float f = k / 5f, nx = x + sway * f * f, ny = bottom - h * f;
@@ -95,6 +95,15 @@ public final class Scene {
             py = ny;
         }
         if (i % 2 == 0) Gfx.pill(px - 1.6f, py - 3, px + 1.6f, py + 7, day ? 0xFF7A4B2A : 0xFF2A1C14);
+    }
+
+    /** The night takes on the color of the water, if the design has its own: just as bright, but in that color. */
+    private static int night(int color) {
+        if (!Gfx.theme().tinted) return color;
+        int w = Gfx.WATER;
+        float k = Gfx.luminance(color) / Math.max(0.05f, Gfx.luminance(w));
+        int r = Math.min(255, Math.round((w >> 16 & 255) * k)), g = Math.min(255, Math.round((w >> 8 & 255) * k)), b = Math.min(255, Math.round((w & 255) * k));
+        return Gfx.lerpColor(color, 0xFF000000 | r << 16 | g << 8 | b, 0.8f);
     }
 
     /** The picture follows the round corners of its box. */
@@ -109,8 +118,8 @@ public final class Scene {
     public static void pad(float x, float y, float rx) {
         float ry = rx * 0.24f;
         Gfx.ellipse(x, y + 2.2f, rx * 1.05f, ry * 1.1f, 0x50000000);
-        Gfx.ellipse(x, y + 1.2f, rx, ry, 0xFF123F25);
-        Gfx.ellipse(x, y, rx, ry, 0xFF000000 | Gfx.mix(0x3FA85F, Gfx.ACCENT, 0.25f), 0xFF000000 | Gfx.mix(0x1F6B3C, Gfx.ACCENT, 0.10f));
+        Gfx.ellipse(x, y + 1.2f, rx, ry, Gfx.theme().padSide);
+        Gfx.ellipse(x, y, rx, ry, Gfx.theme().pad, Gfx.theme().padLow);
         for (int i = 0; i < 5; i++) {
             double a = Math.toRadians(80 + i * 50);
             Gfx.line(x, y, x + rx * 0.8f * (float) Math.cos(a), y + ry * 0.8f * (float) Math.sin(a), 0.5f, 0x38D8FFE4);

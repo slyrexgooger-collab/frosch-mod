@@ -15,15 +15,24 @@ public final class Model3D {
     private static long frame;
 
     private final Thing thing;
-    private final Brush brush = new Brush();
+    /** One is enough for all: a model is a finished picture as soon as it is painted. */
+    private static final Brush BRUSH = new Brush();
     private final Print print = new Print();
     private final Motion motion = new Motion();
     private long painted, last;
-    private float spin, effect;
+    private int style;
+    private float spin, effect, time;
 
     public Model3D(Thing thing) {
         this.thing = thing;
-        effect = still();
+        effect = thing.moment();
+    }
+
+    /** Shows it in another one of its styles. */
+    public Model3D style(int style) {
+        if (this.style != style) painted = 0;
+        this.style = style;
+        return this;
     }
 
     /** Draws it into a square around a point. hover: 0 to 1, how much the mouse is on it: then it turns around, and a kill effect plays. */
@@ -37,26 +46,26 @@ public final class Model3D {
         }
         if (hover > 0.5f) spin += 70 * dt;
         else spin += (360 * Math.round(spin / 360) - spin) * (1 - (float) Math.exp(-7 * dt));
-        effect = hover > 0.5f ? (effect + dt) % (thing.size() + 0.4f) : still();
+        effect = hover > 0.5f ? (effect + dt) % (thing.size() + 0.4f) : thing.moment();
         boolean moves = hover > 0.01f || Math.abs(spin % 360) > 0.5f;
-        if (painted == 0 || moves || now - painted > 33_000_000 && left > 0) {
+        if (painted == 0 || moves || now - painted > 33_000_000 && left > 0 && time != Anim.time()) {
             if (painted != 0 && !moves) left--;
             painted = now;
-            paint(dt);
+            paint();
         }
-        put(print, cx, cy, size);
+        put(print, cx, cy, size * room());
     }
 
     /** Without a world there is no player to put it on, so it is shown alone. */
     public void big(float cx, float cy, float size, float time) {
         effect = time;
-        paint(0.016f);
-        put(print, cx, cy, size);
+        paint();
+        put(print, cx, cy, size * room());
     }
 
-    private void put(Print p, float cx, float cy, float size) {
-        // how much of the world fits into the picture
-        size *= switch (thing.slot()) {
+    /** How much of the world fits into the picture. */
+    private float room() {
+        return switch (thing.slot()) {
             case HAT -> 0.036f;
             case FACE -> 0.054f;
             case WINGS -> 0.0175f;
@@ -65,29 +74,35 @@ public final class Model3D {
             case TRAIL -> 0.0195f;
             case KILL -> 0.0098f;
         };
+    }
+
+    /** Draws a painted model; scale is how big one of its pixels is. */
+    public static void put(Print p, float cx, float cy, float scale) {
         Gfx.picture(Ink.SHEET);
-        for (int i = 0, k = 0; i < p.count; i++, k += 4) Gfx.corner(cx + p.at[k] * size, cy + p.at[k + 1] * size, p.at[k + 2], p.at[k + 3], p.color[i]);
+        for (int i = 0, k = 0; i < p.count; i++, k += 4) Gfx.corner(cx + p.at[k] * scale, cy + p.at[k + 1] * scale, p.at[k + 2], p.at[k + 3], p.color[i]);
         Gfx.picture(null);
     }
 
-    private void paint(float dt) {
-        float t = Anim.time(), sway = 9 * (float) Math.sin(t * 0.9f + thing.id().hashCode() % 7);
+    private void paint() {
+        Brush brush = BRUSH;
+        float t = time = Anim.time(), sway = 9 * (float) Math.sin(t * 0.9f + thing.id().hashCode() % 7);
         motion.color = Gfx.ACCENT & 0xFFFFFF;
         motion.beats = t * 0.42f;
+        motion.style = style;
         brush.clear();
         switch (thing.slot()) {
             case HAT -> {
-                doll(true, false);
+                doll(brush, false);
                 Rig.paint(thing, brush, t, motion);
                 print.take(brush, 24 + sway + spin, 10, 0, 11, 0);
             }
             case FACE -> {
-                doll(true, false);
+                doll(brush, false);
                 Rig.paint(thing, brush, t, motion);
                 print.take(brush, 26 + sway + spin, 8, 0, 3.6f, 1);
             }
             case WINGS -> {
-                doll(true, true);
+                doll(brush, true);
                 Rig.paint(thing, brush, t, motion);
                 print.take(brush, 200 + sway + spin, 8, 0, -3, -2);
             }
@@ -96,7 +111,7 @@ public final class Model3D {
                 print.take(brush, 20 + sway + spin, 10, 0, 3.5f, 0);
             }
             case AURA -> {
-                doll(true, true);
+                doll(brush, true);
                 brush.push().move(0, -24, 0);
                 Rig.paint(thing, brush, t, motion);
                 brush.pop();
@@ -108,35 +123,19 @@ public final class Model3D {
             }
             case KILL -> {
                 if (effect < thing.size()) Rig.paint(thing, brush, effect, motion);
-                print.take(brush, 25 + spin, 14, 0, thing.id().equals("firework") ? 84 : 24, 0);
+                print.take(brush, 25 + spin, 14, 0, thing.middle(), 0);
             }
         }
     }
 
     /** Somebody has to wear it. */
-    private void doll(boolean head, boolean body) {
+    public static void doll(Brush brush, boolean body) {
         brush.skin(Brush.GRAIN);
-        if (head) {
-            brush.box(-4, 0, -4, 8, 8, 8, DOLL);
-            brush.box(-3, 3, 4, 2, 2, 0.05f, EYES).box(1, 3, 4, 2, 2, 0.05f, EYES);
-        }
+        brush.box(-4, 0, -4, 8, 8, 8, DOLL);
+        brush.box(-3, 3, 4, 2, 2, 0.05f, EYES).box(1, 3, 4, 2, 2, 0.05f, EYES);
         if (body) {
             brush.box(-4, -12, -2, 8, 12, 4, SHIRT).box(-8, -12, -2, 4, 12, 4, DOLL).box(4, -12, -2, 4, 12, 4, DOLL);
             brush.box(-4, -24, -2, 4, 12, 4, DOLL).box(0, -24, -2, 4, 12, 4, DOLL);
         }
-    }
-
-    /** The best moment of a kill effect, shown while it does not play. */
-    private float still() {
-        return thing.size() * switch (thing.id()) {
-            case "slash" -> 0.12f;
-            case "firework" -> 0.42f;
-            case "blades", "grave", "frogs", "gg", "tree", "shark" -> 0.52f;
-            case "tnt" -> 0.47f;
-            case "glove" -> 0.34f;
-            case "kraken" -> 0.25f;
-            case "dust", "reaper" -> 0.38f;
-            default -> 0.3f;
-        };
     }
 }

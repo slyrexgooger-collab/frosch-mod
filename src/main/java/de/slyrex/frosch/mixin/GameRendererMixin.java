@@ -1,6 +1,7 @@
 package de.slyrex.frosch.mixin;
 
 import de.slyrex.frosch.FroschConfig;
+import de.slyrex.frosch.feature.Moments;
 import de.slyrex.frosch.feature.Warnings;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -17,6 +18,7 @@ public abstract class GameRendererMixin {
     private void frosch$itemActivation(ItemStack stack, CallbackInfo ci) {
         if (!stack.is(Items.TOTEM_OF_UNDYING)) return;
         Warnings.ownTotemPops++;
+        Moments.happened(Moments.Moment.TOTEM);
         if (!FroschConfig.get().totemAnimation) ci.cancel();
     }
 }

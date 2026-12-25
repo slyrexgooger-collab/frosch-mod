@@ -24,7 +24,7 @@ import java.util.List;
 
 /** Changes one look: its name and picture, what it brings along and which packs it turns on. */
 final class LookEditor {
-    private static final Item[] PART_ITEMS = {Items.PAINTING, Items.END_CRYSTAL, Items.GOLDEN_HELMET, Items.TOTEM_OF_UNDYING, Items.TARGET, Items.DYE.pick(DyeColor.LIME)};
+    private static final Item[] PART_ITEMS = {Items.PAINTING, Items.END_CRYSTAL, Items.GOLDEN_HELMET, Items.TOTEM_OF_UNDYING, Items.TARGET, Items.CLOCK, Items.DYE.pick(DyeColor.LIME)};
     private static final String[] PICTURES = {"painting", "end_crystal", "netherite_sword", "totem_of_undying", "golden_apple", "ender_pearl", "shield",
             "elytra", "nether_star", "amethyst_shard", "sunflower", "grass_block"};
     private static final ItemStack[] STACKS = new ItemStack[PART_ITEMS.length];
