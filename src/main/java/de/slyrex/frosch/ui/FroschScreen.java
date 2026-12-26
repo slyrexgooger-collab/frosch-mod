@@ -42,6 +42,8 @@ public class FroschScreen extends Screen {
     private final Bar bar = new Bar();
     /** The open page, and the one before it, which is still there for a moment while it fades away. */
     private Shown now, before;
+    /** The menu itself has a mistake, not one of its pages: it closes with the next tick. */
+    private boolean broken;
     /** The column with the other pages of the tab: which tab, and which page is marked. */
     private Tab stripTab;
     private int stripAt;
@@ -143,6 +145,11 @@ public class FroschScreen extends Screen {
     }
 
     @Override
+    public void tick() {
+        if (broken) onClose();
+    }
+
+    @Override
     public void onClose() {
         if (minecraft != null) minecraft.gui.setScreen(parent);
     }
@@ -223,6 +230,23 @@ public class FroschScreen extends Screen {
     }
 
     private void draw(GuiGraphicsExtractor graphics, float open) {
+        if (broken) return;
+        try {
+            paint(graphics, open);
+        } catch (RuntimeException | LinkageError e) {
+            // a mistake must not end the game: the page is closed
+            FroschClient.LOG.error("The page {} has a mistake", module == null ? tab : module, e);
+            Ui.onlyPicture(false);
+            broken = module == null;
+            module = null;
+            if (broken) tab = Tab.HOME;
+            else show(0, null);
+            before = null;
+            Toasts.show("This page was closed", "It has a mistake. Everything else goes on.", null);
+        }
+    }
+
+    private void paint(GuiGraphicsExtractor graphics, float open) {
         Designs.check();
         layout();
         Theme t = Gfx.theme();
