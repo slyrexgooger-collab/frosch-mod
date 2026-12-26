@@ -32,6 +32,8 @@ public final class ChatFeatures {
     private static final Map<String, Pattern> PATTERNS = new HashMap<>();
     /** True while the mod itself adds a line. */
     private static boolean adding;
+    /** True while the mod writes a message of its own. */
+    private static boolean own;
     /** The line that is on its way to the main chat is a private message. */
     private static boolean privateLine;
 
@@ -67,12 +69,23 @@ public final class ChatFeatures {
     private ChatFeatures() {
     }
 
+    /** Writes a message of the mod. It must not be read like one from the server, or the mod would answer itself forever. */
+    public static void own(Runnable write) {
+        own = true;
+        try {
+            write.run();
+        } finally {
+            own = false;
+        }
+    }
+
     /** A line from the server or a player, before the chat gets it. False = the main chat does not show it. */
     public static boolean receive(Component message) {
+        privateLine = false;
+        if (own) return true;
         FroschConfig c = FroschConfig.get();
         String plain = ChatFormatting.stripFormatting(message.getString());
-        if (plain == null || plain.isBlank()) return true;
-        privateLine = false;
+        if (plain == null || plain.isBlank() || plain.startsWith("[Frosch] ")) return true;
         PrivateChats.Found pm = PrivateChats.find(message, plain);
         // somebody the player already talks to is never an ad
         boolean known = pm != null && (pm.out() || PrivateChats.get(pm.name()) != null);
@@ -162,11 +175,20 @@ public final class ChatFeatures {
 
     // ---------- teleport requests ----------
 
+    private static String asked = "";
+    private static long askedAt;
+
     private static void checkTeleport(String plain) {
         FroschConfig c = FroschConfig.get();
         if (!c.tpaGuard && !c.checkStrangers) return;
         String here = sender(plain, c.tpaHerePatterns), to = here == null ? sender(plain, c.tpaToYouPatterns) : null, name = here != null ? here : to;
         if (name == null) return;
+        // some servers write the same request in two lines, and one warning is enough
+        String request = name + (here != null);
+        long now = System.currentTimeMillis();
+        if (request.equals(asked) && now - askedAt < 2000) return;
+        asked = request;
+        askedAt = now;
         boolean trusted = isTrusted(name);
         if (!trusted) Reputation.checkStranger(name);
         if (!c.tpaGuard) return;
