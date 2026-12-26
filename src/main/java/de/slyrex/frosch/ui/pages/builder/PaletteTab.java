@@ -83,7 +83,8 @@ final class PaletteTab extends Part {
 
     private int blocks(int x, int y, int w, int h) {
         y = Ui.section(x, y, w, "Closest blocks");
-        int cols = w >= 260 ? 2 : 1, half = (w - 6 * (cols - 1)) / cols, rows = Math.clamp((h - 90) / LINE, 4, near.size() / cols + 1);
+        if (near.isEmpty()) return Gfx.wrapSmall("No block fits. Switch on more kinds of blocks.", x + 1, y + 2, w - 4, Gfx.MUTED) + 4;
+        int cols = w >= 260 ? 2 : 1, half = (w - 6 * (cols - 1)) / cols, rows = Math.min((near.size() + cols - 1) / cols, Math.max(4, (h - 90) / LINE));
         float[] lab = BlockTones.lab(settings().color);
         for (int i = 0; i < Math.min(near.size(), rows * cols); i++) {
             Tone t = near.get(i);
