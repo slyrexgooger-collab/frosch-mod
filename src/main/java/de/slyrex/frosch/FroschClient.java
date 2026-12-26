@@ -216,8 +216,8 @@ public final class FroschClient implements ClientModInitializer {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
             if (mc.player == null) return;
-            mc.player.displayClientMessage(Component.literal("[Frosch] ").withStyle(ChatFormatting.GREEN)
-                    .append(Component.literal(text).withStyle(color)), false);
+            ChatFeatures.own(() -> mc.player.displayClientMessage(Component.literal("[Frosch] ").withStyle(ChatFormatting.GREEN)
+                    .append(Component.literal(text).withStyle(color)), false));
         });
     }
 }

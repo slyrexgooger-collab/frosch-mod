@@ -1,11 +1,18 @@
 package de.slyrex.frosch.feature;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import de.slyrex.frosch.FroschClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockModelShaper;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -143,8 +150,7 @@ public final class BlockTones {
         for (Block block : BuiltInRegistries.BLOCK) {
             BlockState state = block.defaultBlockState();
             if (!state.isSolidRender() || state.hasBlockEntity() || block.asItem() == Items.AIR) continue;
-            // the texture of the crumbs is the side of the block
-            found.add(new Tone(block, models.getParticleIcon(state).contents().name().withPath(p -> "textures/" + p + ".png")));
+            found.add(new Tone(block, picture(models.getBlockModel(state)).contents().name().withPath(p -> "textures/" + p + ".png")));
         }
         ResourceManager files = mc.getResourceManager();
         CompletableFuture.supplyAsync(() -> read(found, files)).thenAcceptAsync(read -> {
@@ -156,7 +162,24 @@ public final class BlockTones {
                 byId.put(all.get(i).id, all.get(i));
             }
             ready = !all.isEmpty();
+            FroschClient.LOG.info("Builder: {} blocks, {} of them read, {} with a picture of their own", found.size(), all.size(), all.stream().filter(t -> !t.twin).count());
         }, mc);
+    }
+
+    /** What a block looks like. That is the picture of its crumbs, but some packs hide the crumbs of all blocks: then it is the one on its side. */
+    private static TextureAtlasSprite picture(BlockStateModel model) {
+        TextureAtlasSprite crumbs = model.particleIcon(), side = null;
+        List<BlockModelPart> parts = new ArrayList<>();
+        model.collectParts(RandomSource.create(0), parts);
+        for (BlockModelPart part : parts) {
+            for (Direction d : Direction.values()) {
+                for (BakedQuad quad : part.getQuads(d)) {
+                    if (quad.sprite() == crumbs) return crumbs;
+                    if (side == null || d == Direction.NORTH) side = quad.sprite();
+                }
+            }
+        }
+        return side == null ? crumbs : side;
     }
 
     private static List<Tone> read(List<Tone> found, ResourceManager files) {
