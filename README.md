@@ -20,6 +20,19 @@ Get the `.jar` for your version from the [Releases](../../releases) page. There 
 4. Start Minecraft with the Fabric profile. Press **Right Shift** or click the frog button in the
    top left of the title screen or pause menu to open the menu, and press **H** for your Frog-Phone.
 
+## New in 5.0.1
+
+- **The microphone works in calls**: a quiet microphone gets louder by itself, the noise of the room stays
+  out, and if one way to your microphone does not work, the phone tries the next. Test yours in the phone:
+  *Settings → Calls → Test the microphone*. The voice goes before the pictures when your internet is slow.
+- **You in the real world**: in a video call your friends see you from the front with the world around you,
+  like with F5. While you play with shaders, they see your figure in front of a painted background instead.
+- **Walk while you talk**: just walk in a video call. The phone stays small in the corner of your screen,
+  and **H** brings the buttons back.
+- **Fixed**: the camera of the phone was blocked when the phone had a cover.
+
+Both players need 5.0.1 for the new pictures. Calls with 5.0.0 still work.
+
 ## New in 5.0
 
 - **Frog-Phone** (key **H**): a phone in your hand, with a lock screen, a home screen, notifications and
@@ -236,8 +249,9 @@ of others go away while they sneak, and you still see the real elytra of others.
 only sent when you click or press Enter yourself. Nametags are only seen from as far away as in the normal
 game, never through walls and never on players who sneak or are invisible.
 
-The phone uses your microphone only in a call that you started or accepted, and shows it all the time. It
-never uses a webcam.
+The phone uses your microphone only in a call that you started or accepted and in the microphone test, and
+shows it all the time. The test stays on your computer. The phone never uses a webcam: a video call shows
+your player and the world around them, or what you see when you turn the camera around.
 
 ## What the mod sends
 

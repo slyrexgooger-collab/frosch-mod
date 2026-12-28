@@ -7,18 +7,33 @@ import de.slyrex.frosch.cosmetic.KillShow;
 import de.slyrex.frosch.cosmetic.TrailShow;
 import de.slyrex.frosch.feature.Outline;
 import de.slyrex.frosch.feature.Places;
+import de.slyrex.frosch.phone.Cam;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Block outline: color and thickness. Kill effects, trails and the beams of the own places. */
+/** Block outline: color and thickness. Kill effects, trails and the beams of the own places. The front camera of the phone. */
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
+    /** The front camera is a few blocks away and looks back. The parts of the world that the game keeps ready stay those around the player. */
+    @Inject(method = "repositionCamera", at = @At("HEAD"), cancellable = true)
+    private void frosch$frontParts(CameraRenderState camera, CallbackInfo ci) {
+        if (Cam.drawsFront()) ci.cancel();
+    }
+
+    /** Water and glass stay sorted for the eyes of the player. */
+    @Inject(method = "scheduleTranslucentSectionResort", at = @At("HEAD"), cancellable = true)
+    private void frosch$frontSorting(Vec3 camera, CallbackInfo ci) {
+        if (Cam.drawsFront()) ci.cancel();
+    }
+
     @ModifyVariable(method = "submitHitOutline", at = @At("HEAD"), argsOnly = true)
     private int frosch$outlineColor(int color) {
         return Outline.color(color);
@@ -39,7 +54,8 @@ public abstract class LevelRendererMixin {
 
     @Inject(method = "submitEntities", at = @At("TAIL"))
     private void frosch$afterEntities(PoseStack pose, LevelRenderState state, SubmitNodeCollector out, CallbackInfo ci) {
-        Places.submit(pose, out, state.cameraRenderState.pos);
+        // the friends in a video call do not have to know the own places
+        if (!Cam.drawsFront()) Places.submit(pose, out, state.cameraRenderState.pos);
         CosmeticLayer.drawn();
         Ink.end(pose, out);
     }
