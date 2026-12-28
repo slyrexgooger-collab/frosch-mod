@@ -49,15 +49,15 @@ final class Crowns {
         Wardrobe.hat("rainbow", "Rainbow", 11, Skies::rainbow).style("Rainbow", 0xFF4D5E, 0x4DB4FF).style("Pastel", 0xFFADC4, 0xB2DAFF).style("Night", 0x27347E, 0xFFF3C0).style("Pot of gold", 0xFFC93A, 0x2E323C)
                 .style("Frog slide", 0x4ADE80, 0xFF9B3D).style("Nether", 0xA81C16, 0xFFB03A).style("Aurora", 0x3CFFB0, 0xC86CFF).style("Theme", 0x4ADE80, 0xFFFFFF);
         Wardrobe.hat("foxears", "Fox ears", 6, Ears::fox).style("Red fox", 0xE8792B, 0x33231F).style("Snow fox", 0xF2F5F9, 0x9AA6B8).style("Fennec", 0xE6C08A, 0xF0B49A).style("Kitsune", 0xFAF7F4, 0xD8262E)
-                .style("Night fox", 0x23264A, 0x8C7BFF).style("Theme", 0x4ADE80, 0x2A2730).fresh();
+                .style("Night fox", 0x23264A, 0x8C7BFF).style("Theme", 0x4ADE80, 0x2A2730);
         Wardrobe.hat("axolotl", "Axolotl gills", 3.5f, Ears::axolotl).style("Lucy", 0xFFB3D0, 0xE0518C).style("Wild", 0x7B5B46, 0x8A3F5C).style("Gold", 0xFFCF45, 0xF0862C).style("Cyan", 0xBCE9F2, 0xE8658C)
-                .style("Blue", 0x5866DB, 0xEC8A26).style("Theme", 0x4ADE80, 0xFFFFFF).fresh();
+                .style("Blue", 0x5866DB, 0xEC8A26).style("Theme", 0x4ADE80, 0xFFFFFF);
         Wardrobe.hat("candles", "Candle crown", 7, Skies::candles).style("Wreath", 0x3F8A46, 0xFBF6EA).style("Colorful", 0xFFC93A, 0x3AB3DA).style("Soul", 0x33323C, 0x25BEDC).style("Honey", 0xFFC24A, 0xD98A24)
-                .style("Floating", 0xF6EFDD, 0xFF8A1E).style("Theme", 0x4ADE80, 0xEEF1F6).fresh();
+                .style("Floating", 0xF6EFDD, 0xFF8A1E).style("Theme", 0x4ADE80, 0xEEF1F6);
         Wardrobe.hat("planets", "Planets", 9, Skies::planets).style("Solar system", 0xFFC93A, 0x2F7BE0).style("Three worlds", 0x62B53C, 0x7E2C2C).style("Black hole", 0x050109, 0xFF9A3C).style("Moon phases", 0xDDE2EC, 0x3A4054)
-                .style("Theme", 0x4ADE80, 0xFFFFFF).fresh();
+                .style("Theme", 0x4ADE80, 0xFFFFFF);
         Wardrobe.hat("sculk", "Sculk crown", 7, Ears::sculk).style("Sculk", 0x0B2029, 0x35F0E6).style("Warden", 0x10333F, 0x1B6672).style("Calibrated", 0xA25BF0, 0x0B2029).style("Shrieker", 0xF0EAC8, 0x35F0E6)
-                .style("Theme", 0x4ADE80, 0x0B2029).fresh();
+                .style("Theme", 0x4ADE80, 0x0B2029);
     }
 
     // ---------- parts of crowns ----------

@@ -12,23 +12,23 @@ final class Critters {
     /** Puts everything from here on the list of the wardrobe. The first name is saved and sent to others: it never changes. */
     static void list() {
         Wardrobe.buddy("parrot", "Parrot", Critters::parrot).style("Scarlet", 0xE0403A, 0x3A78D8).style("Ocean", 0x3A7CE0, 0xFFC83C).style("Leaf", 0x5CC24A, 0xE04A3A).style("Sunny", 0xFFD23E, 0xFF9A2E)
-                .style("Stone", 0xA0A6B0, 0xE04A44).style("Cockatoo", 0xFAF8F2, 0xFFD84A).style("Blossom", 0xF58AA4, 0xA8B0BC).style("Lagoon", 0x3CC8C8, 0xF2C84A).fresh();
+                .style("Stone", 0xA0A6B0, 0xE04A44).style("Cockatoo", 0xFAF8F2, 0xFFD84A).style("Blossom", 0xF58AA4, 0xA8B0BC).style("Lagoon", 0x3CC8C8, 0xF2C84A);
         Wardrobe.buddy("armadillo", "Armadillo", Critters::armadillo).style("Clay", 0xC98A6A, 0xF0D0B0).style("Sand", 0xDCC08A, 0xF6E6C6).style("Slate", 0x7C8698, 0xC8CED8).style("Moss", 0x7C9A5C, 0xD8DCB0)
-                .style("Rose", 0xE58AA0, 0xFFDCE0).style("Gold", 0xFFC93A, 0xFFF0B8).style("Theme", 0x4ADE80, 0xF0F0F0).fresh();
+                .style("Rose", 0xE58AA0, 0xFFDCE0).style("Gold", 0xFFC93A, 0xFFF0B8).style("Theme", 0x4ADE80, 0xF0F0F0);
         Wardrobe.buddy("chicken", "Chicken", Critters::chicken).style("White", 0xF8F6F0, 0xE0484E).style("Ginger", 0xC87A3C, 0x6A3A20).style("Frost", 0xBCD0E4, 0x7A94B4).style("Black", 0x3C3A46, 0xE0484E)
-                .style("Speckled", 0xE8E0D0, 0x5A5048).style("Chick", 0xFFDC5A, 0xF29A34).style("Egg rider", 0xF8F6F0, 0xF2DDBE).style("Easter egg", 0xFFDC5A, 0xF28AB8).fresh();
+                .style("Speckled", 0xE8E0D0, 0x5A5048).style("Chick", 0xFFDC5A, 0xF29A34).style("Egg rider", 0xF8F6F0, 0xF2DDBE).style("Easter egg", 0xFFDC5A, 0xF28AB8);
         Wardrobe.buddy("pig", "Pig", Critters::pig).style("Pink", 0xF5A3AE).style("Ginger", 0xC87E52, 0x7A4830).style("Woolly", 0xDCC6A8, 0x9A7C5C).style("Saddle", 0xF5A3AE, 0x9A5A32).style("Carrot", 0xF5A3AE, 0xF28A2E)
-                .style("Flying", 0xF9BAC4, 0xFFFFFF).style("Spotted", 0xF3B4B8, 0x4A4048).style("Muddy", 0xF5A3AE, 0x6E4A32).style("Piggy bank", 0xFFCB45, 0xB57A1C).fresh();
+                .style("Flying", 0xF9BAC4, 0xFFFFFF).style("Spotted", 0xF3B4B8, 0x4A4048).style("Muddy", 0xF5A3AE, 0x6E4A32).style("Piggy bank", 0xFFCB45, 0xB57A1C);
         Wardrobe.buddy("wither", "Hydra", Critters::hydra).style("Moss", 0x6FAE5A, 0xE8DC9A).style("Ember", 0xD85A3A, 0xFFC86A).style("Frost", 0x8CC8E8, 0xFFFFFF).style("Royal", 0x8A5AC8, 0xFFD25A)
-                .style("Armored", 0x5A8AD8, 0xD8E4F4).style("Three colors", 0xF06A6A, 0x6AA8F0).style("Theme", 0x4ADE80, 0xF4F0D8).fresh();
+                .style("Armored", 0x5A8AD8, 0xD8E4F4).style("Three colors", 0xF06A6A, 0x6AA8F0).style("Theme", 0x4ADE80, 0xF4F0D8);
         Wardrobe.buddy("sniffer", "Garden tapir", Critters::tapir).style("Sprout", 0x6A7486, 0x74C45E).style("Tulips", 0x6A7486, 0xF05A6A).style("Sunflower", 0x7A6A5E, 0xFFC93A).style("Mushrooms", 0x5E5A6E, 0xE0484E)
-                .style("Berries", 0x566A62, 0x7A5AD8).style("Cactus", 0xA88E6A, 0x4E9A4A).style("Cherry tree", 0x6E6276, 0xFFB4D0).fresh();
+                .style("Berries", 0x566A62, 0x7A5AD8).style("Cactus", 0xA88E6A, 0x4E9A4A).style("Cherry tree", 0x6E6276, 0xFFB4D0);
         Wardrobe.buddy("rabbit", "Rabbit", Critters::rabbit).style("Brown", 0xA8794E, 0xF0E0C8).style("White", 0xF8F6F4, 0xF4A8B4).style("Black", 0x3E3A46, 0x8A8494).style("Gold", 0xEDB95A, 0xFFF2D0).style("Pepper", 0x9A9690, 0xE4E0DA)
-                .style("Patches", 0xF8F6F4, 0x5A4A44).style("Magpie", 0x34323C, 0xFFFFFF).style("Lop ears", 0xD8BE9C, 0xFFF4E4).style("Scarf", 0xC8CCD4, 0x4ADE80).fresh();
+                .style("Patches", 0xF8F6F4, 0x5A4A44).style("Magpie", 0x34323C, 0xFFFFFF).style("Lop ears", 0xD8BE9C, 0xFFF4E4).style("Scarf", 0xC8CCD4, 0x4ADE80);
         Wardrobe.buddy("blaze", "Ember", Critters::ember).style("Fire", 0xFF8A1E, 0x3A3036).style("Blue fire", 0x25BEDC, 0x2C3444).style("Green fire", 0x4AD338, 0x2E3A30).style("Wind", 0xD8F4F4, 0x7C94A8)
-                .style("Violet fire", 0xB46AF0, 0x362C48).style("Theme", 0x4ADE80, 0x34343E).fresh();
+                .style("Violet fire", 0xB46AF0, 0x362C48).style("Theme", 0x4ADE80, 0x34343E);
         Wardrobe.buddy("villager", "Gnome", Critters::gnome).style("Gardener", 0xD84A44, 0x4F8AC8).style("Reader", 0x3F7A5C, 0xE8DCC0).style("Baker", 0xFFFFFF, 0xE8B878).style("Smith", 0x6A5A50, 0xB8C0CA).style("Wizard", 0x5A48B8, 0xFFD25A)
-                .style("Miner", 0xF2B43A, 0x5A6A7C).style("Traveler", 0x3E86B8, 0xE8923A).style("Winter", 0xC83C44, 0xFFFFFF).fresh();
+                .style("Miner", 0xF2B43A, 0x5A6A7C).style("Traveler", 0x3E86B8, 0xE8923A).style("Winter", 0xC83C44, 0xFFFFFF);
     }
 
     // ---------- the parrot ----------

@@ -264,6 +264,49 @@ public final class KillSounds {
         add("gg", 0.72f, SoundEvents.FIREWORK_ROCKET_BLAST, 0.9f, 1.3f);
         add("gg", 1, SoundEvents.VILLAGER_CELEBRATE, 0.6f, 1.1f);
         add("gg", 1.2f, SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.7f, 1.3f);
+
+        // the statue turns to gold, the coin falls on it and spins
+        for (int i = 0; i < 6; i++) add("midas", 0.08f + i * 0.11f, SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f, 0.7f + i * 0.16f);
+        add("midas", 0.8f, SoundEvents.PHANTOM_FLAP, 0.6f, 0.5f);
+        add("midas", 1.32f, SoundEvents.ANVIL_LAND, 0.6f, 1.5f);
+        add("midas", 1.32f, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, 0.8f);
+        add("midas", 1.34f, SoundEvents.BELL_BLOCK, 0.9f, 1.8f);
+        for (int i = 0; i < 12; i++) add("midas", 1.5f + i * 0.11f, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.35f, 1 + 0.6f * Curves.rnd(i * 7 + 5));
+        for (int i = 0; i < 9; i++) add("midas", 1.75f + 1.2f * (float) Math.sqrt(i / 9f), SoundEvents.TRIDENT_HIT_GROUND, 0.25f, 1.7f + i * 0.03f);
+        add("midas", 2.95f, SoundEvents.PLAYER_LEVELUP, 0.5f, 1.7f);
+
+        // the bell of the crossing, two whistles, then the train rolls through
+        for (int i = 0; i < 6; i++) add("train", 0.08f + i * 0.19f, SoundEvents.NOTE_BLOCK_COW_BELL.value(), 0.6f, i % 2 == 0 ? 1.2f : 1);
+        for (float at : new float[]{0.42f, 0.7f}) for (float pitch : new float[]{0.75f, 0.94f, 1.12f}) add("train", at, SoundEvents.NOTE_BLOCK_FLUTE.value(), 0.9f, pitch);
+        add("train", 0.35f, SoundEvents.MINECART_RIDING, 0.6f, 0.7f);
+        add("train", 1.08f, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1, 0.6f);
+        add("train", 1.08f, SoundEvents.ANVIL_LAND, 0.5f, 0.6f);
+        add("train", 1.1f, SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.6f, 0.8f);
+        for (int i = 0; i < 10; i++) add("train", 1.12f + i * 0.1f + (i % 2) * 0.03f, SoundEvents.HORSE_STEP_WOOD, 0.9f, i % 2 == 0 ? 0.6f : 0.75f);
+        for (int i = 0; i < 5; i++) add("train", 0.7f + i * 0.28f, SoundEvents.FIRE_EXTINGUISH, 0.25f, 0.6f + i * 0.05f);
+        add("train", 2.13f, SoundEvents.SLIME_SQUISH, 0.8f, 0.8f);
+        add("train", 2.3f, SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f, 1.8f);
+        add("train", 3, SoundEvents.PISTON_CONTRACT, 0.5f, 0.7f);
+
+        for (int i = 0; i < 5; i++) add("chicken", 0.2f + i * 0.14f, SoundEvents.PHANTOM_FLAP, 0.4f, 1.3f + i * 0.12f);
+        add("chicken", 0.95f, SoundEvents.FIREWORK_ROCKET_BLAST, 0.8f, 1.5f);
+        add("chicken", 0.96f, SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.9f, 1.3f);
+        for (int i = 0; i < 3; i++) add("chicken", 1.15f + i * 0.16f, SoundEvents.CHICKEN_EGG, 0.7f, 0.6f + i * 0.12f);
+        add("chicken", 1.95f, SoundEvents.CHICKEN_EGG, 1, 1);
+        for (int i = 0; i < 6; i++) add("chicken", 2.5f + i * 0.14f, SoundEvents.SLIME_SQUISH_SMALL, 0.4f, 1.4f + (i % 2) * 0.3f);
+        add("chicken", 2.65f, SoundEvents.TURTLE_EGG_CRACK, 0.9f, 1.2f);
+        add("chicken", 2.95f, SoundEvents.TURTLE_EGG_HATCH, 1, 1.2f);
+        add("chicken", 3, SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1.7f);
+
+        // the ball rolls, then all pins fall
+        for (int i = 0; i < 7; i++) add("bowling", 0.3f + i * 0.1f, SoundEvents.MINECART_RIDING, 0.12f + i * 0.03f, 1.4f - i * 0.05f);
+        for (int i = 0; i < 9; i++) add("bowling", 1 + 0.55f * (float) Math.sqrt(i / 9f), SoundEvents.NOTE_BLOCK_XYLOPHONE.value(), 0.7f, 0.7f + 0.7f * Curves.rnd(i * 5 + 2));
+        add("bowling", 1, SoundEvents.MACE_SMASH_GROUND, 0.9f, 1.2f);
+        add("bowling", 1.02f, SoundEvents.HORSE_STEP_WOOD, 1, 0.6f);
+        for (int i = 0; i < 6; i++) add("bowling", 1.4f + i * 0.07f, SoundEvents.NOTE_BLOCK_BIT.value(), 0.5f, new float[]{0.75f, 0.94f, 1.12f, 1.5f, 1.5f, 1.89f}[i]);
+        add("bowling", 1.9f, SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.7f, 1.3f);
+        add("bowling", 1.95f, SoundEvents.VILLAGER_CELEBRATE, 0.6f, 1.1f);
+        add("bowling", 2.15f, SoundEvents.SLIME_SQUISH, 0.8f, 0.8f);
     }
 
     private KillSounds() {

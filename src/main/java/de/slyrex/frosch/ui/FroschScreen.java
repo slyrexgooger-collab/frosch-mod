@@ -3,6 +3,7 @@ package de.slyrex.frosch.ui;
 import com.mojang.blaze3d.platform.InputConstants;
 import de.slyrex.frosch.FroschClient;
 import de.slyrex.frosch.FroschConfig;
+import de.slyrex.frosch.phone.PhoneScreen;
 import de.slyrex.frosch.feature.ResourcePacks;
 import de.slyrex.frosch.feature.TextureMixer;
 import de.slyrex.frosch.ui.pages.HomePage;
@@ -117,6 +118,7 @@ public class FroschScreen extends Screen {
     }
 
     public void open(Module m) {
+        if (phone(m)) return;
         int from = tab.ordinal();
         boolean same = tab == m.tab;
         tab = m.tab;
@@ -124,8 +126,17 @@ public class FroschScreen extends Screen {
         show(same ? 1 : Integer.compare(m.tab.ordinal(), from), null);
     }
 
+    /** The phone is no page. True if it was opened. */
+    public static boolean phone(Module m) {
+        if (m != Module.PHONE) return false;
+        m.seen();
+        PhoneScreen.open();
+        return true;
+    }
+
     /** Opens a page that grows out of a card. */
     void openFrom(Module m, float x1, float y1, float x2, float y2) {
+        if (phone(m)) return;
         tab = m.tab;
         module = m;
         show(0, new float[]{x1, y1, x2, y2});
@@ -278,6 +289,7 @@ public class FroschScreen extends Screen {
         if (t.navigation == Theme.TABS) bar.tabs(left, right, top, tab, this::open);
         Gfx.pop();
         Gfx.unfade(old);
+        Coin.party(0, 0, vw, vh);
 
         Ui.end();
         Gfx.end();
@@ -304,7 +316,9 @@ public class FroschScreen extends Screen {
             Gfx.smallRight("Ctrl F", end - 9, y + 7, Gfx.DIM);
             Ui.hit(end - sw, y + 1, end, y + 19, () -> search(""));
         } else Ui.iconButton(end - 18, y + 1, 18, Icon.SEARCH, "Search (Ctrl+F)", () -> search(""));
-        end -= sw + 8;
+        end -= sw + 4;
+        Ui.iconButton(end - 18, y + 1, 18, Icon.PHONE, "Frog-Phone", () -> phone(Module.PHONE));
+        end -= 24;
 
         boolean main = module != null && module.main != null;
         float old = Gfx.fade(Anim.to("headerSwitch", main ? 1 : 0, 16));
@@ -348,7 +362,7 @@ public class FroschScreen extends Screen {
             Gfx.small(Gfx.clipSmall(p.module.sub, end - x - 6), x, y + 13.5f, Gfx.MUTED);
         } else if (p.tab == Tab.HOME) {
             x = inner + 16;
-            Frog.draw(x - 2, y, 2);
+            Pal.draw(x - 2, y, 2);
             Gfx.text(true, 13, "Frosch", x + 28, y + 3, Gfx.TEXT);
             float vx = x + 32 + Gfx.measure(true, 13, "Frosch"), w = Gfx.measure(true, Gfx.SMALL, VERSION) + 10;
             Gfx.pill(vx, y + 5, vx + w, y + 16, Gfx.ACCENT_BG);

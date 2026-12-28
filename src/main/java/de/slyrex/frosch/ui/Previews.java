@@ -1,6 +1,9 @@
 package de.slyrex.frosch.ui;
 
 import de.slyrex.frosch.FroschConfig;
+import de.slyrex.frosch.phone.PhoneCard;
+import de.slyrex.frosch.cosmetic.Emote;
+import de.slyrex.frosch.cosmetic.Tag;
 import de.slyrex.frosch.cosmetic.Wardrobe;
 import de.slyrex.frosch.cosmetic.Wardrobe.Slot;
 import de.slyrex.frosch.feature.Cape;
@@ -13,6 +16,7 @@ import de.slyrex.frosch.hud.HitMark;
 import de.slyrex.frosch.hud.Hud;
 import de.slyrex.frosch.hud.HudPart;
 import de.slyrex.frosch.ui.pages.*;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +27,10 @@ import java.util.Random;
 
 /** Small moving pictures on the cards of the overview: every page shows what it does. */
 public final class Previews {
+    private static final BuddyView BUILT = new BuddyView();
     private static final float R = 7;
+    private static final String[] DANCE = {"groove", "ribbit", "cheer"};
+    private static final EmoteView[] DANCERS = {new EmoteView(), new EmoteView(), new EmoteView()};
     private static final int RED = 0xFFFF6B6B;
     private static final ItemStack[] PACKS = stacks(Items.GRASS_BLOCK, Items.DIAMOND_SWORD, Items.END_CRYSTAL, Items.GOLDEN_APPLE, Items.BOOKSHELF),
             KIT = stacks(Items.NETHERITE_SWORD, Items.TOTEM_OF_UNDYING, Items.END_CRYSTAL, Items.GOLDEN_APPLE, Items.ENDER_PEARL),
@@ -81,10 +88,13 @@ public final class Previews {
             case PERFORMANCE -> PerformancePage.card(x1, y1, x2, y2, t, lift);
             case GENERAL -> SettingsPage.card(x1, y1, x2, y2, t, lift);
             case NEWS -> NewsPage.card(x1, y1, x2, y2, t, lift);
+            case PHONE -> PhoneCard.draw("", x1, y1, x2, y2, t, lift);
             case PACKS -> packs(cx, cy, h, lift, t);
             case MIXER -> crystals(cx, cy, w, h, t);
             case COSMETICS -> cosmetics(cx, cy, h, lift);
             case CAPE -> capes(cx, y1, w, h, lift, t);
+            case NAMETAGS -> names(cx, cy, w, h, t);
+            case MOVES -> moves(x1, y1, x2, y2, t);
             case LOOKS -> sky(x1, y1, x2, y2, t);
             case ITEM_MODEL -> size(cx, cy, h, t);
             case PARTICLES -> fire(cx, y2, w, h, t);
@@ -232,6 +242,25 @@ public final class Previews {
             Gfx.image(tex, x - pw / 2, y, pw, ph, 8, 8, Cape.W, Cape.H, 512, 256, 0xFFFFFFFF);
             Gfx.pop();
             Gfx.unfade(old);
+        }
+    }
+
+    private static final String[][] NAMES = {{"Tadpole", "crystal.4.e3c8ff.c98bff.crystal..2"}, {"", "gold.0.4a2a00.4a2a00.crown..0"}, {"Lily", "hearts.0.ffffff.ffc2cd.heart..2"}};
+
+    /** Three names with their signs, the own one in the middle. */
+    /** One dances, one hops like a frog and one is happy about it. */
+    private static void moves(float x1, float y1, float x2, float y2, float t) {
+        float w = x2 - x1, h = y2 - y1;
+        Portrait.Box box = new Portrait.Box(x1, y1, x2, y2);
+        for (int i = 0; i < DANCE.length; i++)
+            DANCERS[i].draw(Emote.get(DANCE[i]), t + i * 0.7f, true, x1 + w * (0.2f + 0.3f * i), y2 - h * 0.08f, h * 0.62f, w, 180 + 22 * (1 - i), 0.06f, box);
+    }
+
+    private static void names(float cx, float cy, float w, float h, float t) {
+        for (int i = 0; i < NAMES.length; i++) {
+            String name = NAMES[i][0].isEmpty() ? Minecraft.getInstance().getUser().getName() : NAMES[i][0];
+            float x = cx + (i - 1) * w * 0.19f, y = cy + (i - 1) * h * 0.3f + 1.6f * (float) Math.sin(t * 1.3f + i * 2);
+            TagView.draw(Tag.read(NAMES[i][1]), name, x, y, w * 0.6f, i == 1 ? 1.5f : 1.1f, t);
         }
     }
 
@@ -465,9 +494,13 @@ public final class Previews {
         }
     }
 
-    /** The frog builds itself out of single blocks. */
+    /** The buddy, or the frog, builds itself out of single pieces. */
     private static void pixels(float cx, float cy, float h, float t) {
         float px = Math.min(6, h * 0.84f / 10), x = cx - 6 * px, y = cy - 5 * px, now = t % 6;
+        if (Pal.buddy()) {
+            BUILT.build(cx, cy + 5 * px, 9 * px / Math.max(8, BUILT.top()), now);
+            return;
+        }
         Random rnd = new Random(9);
         for (int r = 0; r < 10; r++) {
             for (int c = 0; c < 12; c++) {

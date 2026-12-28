@@ -31,8 +31,10 @@ final class ScenePainter {
         ends = new int[w];
         g = h - Math.max(10, Math.min(38, Math.round(h * 0.34f)));
         // the light is next to the figure, on the side that has more room
-        lx = fx > h * 1.5f ? fx - Math.round(h * 0.95f) : w - fx > h * 0.6f ? fx + (w - fx) * 2 / 3 : fx / 3;
-        ly = Math.max(7, Math.round(h * 0.24f));
+        // on a phone the time is at the top, so the moon hangs below it
+        boolean tall = h > w * 1.4f;
+        lx = tall ? w * 3 / 4 : fx > h * 1.5f ? fx - Math.round(h * 0.95f) : w - fx > h * 0.6f ? fx + (w - fx) * 2 / 3 : fx / 3;
+        ly = Math.max(7, Math.round(h * (tall ? 0.36f : 0.24f)));
         fall = Math.max(6, fx - Math.round(h * 0.62f));
     }
 
@@ -56,6 +58,7 @@ final class ScenePainter {
             case SNOW -> snow();
             case CAVE -> cave();
             case DESERT -> desert();
+            case COINS -> coins();
         }
         return this;
     }
@@ -182,6 +185,35 @@ final class ScenePainter {
         cactus(fx - h * 5 / 2, g + 4, 17);
         cactus(lx, g + 1, 9);
         shadow();
+    }
+
+    /** A black vault full of gold. The big coin turns, so it is not painted here. */
+    private void coins() {
+        sky(0x070705, 0x1D180A);
+        // sprinkles like on the head of the coin itself
+        int[] bits = {0xFFE61F, 0xFFB800, 0x9BD21A, 0xE6EC00};
+        for (int i = 0; i < w * g / 70; i++) mix((int) (w * dice(i, 41)), (int) (g * dice(i, 42)), bits[i % 4], 0.12f + 0.4f * dice(i, 43) * dice(i, 44));
+        glow(lx, ly, 26, 0xFFD21F, 0.2f);
+        hills(4, 2.8f, 2.4f, 1.7f, 0x5A3E06, 0x8F6610);
+        hills(3, 1.9f, 1.7f, 4.4f, 0xA87208, 0xFFD738);
+        for (int x = 1; x < w - 1; x++) {
+            int y = tops[x] + 1 + (int) (dice(x, 45) * (g - tops[x] - 1));
+            if (y < g - 1) piece(x, y, 1);
+        }
+        floor(0xA87208, 0xE8B51A, 0x4A3202);
+        for (int i = 0; i < w * (h - g) / 60; i++) {
+            float d = dice(i, 46);
+            piece((int) (w * dice(i, 47)), g + 1 + (int) (d * (h - g - 3)), 1 + Math.round(d * 1.6f));
+        }
+        shadow();
+    }
+
+    /** A coin that lies on the ground. */
+    private void piece(int x, int y, int half) {
+        box(x - half, y + 1, 2 * half + 1, 1, 0x8A5E02);
+        box(x - half, y, 2 * half + 1, 1, 0xFFD021);
+        set(x - half, y, 0xFFF23A);
+        if (half > 1) box(x - half + 1, y - 1, 2 * half - 1, 1, 0xFFF7B8);
     }
 
     // ---------- the pieces ----------

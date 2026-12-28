@@ -27,6 +27,8 @@ public final class TextField {
     private IntConsumer beforeTyping = c -> {
     };
     private Icon icon;
+    private boolean bare;
+    private float size = Gfx.BODY;
 
     private String value = "";
     private int cursor, mark;
@@ -66,6 +68,17 @@ public final class TextField {
 
     public TextField icon(Icon icon) {
         this.icon = icon;
+        return this;
+    }
+
+    public boolean hasIcon() {
+        return icon != null;
+    }
+
+    /** Draws only the text; the box around it belongs to somebody else. */
+    public TextField bare() {
+        bare = true;
+        size = 7;
         return this;
     }
 
@@ -123,27 +136,29 @@ public final class TextField {
         boolean on = focusedNow(), hover = Ui.over(x, y, x + w, y + HEIGHT);
         long id = System.identityHashCode(this);
         float a = Anim.to(id, on ? 1 : 0, 16), h = Anim.on(id + 1, hover);
-        if (a > 0.01f) Gfx.shadow(x, y, x + w, y + HEIGHT, 6, 5, Gfx.alpha(Gfx.ACCENT, 0.28f * a));
-        Gfx.round(x, y, x + w, y + HEIGHT, 6, Gfx.lerpColor(Gfx.WELL, Gfx.theme().field, a));
-        Gfx.outline(x, y, x + w, y + HEIGHT, 6, Gfx.lerpColor(Gfx.border(h), Gfx.ACCENT, a));
+        if (!bare) {
+            if (a > 0.01f) Gfx.shadow(x, y, x + w, y + HEIGHT, 6, 5, Gfx.alpha(Gfx.ACCENT, 0.28f * a));
+            Gfx.round(x, y, x + w, y + HEIGHT, 6, Gfx.lerpColor(Gfx.WELL, Gfx.theme().field, a));
+            Gfx.outline(x, y, x + w, y + HEIGHT, 6, Gfx.lerpColor(Gfx.border(h), Gfx.ACCENT, a));
+        }
         if (icon != null) icon.draw(x + 11, y + 9, 9, on ? Gfx.ACCENT : Gfx.DIM);
 
-        float tx = textX(), room = room(), ty = y + 5;
-        float cx = Gfx.measure(false, Gfx.BODY, value.substring(0, cursor)), all = Gfx.measure(false, Gfx.BODY, value);
+        float tx = textX(), room = room(), ty = y + 5 + (Gfx.BODY - size) / 2;
+        float cx = Gfx.measure(false, size, value.substring(0, cursor)), all = Gfx.measure(false, size, value);
         // keep the cursor in sight
         if (cx - shift > room - 1) shift = cx - room + 1;
         if (cx - shift < 0) shift = cx;
         shift = Math.max(0, Math.min(shift, Math.max(0, all - room + 1)));
 
-        if (value.isEmpty()) Gfx.text(Gfx.clip(hint, room), tx, ty, Gfx.DIM);
+        if (value.isEmpty()) Gfx.text(false, size, Gfx.clip(hint, room, false, size), tx, ty, Gfx.DIM);
         boolean cut = all > room;
         if (cut) Ui.clip(tx - 1, y + 1, tx + room + 1, y + HEIGHT - 1);
         if (on && cursor != mark) {
-            float from = Gfx.measure(false, Gfx.BODY, value.substring(0, Math.min(cursor, mark)));
-            float to = Gfx.measure(false, Gfx.BODY, value.substring(0, Math.max(cursor, mark)));
+            float from = Gfx.measure(false, size, value.substring(0, Math.min(cursor, mark)));
+            float to = Gfx.measure(false, size, value.substring(0, Math.max(cursor, mark)));
             Gfx.round(tx + from - shift - 0.5f, y + 3, tx + to - shift + 0.5f, y + HEIGHT - 3, 2, Gfx.alpha(Gfx.ACCENT, 0.35f));
         }
-        Gfx.text(value, tx - shift, ty, Gfx.TEXT);
+        Gfx.text(false, size, value, tx - shift, ty, Gfx.TEXT);
         if (on) {
             float px = tx + Anim.to(id + 2, cx, 40) - shift;
             float t = (Anim.millis() - blink) % 1000 / 1000f;
@@ -164,7 +179,7 @@ public final class TextField {
     }
 
     private float textX() {
-        return x + (icon == null ? 7 : 20);
+        return x + (icon != null ? 20 : bare ? 1 : 7);
     }
 
     private float room() {
@@ -199,7 +214,7 @@ public final class TextField {
         float at = px - textX() + shift, pos = 0;
         for (int i = 0; i < value.length(); ) {
             int next = i + Character.charCount(value.codePointAt(i));
-            float cw = Gfx.measure(false, Gfx.BODY, value.substring(i, next));
+            float cw = Gfx.measure(false, size, value.substring(i, next));
             if (pos + cw / 2 > at) return i;
             pos += cw;
             i = next;

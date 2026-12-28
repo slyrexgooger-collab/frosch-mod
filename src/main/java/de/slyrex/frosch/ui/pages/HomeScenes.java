@@ -4,13 +4,16 @@ import com.mojang.blaze3d.platform.NativeImage;
 import de.slyrex.frosch.FroschClient;
 import de.slyrex.frosch.FroschConfig;
 import de.slyrex.frosch.feature.RuntimeTextures;
+import de.slyrex.frosch.feature.Secrets;
 import de.slyrex.frosch.feature.Session;
 import de.slyrex.frosch.ui.Anim;
+import de.slyrex.frosch.ui.Coin;
 import de.slyrex.frosch.ui.Gfx;
 import de.slyrex.frosch.ui.Ui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -18,11 +21,13 @@ import java.util.Objects;
  * The pictures behind the figure on the start page, out of big pixels. What stands still is painted once into a
  * texture and costs nothing; only clouds, snow, sparks and the like are drawn again in every frame.
  */
-final class HomeScenes {
-    enum Kind {
-        NIGHT("Pond at night"), DAY("Pond by day"), CHERRY("Cherry garden"), NETHER("Nether"), END("The End"), SNOW("Snow"), CAVE("Crystal cave"), DESERT("Desert");
+public final class HomeScenes {
+    public enum Kind {
+        NIGHT("Pond at night"), DAY("Pond by day"), CHERRY("Cherry garden"), NETHER("Nether"), END("The End"), SNOW("Snow"), CAVE("Crystal cave"), DESERT("Desert"),
+        /** Belongs to a secret and has to stay the last one. */
+        COINS("Treasure");
 
-        final String id = name().toLowerCase(Locale.ROOT), title;
+        public final String id = name().toLowerCase(Locale.ROOT), title;
 
         Kind(String title) {
             this.title = title;
@@ -32,7 +37,7 @@ final class HomeScenes {
     /** In the settings instead of a scene: one like the place where the player is. */
     static final String WORLD = "world";
     /** Where white texts lie on the picture, so that it is darker there: nowhere, on the left, or on the left and at the top. */
-    static final int NONE = 0, LEFT = 1, CORNER = 2;
+    public static final int NONE = 0, LEFT = 1, CORNER = 2;
 
     /** Two pictures in turn, because the last one may still wait to be drawn in this frame. */
     private final Identifier one, two;
@@ -44,16 +49,22 @@ final class HomeScenes {
     /** The box of this frame, and the menu units per pixel. */
     private float x, y, w, h, px;
 
-    HomeScenes(String name) {
+    public HomeScenes(String name) {
         one = Identifier.fromNamespaceAndPath(FroschClient.MOD_ID, "home/" + name);
         two = Identifier.fromNamespaceAndPath(FroschClient.MOD_ID, "home/" + name + "_2");
+    }
+
+    /** All scenes the player can pick. */
+    public static List<Kind> kinds() {
+        List<Kind> all = List.of(Kind.values());
+        return Secrets.has(Secrets.Secret.COINS) ? all : all.subList(0, Kind.COINS.ordinal());
     }
 
     /** The scene the player picked. */
     static Kind mine() {
         String id = FroschConfig.get().home.scene;
         if (WORLD.equals(id)) return around();
-        for (Kind k : Kind.values()) if (k.id.equals(id)) return k;
+        for (Kind k : kinds()) if (k.id.equals(id)) return k;
         return Kind.NIGHT;
     }
 
@@ -68,7 +79,7 @@ final class HomeScenes {
     }
 
     /** Draws a scene into a box with round corners. The figure stands at fx, fy; px are the menu units per pixel. */
-    void draw(Kind kind, float x1, float y1, float x2, float y2, float r, float fx, float fy, float px, int text) {
+    public void draw(Kind kind, float x1, float y1, float x2, float y2, float r, float fx, float fy, float px, int text) {
         x = x1;
         y = y1;
         w = x2 - x1;
@@ -147,6 +158,20 @@ final class HomeScenes {
                 }
                 sparkles(9);
                 fall(3, 46, 0, 1.4f, 0xFF9FE6F2, 0xFF9FE6F2);
+            }
+            case COINS -> {
+                float r = 9 * px, up = 2 * px * (float) Math.sin(t * 0.9f);
+                Gfx.glow(light(), y + shown.ly * px + up, 34, 34, 0x38FFE61F);
+                Coin.draw(light(), y + shown.ly * px + up, r, t * 0.9f - 0.4f * (float) Math.sin(1.8f * t));
+                // none of them falls over the texts on the left
+                float from = w > 1.4f * h ? 0.45f : 0;
+                for (int i = 0; i < 9; i++) {
+                    float way = h * 0.9f, at = part(ScenePainter.dice(i, 1) + t * (0.05f + 0.05f * ScenePainter.dice(i, 2))) * way;
+                    float old = Gfx.fade(edge(at, way));
+                    Coin.draw(x + w * (from + (1 - from) * ScenePainter.dice(i, 3)), y + at, (1.6f + 1.2f * (i % 3)) * px, t * (1.5f + i % 3) + i);
+                    Gfx.unfade(old);
+                }
+                sparkles(12);
             }
             case DESERT -> {
                 clouds(1, 0xFFFFFFFF, 0.55f);

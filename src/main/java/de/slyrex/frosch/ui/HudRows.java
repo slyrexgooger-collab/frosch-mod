@@ -36,7 +36,7 @@ public final class HudRows {
     public static int style(int x, int y, int w, HudSettings.Style s) {
         y = boxes(x, y, w, s);
         if (s.box != HudPart.NO_BOX) {
-            y = paint(x, y, w, "Box color", s.boxColor, s.box == HudPart.OUTLINE ? Gfx.ACCENT : 0xFF000000 | Gfx.WINDOW_TOP, false, v -> s.boxColor = v);
+            if (s.box != HudPart.COINS) y = paint(x, y, w, "Box color", s.boxColor, s.box == HudPart.OUTLINE ? Gfx.ACCENT : 0xFF000000 | Gfx.WINDOW_TOP, false, v -> s.boxColor = v);
             y = Ui.slider(x, y, w, "Opacity", s.opacity, 0, 100, 2, " %", v -> s.opacity = v);
             if (s.box < HudPart.NO_BOX) y = Ui.slider(x, y, w, "Round corners", s.round, 0, 10, 1, " px", v -> s.round = v);
             y = Ui.slider(x, y, w, "Space inside", s.padding, 0, 8, 1, " px", v -> s.padding = v);
@@ -51,9 +51,9 @@ public final class HudRows {
 
     /** One card for every kind of box, with an example in front of a bit of sky and grass. */
     private static int boxes(int x, int y, int w, HudSettings.Style s) {
-        int columns = w >= 300 ? 6 : 3, gap = 4, h = 38;
+        int kinds = HudPart.kinds(), columns = w >= 300 ? kinds : 3, gap = 4, h = 38;
         float cw = (w - (columns - 1) * gap) / (float) columns;
-        for (int i = 0; i < HudPart.BOXES.length; i++) {
+        for (int i = 0; i < kinds; i++) {
             float cx = x + i % columns * (cw + gap), cy = y + i / columns * (h + gap), mid = cx + cw / 2;
             int kind = i;
             boolean on = s.box == i;
@@ -74,7 +74,7 @@ public final class HudRows {
                 FroschConfig.save();
             });
         }
-        return y + (HudPart.BOXES.length + columns - 1) / columns * (h + gap) + 2;
+        return y + (kinds + columns - 1) / columns * (h + gap) + 2;
     }
 
     /** A color that follows the theme, runs through the rainbow, or is one of its own. theme is the color it has in the theme. */
@@ -84,7 +84,7 @@ public final class HudRows {
         Ui.row("paint" + label, x, y, w);
         Gfx.text(label, x + 9, y + 6, Gfx.TEXT);
         int step = 15, special = rainbow ? 2 : 1;
-        int fit = (int) ((w - Gfx.measure(false, Gfx.BODY, label) - 26) / step) - special, n = Math.max(0, Math.min(Gfx.ACCENTS.length, fit));
+        int fit = (int) ((w - Gfx.measure(false, Gfx.BODY, label) - 34) / step) - special, n = Math.max(0, Math.min(Gfx.ACCENTS.length, fit));
         float px = x + w - 12, cx = px - (special + n) * step, cy = y + 10;
         float r = dot(label, 0, cx, cy, value == HudSettings.THEME, "Like the theme", set, HudSettings.THEME);
         Gfx.circle(cx, cy, r, theme);

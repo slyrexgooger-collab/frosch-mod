@@ -11,22 +11,22 @@ final class Mobs {
     /** Puts everything from here on the list of the wardrobe. The first name is saved and sent to others: it never changes. */
     static void list() {
         Wardrobe.buddy("ghast", "Little cloud", Mobs::cloud).style("Fluffy", 0xF4F8FF, 0xFFB0C4).style("Rain", 0x9FB2C8, 0x58A8F0).style("Storm", 0x5A6076, 0xFFE04A)
-                .style("Snow", 0xDCEBFA, 0xFFFFFF).style("Rainbow", 0xFFFFFF, 0xFF6A6A).style("Sunset", 0xFFB08A, 0xF0709A).style("Night", 0x3C4478, 0xFFE9A0).style("Candy floss", 0xFFB4DC, 0x9ADCF8).fresh();
+                .style("Snow", 0xDCEBFA, 0xFFFFFF).style("Rainbow", 0xFFFFFF, 0xFF6A6A).style("Sunset", 0xFFB08A, 0xF0709A).style("Night", 0x3C4478, 0xFFE9A0).style("Candy floss", 0xFFB4DC, 0x9ADCF8);
         Wardrobe.buddy("allay", "Glow moth", Mobs::moth).style("Flower", 0xF3E3C2, 0xF2788C).style("Crystal", 0xB9C4DE, 0x6FE3F0).style("Melody", 0xF6BFD0, 0x8A5AD8).style("Cookie", 0xD9A066, 0x7A4A26)
-                .style("Lantern", 0x5B4A5E, 0xFFC24A).style("Moon", 0xBFE8B0, 0xFFF3B8).fresh();
+                .style("Lantern", 0x5B4A5E, 0xFFC24A).style("Moon", 0xBFE8B0, 0xFFF3B8);
         Wardrobe.buddy("creeper", "Kettle", Mobs::kettle).style("Copper", 0xD9824A, 0x8A4526).style("Blue enamel", 0x3F74C0, 0xF4F6FA).style("Rose china", 0xFBF3EE, 0xE8708C).style("Cast iron", 0x454954, 0xFF6A2A)
-                .style("Gold", 0xFFCB45, 0xB57A1C).style("Mint", 0x8ADBBB, 0xFFFFFF).style("Theme", 0x4ADE80, 0xFFFFFF).fresh();
+                .style("Gold", 0xFFCB45, 0xB57A1C).style("Mint", 0x8ADBBB, 0xFFFFFF).style("Theme", 0x4ADE80, 0xFFFFFF);
         Wardrobe.buddy("wolf", "Wolf pup", Mobs::wolf).style("Silver", 0xC3C8D0, 0xD84A4A).style("Timber", 0x9A7B5C, 0x4C9A5A).style("Ash", 0x7E8088, 0x4A86D8).style("Midnight", 0x3A3C4A, 0xF0B63C)
-                .style("Chestnut", 0x8C5236, 0x5AC0C8).style("Russet", 0xC8743A, 0x7A5AC8).style("Snowy", 0xF2F5FA, 0x58B8E8).style("Spotted", 0xE0C79C, 0x6A4A32).style("Striped", 0xB08A5A, 0x4A3628).fresh();
+                .style("Chestnut", 0x8C5236, 0x5AC0C8).style("Russet", 0xC8743A, 0x7A5AC8).style("Snowy", 0xF2F5FA, 0x58B8E8).style("Spotted", 0xE0C79C, 0x6A4A32).style("Striped", 0xB08A5A, 0x4A3628);
         Wardrobe.buddy("enderman", "Mole", Mobs::mole).style("Flower pot", 0x6E5A66, 0xF2788C).style("Present", 0x5C5E72, 0xE0484E).style("Pumpkin", 0x7A5C44, 0xF08A24).style("Melon", 0x54605A, 0x58A848)
-                .style("Cactus", 0x9A8268, 0x4E9A4A).style("Treasure", 0x4A4654, 0xFFC93A).fresh();
+                .style("Cactus", 0x9A8268, 0x4E9A4A).style("Treasure", 0x4A4654, 0xFFC93A);
         Wardrobe.buddy("warden", "Crystal cub", Mobs::cub).style("Amber", 0x5A4658, 0xFFB03A).style("Rose", 0x6A4A56, 0xFF6F9C).style("Jade", 0x4A5A50, 0x5AE89A).style("Ice", 0xDCE6F2, 0x7AD4FF)
-                .style("Ruby", 0x3E3A44, 0xFF4A4A).style("Honey", 0xB07A48, 0xFFE27A).style("Theme", 0x55506A, 0x4ADE80).fresh();
+                .style("Ruby", 0x3E3A44, 0xFF4A4A).style("Honey", 0xB07A48, 0xFFE27A).style("Theme", 0x55506A, 0x4ADE80);
         Wardrobe.buddy("golem", "Wind-up", Mobs::windup).style("Tin", 0xB9C2CC, 0xE0484E).style("Brass", 0xD8A84A, 0x7A4A26).style("Old tin", 0x8FA79A, 0xB8683A).style("Red toy", 0xD8443E, 0xFFD25A)
-                .style("Sky toy", 0x5AA8E0, 0xFFFFFF).style("Gardener", 0x7AB86A, 0xF2788C).style("Theme", 0x4ADE80, 0xFFFFFF).fresh();
+                .style("Sky toy", 0x5AA8E0, 0xFFFFFF).style("Gardener", 0x7AB86A, 0xF2788C).style("Theme", 0x4ADE80, 0xFFFFFF);
         Wardrobe.buddy("sheep", "Sheep", Mobs::sheep).style("White", 0xF4F2EC).style("Rainbow", 0xFF6A6A, 0x6AA8FF).style("Sheared", 0xEBC7B0, 0xF4F2EC).style("Black", 0x34343C).style("Grey", 0x8E929A).style("Brown", 0x85583A)
                 .style("Pink", 0xF7A8C4).style("Red", 0xC83C3C).style("Orange", 0xF08A34).style("Yellow", 0xFAD34E).style("Lime", 0x8FD24A).style("Green", 0x4F8A3E).style("Cyan", 0x36A6A8).style("Sky", 0x7CC4F2)
-                .style("Blue", 0x3F5CC0).style("Purple", 0x8A4EC0).style("Theme", 0x4ADE80).fresh();
+                .style("Blue", 0x3F5CC0).style("Purple", 0x8A4EC0).style("Theme", 0x4ADE80);
         Critters.list();
     }
 

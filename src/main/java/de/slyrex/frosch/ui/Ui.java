@@ -171,7 +171,7 @@ public final class Ui {
         return old;
     }
 
-    static boolean onlyPicture() {
+    public static boolean onlyPicture() {
         return picture;
     }
 
@@ -222,7 +222,7 @@ public final class Ui {
     }
 
     /** True when the mouse moved since the last frame. */
-    static boolean moved() {
+    public static boolean moved() {
         return moved;
     }
 

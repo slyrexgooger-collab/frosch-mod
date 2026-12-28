@@ -5,6 +5,18 @@ public final class Scroll {
     private static int counter;
     private final long id = Anim.id("scroll", ++counter);
     private float target, max, x1, y1, x2, y2, outer;
+    private boolean sticky, jump;
+
+    /** A chat: when it grows while its end is shown, the end stays there. */
+    public Scroll sticky() {
+        sticky = true;
+        return this;
+    }
+
+    /** Shows the end at once, as soon as it is known how long the list is. */
+    public void jump() {
+        jump = true;
+    }
 
     /** Starts the list and returns the y where its content begins. */
     public int begin(float x1, float y1, float x2, float y2) {
@@ -28,8 +40,11 @@ public final class Scroll {
         Gfx.pop();
         Ui.listTop(outer);
         Ui.unclip();
+        float before = max;
         max = Math.max(0, end - start - (y2 - y1));
-        if (target > max) target = max;
+        if (target > max || jump || sticky && target >= before - 1) target = max;
+        if (jump) Anim.set(id, max);
+        jump = false;
         if (max <= 0) return;
         float track = y2 - y1 - 4, bar = Math.max(16, track * track / (track + max));
         float at = y1 + 2 + (track - bar) * Math.min(1, (y1 - start) / max);

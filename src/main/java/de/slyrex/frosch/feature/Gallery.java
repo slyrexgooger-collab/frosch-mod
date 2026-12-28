@@ -15,7 +15,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageWriteParam;
+import javax.imageio.ImageWriter;
 import javax.imageio.stream.MemoryCacheImageOutputStream;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -467,7 +470,7 @@ public final class Gallery {
     }
 
     /** Reads a screenshot. Minecraft saves PNG, other programs also JPEG. */
-    private static NativeImage read(Path file) throws IOException {
+    public static NativeImage read(Path file) throws IOException {
         byte[] d = Files.readAllBytes(file);
         if (d.length < 24 || (d[0] & 0xFF) != 0x89 || d[1] != 'P') return decode(d);
         ByteBuffer head = ByteBuffer.wrap(d);
@@ -475,7 +478,8 @@ public final class Gallery {
         return NativeImage.read(d);
     }
 
-    private static NativeImage decode(byte[] data) throws IOException {
+    /** Reads a JPEG or PNG. */
+    public static NativeImage decode(byte[] data) throws IOException {
         BufferedImage b = ImageIO.read(new ByteArrayInputStream(data));
         if (b == null) throw new IOException("not a picture");
         int w = b.getWidth(), h = b.getHeight();
@@ -488,22 +492,40 @@ public final class Gallery {
         return img;
     }
 
-    private static void save(NativeImage img, Path file) throws IOException {
-        BufferedImage b = new BufferedImage(img.getWidth(), img.getHeight(), BufferedImage.TYPE_INT_RGB);
-        for (int y = 0; y < b.getHeight(); y++) for (int x = 0; x < b.getWidth(); x++) b.setRGB(x, y, img.getPixel(x, y));
+    /** Packs a picture as JPEG. quality goes from 0 to 1. */
+    public static byte[] jpeg(NativeImage img, float quality) throws IOException {
+        return jpeg(img.getPixels(), img.getWidth(), img.getHeight(), quality);
+    }
+
+    /** The same with rows of colors. */
+    public static byte[] jpeg(int[] pixels, int w, int h, float quality) throws IOException {
+        BufferedImage b = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+        b.setRGB(0, 0, w, h, pixels, 0, w);
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        ImageWriter writer = ImageIO.getImageWritersByFormatName("jpg").next();
         try (MemoryCacheImageOutputStream out = new MemoryCacheImageOutputStream(bytes)) {
-            ImageIO.write(b, "jpg", out);
+            ImageWriteParam how = writer.getDefaultWriteParam();
+            how.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+            how.setCompressionQuality(quality);
+            writer.setOutput(out);
+            writer.write(null, new IIOImage(b, null, null), how);
+        } finally {
+            writer.dispose();
         }
+        return bytes.toByteArray();
+    }
+
+    private static void save(NativeImage img, Path file) throws IOException {
+        byte[] bytes = jpeg(img, 0.75f);
         Files.createDirectories(THUMBS);
         // under another name first, so there is never half a picture
         Path fresh = THUMBS.resolve("new.tmp");
-        Files.write(fresh, bytes.toByteArray());
+        Files.write(fresh, bytes);
         Files.move(fresh, file, StandardCopyOption.REPLACE_EXISTING);
     }
 
     /** Makes a picture so small that no side is longer than max: every new pixel is the average of the old ones below it. */
-    private static NativeImage shrink(NativeImage img, int max) {
+    public static NativeImage shrink(NativeImage img, int max) {
         int w = img.getWidth(), h = img.getHeight(), side = Math.max(w, h);
         if (side <= max) return img;
         int nw = Math.max(1, Math.round(w * max / (float) side)), nh = Math.max(1, Math.round(h * max / (float) side));

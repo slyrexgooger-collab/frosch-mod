@@ -7,11 +7,12 @@ import de.slyrex.frosch.ui.Gfx;
 import de.slyrex.frosch.ui.Portrait;
 import de.slyrex.frosch.ui.Ui;
 
+import java.util.List;
+
 /** The small window where the scene and the pose of the figure are picked. */
 final class HomeStage implements Ui.Popup {
     private static final int W = 262, PAD = 10, PICTURE = 34, LINE = PICTURE + 14;
-    private static final HomeScenes.Kind[] KINDS = HomeScenes.Kind.values();
-    private static final HomeScenes[] PICTURES = new HomeScenes[KINDS.length];
+    private static final HomeScenes[] PICTURES = new HomeScenes[HomeScenes.Kind.values().length];
 
     @Override
     public int width() {
@@ -29,8 +30,10 @@ final class HomeStage implements Ui.Popup {
         int x1 = x + PAD, w = W - 2 * PAD;
         Gfx.bold("Scene", x1, y + 9, Gfx.TEXT);
         y += 22;
-        float tw = (w - 3 * 6) / 4f;
-        for (int i = 0; i < KINDS.length; i++) scene(home, i, x1 + i % 4 * (tw + 6), y + i / 4 * LINE, tw);
+        List<HomeScenes.Kind> kinds = HomeScenes.kinds();
+        int columns = (kinds.size() + 1) / 2;
+        float tw = (w - (columns - 1) * 6) / (float) columns;
+        for (int i = 0; i < kinds.size(); i++) scene(home, i, x1 + i % columns * (tw + 6), y + i / columns * LINE, tw);
         y = Ui.toggle(x1, y + 2 * LINE, w, "Like the world around you", "Day or night, the Nether or the End, just like the place where you are", HomeScenes.WORLD.equals(home.scene),
                 on -> home.scene = on ? HomeScenes.WORLD : HomeScenes.mine().id);
         Gfx.bold("Pose", x1, y + 5, Gfx.TEXT);
@@ -51,7 +54,7 @@ final class HomeStage implements Ui.Popup {
     }
 
     private static void scene(HomeSettings home, int i, float x, float y, float w) {
-        HomeScenes.Kind kind = KINDS[i];
+        HomeScenes.Kind kind = HomeScenes.Kind.values()[i];
         if (PICTURES[i] == null) PICTURES[i] = new HomeScenes("small_" + kind.id);
         boolean on = kind.id.equals(home.scene);
         float a = Anim.on(Anim.id("homeScene", i), Ui.over(x, y, x + w, y + LINE - 2));
