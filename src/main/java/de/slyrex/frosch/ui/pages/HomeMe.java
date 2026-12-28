@@ -6,11 +6,11 @@ import de.slyrex.frosch.cosmetic.Wardrobe.Slot;
 import de.slyrex.frosch.cosmetic.Wardrobe.Thing;
 import de.slyrex.frosch.feature.Cape;
 import de.slyrex.frosch.ui.Anim;
-import de.slyrex.frosch.ui.Frog;
 import de.slyrex.frosch.ui.FroschScreen;
 import de.slyrex.frosch.ui.Gfx;
 import de.slyrex.frosch.ui.Icon;
 import de.slyrex.frosch.ui.Module;
+import de.slyrex.frosch.ui.Pal;
 import de.slyrex.frosch.ui.Portrait;
 import de.slyrex.frosch.ui.Ui;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -86,7 +86,7 @@ final class HomeMe {
             look(state, px, feet - size * 0.84f);
             pose.play(state, t);
         });
-        if (!Portrait.draw(px, feet, size, 0.12f, worn, box)) Frog.draw(px - 24, py - 39 + (float) Math.sin(Anim.time() * 1.6f), 4);
+        if (!Portrait.draw(px, feet, size, 0.12f, worn, box)) Pal.draw(px - 24, py - 39 + (float) Math.sin(Anim.time() * 1.6f), 4);
     }
 
     /** The head follows the mouse a little, as long as the figure looks to the front. */

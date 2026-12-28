@@ -13,35 +13,35 @@ final class Helmets {
     static void list() {
         Wardrobe.hat("creeper", "Creeper hood", 6.5f, Helmets::creeper)
                 .style("Creeper", 0x62B94E, 0x0F1A0D).style("Charged", 0x62B94E, 0x5CB8FF).style("Zombie", 0x5E9E50, 0x2A9AA0).style("Skeleton", 0xC6C8CC, 0x26272B).style("Enderman", 0x1D1D24, 0xE79BFF).style("Pink", 0xF59AC0, 0x4A1030)
-                .style("Theme", 0x4ADE80, 0x0D2017).fresh();
+                .style("Theme", 0x4ADE80, 0x0D2017);
         Wardrobe.hat("shulker", "Shulker shell", 7, Helmets::shulker)
                 .style("Wild", SHELLS[0]).style("White", SHELLS[1]).style("Orange", SHELLS[2]).style("Magenta", SHELLS[3]).style("Light blue", SHELLS[4]).style("Yellow", SHELLS[5]).style("Lime", SHELLS[6]).style("Pink", SHELLS[7])
                 .style("Gray", SHELLS[8]).style("Light gray", SHELLS[9]).style("Cyan", SHELLS[10]).style("Purple", SHELLS[11]).style("Blue", SHELLS[12]).style("Brown", SHELLS[13]).style("Green", SHELLS[14]).style("Red", SHELLS[15])
-                .style("Black", SHELLS[16]).fresh();
+                .style("Black", SHELLS[16]);
         Wardrobe.hat("turtle", "Turtle helmet", 4, Helmets::turtle)
                 .style("Turtle", 0x4FA64E, 0xEDE4B4).style("Sand", 0xC99A54, 0xF7EBC6).style("Ocean", 0x2C8FBF, 0xA8EBDE).style("Mossy", 0x76803C, 0xFF8FB8).style("Lava", 0x3A3034, 0xFF7A1E).style("Gold", 0xF2B733, 0xFFF0B8)
-                .style("Snow", 0xE9F1FA, 0xA9BFDA).style("Theme", 0x4ADE80, 0xF4EFD8).fresh();
+                .style("Snow", 0xE9F1FA, 0xA9BFDA).style("Theme", 0x4ADE80, 0xF4EFD8);
         Wardrobe.hat("jester", "Jester hat", 8, Helmets::jester)
                 .style("Red and gold", 0xC62A38, 0xF3BE45).style("Purple green", 0x7B2FBE, 0x58C94A).style("Black white", 0x20212B, 0xF2F2F6).style("Blue white", 0x2B5BD0, 0xE4EAF5).style("Candy", 0xFF8CC0, 0x8FE3FF).style("Frog", 0x4ADE80, 0x1F7A45)
-                .style("Theme", 0x4ADE80, 0x262935).fresh();
+                .style("Theme", 0x4ADE80, 0x262935);
         Wardrobe.hat("miner", "Miner helmet", 4, Helmets::miner)
                 .style("Yellow", 0xF6C21C, 0x33363F).style("White", 0xF0F3F8, 0x2F6FD0).style("Red", 0xD8342E, 0xFFF1B0).style("Iron", 0xAEB7C5, 0x5CE8DC).style("Copper", 0xC9744A, 0x55A78A).style("Candle", 0x7A5230, 0xFFC45A)
-                .style("Theme", 0x4ADE80, 0x33363F).fresh();
+                .style("Theme", 0x4ADE80, 0x33363F);
         Wardrobe.hat("pumpkin", "Carved pumpkin", 9.5f, Helmets::pumpkin)
                 .style("Classic", 0xE8872B, 0xFFF08A).style("Scary", 0xC9601A, 0xFF4A1A).style("Happy", 0xF2A03A, 0xFFC52E).style("Creeper", 0x6FB04A, 0xF4FFC8).style("Frog", 0x4ADE80, 0xFFC52E).style("White", 0xEFE9DA, 0xFF9A1F)
-                .style("Soul", 0x46525F, 0x1FC4D6).fresh();
+                .style("Soul", 0x46525F, 0x1FC4D6);
         Wardrobe.hat("bucket", "Bucket", 9, Helmets::bucket)
                 .style("Iron", IRON, DEEP_IRON).style("Water", IRON, WATER).style("Lava", IRON, 0xFF8A2E).style("Milk", IRON, 0xFDFBF5).style("Powder snow", IRON, 0xDDEEFF).style("Axolotl", WATER, 0xFBC1DA).style("Fish", WATER, 0xFF7A1E)
-                .style("Frog", WATER, 0x4ADE80).fresh();
+                .style("Frog", WATER, 0x4ADE80);
         Wardrobe.hat("knight", "Knight helmet", 9, Helmets::knight)
                 .style("Iron", 0xB4BDCB, 0xC62A38).style("Gold", 0xF2B733, 0x2B5BD0).style("Diamond", 0x45D3C8, 0xF2F7FA).style("Netherite", 0x4A444E, 0xC47CFF).style("Copper", 0xC9744A, 0x55A78A).style("Dark", 0x23252F, 0xB3202E)
-                .style("Templar", 0xF6F8FC, 0xC62A38).style("Theme", 0xB4BDCB, 0x4ADE80).fresh();
+                .style("Templar", 0xF6F8FC, 0xC62A38).style("Theme", 0xB4BDCB, 0x4ADE80);
         Wardrobe.hat("tntbox", "TNT", 11, Helmets::tnt)
                 .style("TNT", 0xD8402A, 0xEDE8DC).style("Creeper", 0x5DBB4F, 0x14240F).style("Frost", 0x5FB4EC, 0xF4FBFF).style("Dark", 0x2A2C36, 0xB3202E).style("Party", 0x7B4BE0, 0xFFE27A).style("Pink", 0xFF86B8, 0xFFF6FA)
-                .style("Theme", 0x4ADE80, 0x20212B).fresh();
+                .style("Theme", 0x4ADE80, 0x20212B);
         Wardrobe.hat("dragonhead", "Dragon skull", 6.5f, Helmets::dragon)
                 .style("Ender", 0x1E1E24, 0xB02CF0).style("Red", 0x9E1F22, 0xFFA82E).style("Ice", 0x7FBCE6, 0xE8FFFF).style("Bone", 0xE2DAC6, 0xD8380F).style("Gold", 0xE8AE2E, 0xE0263A).style("Emerald", 0x1F9A5A, 0xF0B31E)
-                .style("Theme", 0x4ADE80, 0x0F1A14).fresh();
+                .style("Theme", 0x4ADE80, 0x0F1A14);
     }
 
     // ---------- samurai ----------

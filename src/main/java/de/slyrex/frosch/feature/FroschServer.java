@@ -18,10 +18,13 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 
 /** Talks to the Frosch server, which keeps the votes on players and what everybody wears. */
 public final class FroschServer {
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+    /** Where the chat key of the player comes from. */
+    private static Supplier<CompletableFuture<Optional<ProfileKeyPair>>> keys = () -> Minecraft.getInstance().getProfileKeyPairManager().prepareKeyPair();
 
     private FroschServer() {
     }
@@ -40,16 +43,20 @@ public final class FroschServer {
         return send(request(path).GET());
     }
 
+    /** Sends something in the name of the player. */
+    public static CompletableFuture<JsonObject> post(String path, JsonObject body, String kind, String what, String more) {
+        return signed(body, kind, what, more).thenCompose(b -> send(request(path).header("content-type", "application/json").POST(HttpRequest.BodyPublishers.ofString(b.toString()))));
+    }
+
     /**
-     * Sends something in the name of the player. It is signed with the player's Mojang chat key, so
+     * Adds the proof that something really comes from the player. It is signed with the player's Mojang chat key, so
      * that nobody can do it for somebody else: what is signed is "kind|uuid|what|time" and then more.
      */
-    public static CompletableFuture<JsonObject> post(String path, JsonObject body, String kind, String what, String more) {
-        return Minecraft.getInstance().getProfileKeyPairManager().prepareKeyPair().thenCompose(keys -> {
-            Optional<ProfileKeyPair> pair = keys;
+    public static CompletableFuture<JsonObject> signed(JsonObject body, String kind, String what, String more) {
+        return keys.get().thenApply(pair -> {
             if (pair.isEmpty()) throw new IllegalStateException("No Mojang chat key. This needs a Microsoft account with chat on.");
             sign(body, pair.get(), kind, what, more);
-            return send(request(path).header("content-type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body.toString())));
+            return body;
         });
     }
 

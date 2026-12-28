@@ -46,7 +46,8 @@ public enum Arcade {
 
     public static final List<Arcade> GAMES = List.of(values());
 
-    final String id, title, about;
+    public final String id, title;
+    final String about;
     final boolean game;
     final Unit unit;
     final Supplier<Game> maker;
@@ -67,7 +68,7 @@ public enum Arcade {
         this.keys = keys;
     }
 
-    ItemStack icon() {
+    public ItemStack icon() {
         if (stack == null) stack = Icons.of(item);
         return stack;
     }

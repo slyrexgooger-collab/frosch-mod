@@ -21,8 +21,8 @@ public final class ClosetSettings {
     public List<String> worn = new ArrayList<>();
     /** Places the dice leave alone, for example "BUDDY". */
     public List<String> locked = new ArrayList<>();
-    /** Places whose list was already opened, so there is nothing new to point at. */
-    public List<String> seen = new ArrayList<>();
+    /** Places whose list was already opened in this version, so there is nothing new to point at. */
+    public List<String> seenIn5 = new ArrayList<>();
     /** The figure stands in the sun and not under the moon. */
     public boolean day;
 }

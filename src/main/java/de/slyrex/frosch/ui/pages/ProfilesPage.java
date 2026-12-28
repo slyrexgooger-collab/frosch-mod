@@ -554,7 +554,7 @@ public class ProfilesPage extends Page {
             if (seen <= 0.02f) continue;
             float k = 1 - 0.14f * Math.max(0, place), x = cx + (place - 0.9f) * w * (0.36f + 0.05f * lift), y = cy - Math.max(0, place) * h * 0.05f;
             float old = Gfx.fade(seen);
-            Sample.window(Designs.PRESETS.get(designs[Math.floorMod((int) turn + i, designs.length)]).design(), x - w / 2 * k, y - h / 2 * k, x + w / 2 * k, y + h / 2 * k);
+            Sample.window(Designs.shown().get(designs[Math.floorMod((int) turn + i, designs.length)]).design(), x - w / 2 * k, y - h / 2 * k, x + w / 2 * k, y + h / 2 * k);
             Gfx.unfade(old);
         }
     }

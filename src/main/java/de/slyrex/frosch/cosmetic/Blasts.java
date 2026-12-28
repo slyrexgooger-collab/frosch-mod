@@ -11,13 +11,13 @@ final class Blasts {
     /** Puts everything from here on the list of the wardrobe. The first name is saved and sent to others: it never changes. */
     static void list() {
         Wardrobe.kill("creeper", "Walking keg", 2.7f, Blasts::keg).moment(0.36f, 30).style("Powder", 0x9A6B3C, 0xFFC93A).style("Toxic", 0x4F7A3A, 0xD6FF5A).style("Firework", 0xE8364F, 0xFFFFFF)
-                .style("Treasure", 0xF0B429, 0x8A5A2C).style("Charged", 0x3B4252, 0x7FE9FF).fresh();
+                .style("Treasure", 0xF0B429, 0x8A5A2C).style("Charged", 0x3B4252, 0x7FE9FF);
         Wardrobe.kill("warden", "Echo mole", 3.4f, Blasts::mole).moment(0.47f, 46).style("Echo", 0x2F4A58, 0x5CF2E6).style("Miner", 0x6B4A36, 0xFFD23C).style("Amethyst", 0x6A48A8, 0xD79CFF)
-                .style("Magma", 0x2A2326, 0xFF9A2E).style("Snow", 0xE6EEF5, 0x9FE0FF).fresh();
+                .style("Magma", 0x2A2326, 0xFF9A2E).style("Snow", 0xE6EEF5, 0x9FE0FF);
         Wardrobe.kill("crystal", "Crystal burst", 2.9f, Blasts::gem).moment(0.5f, 38).style("Purple", 0x9A4DFF, 0xE3C8FF).style("Blue", 0x39B8FF, 0xD2F4FF).style("Ruby", 0xFF3B57, 0xFFD0D6)
-                .style("Emerald", 0x2FD680, 0xD2FFE6).style("Rainbow", 0xFF5F9A, 0x4FA8FF).style("Theme", 0x4ADE80, 0xFFFFFF).fresh();
+                .style("Emerald", 0x2FD680, 0xD2FFE6).style("Rainbow", 0xFF5F9A, 0x4FA8FF).style("Theme", 0x4ADE80, 0xFFFFFF);
         Wardrobe.kill("wither", "Cursed idol", 3.1f, Blasts::idol).moment(0.43f, 34).style("Stone", 0x7D848E, 0x6FD8FF).style("Jungle", 0x5F7A4A, 0xB8FF6A).style("Gold", 0xE8A82A, 0x4FF0E0)
-                .style("Ember", 0x5A2A30, 0xFF9A2E).style("Frogs", 0x4FAE5F, 0xFFE07A).fresh();
+                .style("Ember", 0x5A2A30, 0xFF9A2E).style("Frogs", 0x4FAE5F, 0xFFE07A);
     }
 
     /** A ball of pixels that jumps apart, slows down and sinks a little. p goes from 0 to 1. */

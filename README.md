@@ -1,8 +1,9 @@
 # 🐸 Frosch Mod
 
-A client mod for **Minecraft Java (Fabric)**: 247 cosmetics in 1685 styles, living buddies, animated capes,
-a texture mixer, a HUD you build yourself, small games and tasks, painted skies, places, a calculator in
-your inventory and much more, all in one menu that looks the way you want.
+A client mod for **Minecraft Java (Fabric)**: a phone for calls, messages and games with your friends,
+269 cosmetics in 1836 styles, emotes, nametags, living buddies, animated capes, a texture mixer, a HUD you
+build yourself, painted skies, places, a calculator in your inventory and much more, all in one menu that
+looks the way you want.
 
 **made by Slyrex**
 
@@ -17,7 +18,28 @@ Get the `.jar` for your version from the [Releases](../../releases) page. There 
 2. Download [Fabric API](https://modrinth.com/mod/fabric-api) for the same version.
 3. Put the Frosch Mod jar and the Fabric API jar into `%appdata%\.minecraft\mods`.
 4. Start Minecraft with the Fabric profile. Press **Right Shift** or click the frog button in the
-   top left of the title screen or pause menu to open the menu.
+   top left of the title screen or pause menu to open the menu, and press **H** for your Frog-Phone.
+
+## New in 5.0
+
+- **Frog-Phone** (key **H**): a phone in your hand, with a lock screen, a home screen, notifications and
+  16 apps: Phone, Messages, FrogTime, Games, Friends, Camera, Photos, Clock, Weather, Compass, Music,
+  Buddy, Notes, Calculator, Frosch Mod and Settings. Pick the frame, the cover, the wallpaper, the icons
+  and the sounds, and sort your apps.
+- **Calls and video calls** with friends who have the mod, alone or with up to 8 people. In a video call the
+  others see your player move and talk. Turn the camera around, and they see what you see in the game.
+- **Messages**: chats and groups with photos, selfies, stickers, places, answers and reactions.
+- **Games for two**: Chess, Sea Battle, Four in a Row, Checkers, Reversi and Tic Tac Toe against friends or
+  against your buddy, and leaderboards with your friends, also for the five small games.
+- **Emotes** (key **B**): 26 emotes for you, and 7 for two: high five, handshake, hug, fist bump, rock paper
+  scissors, waltz and catch. Start one, and somebody next to you can join with B.
+- **Nametags**: 14 signs, colors, gradients, pictures and titles for your name. You can see your own name
+  above your head, make all names smaller or hide them.
+- **Your own buddy** sits everywhere where the frog was before: in the menu, on the HUD, on the phone.
+- **Enter a code**: some codes open secret things. The field is on the page *General* and in the phone.
+- **New cosmetics**: more than twenty, from pancakes on your head to an express train as a finisher.
+- **Fixed**: see-through parts of cosmetics (glass, smoke, light) could hide each other, and the kill banner
+  was too small for the Minecraft font.
 
 ## New in 4.0
 
@@ -86,9 +108,11 @@ Get the `.jar` for your version from the [Releases](../../releases) page. There 
 - Texture packs: 55 picked packs from Modrinth, a search for all others, and dragging to sort them
 - Texture mixer: pick a style for 101 things (Frosch Originals, colors, effects, crew packs or your own
   packs), with 3D previews
-- 247 cosmetics in 1685 styles (hats, faces, wings, buddies, auras, trails, finishers) and 50 animated capes, or your
+- 269 cosmetics in 1836 styles (hats, faces, wings, buddies, auras, trails, finishers) and 50 animated capes, or your
   own picture or gif as a cape. Point at one in the menu and your figure tries it on.
   **Everybody with the mod sees what you wear, your cape too.**
+- Emotes: 26 alone and 7 for two, on a wheel (B)
+- Nametags: signs, colors, pictures and titles for your name
 - Painted skies, sky colors, custom skies in the OptiFine format without OptiFine, hit color and totem
   colors
 - Item model (size and position in your hand and on the ground, or items that lie flat)
@@ -102,6 +126,7 @@ Get the `.jar` for your version from the [Releases](../../releases) page. There 
 - HUD editor with more than 50 parts: place, size, color and look of every part, and rules when it shows
 
 **Chat**
+- Frog-Phone (H): friends, calls, video calls, messages, groups, games for two, camera, music and more
 - Private messages as their own chat, second chat window, ad filter, mentions with a sound
 - Emojis: click to copy, pick them with the button next to the chat, or type `:heart:` and it is sent as ❤
 - Player check: look up a player before you trade, vote with a reason, and get warned when somebody with
@@ -208,21 +233,32 @@ an item, and the map art planner never places a block.
 
 Cosmetics are only pictures: nothing is drawn on invisible players or through walls, the auras and trails
 of others go away while they sneak, and you still see the real elytra of others. Messages and commands are
-only sent when you click or press Enter yourself.
+only sent when you click or press Enter yourself. Nametags are only seen from as far away as in the normal
+game, never through walls and never on players who sneak or are invisible.
+
+The phone uses your microphone only in a call that you started or accepted, and shows it all the time. It
+never uses a webcam.
 
 ## What the mod sends
 
-The mod talks to the Frosch server (`server/`) and to Modrinth for the texture packs.
+The mod talks to the two Frosch servers (`server/` and `server/phone/`) and to Modrinth for the texture packs.
 Whatever you send to the Frosch server is signed by your Minecraft account, so nobody can do it in
 your name. Your password or login never leaves your computer.
 
 - **Cosmetics**: your account id, the names of the things you wear and your menu color, so others can
   see them. Nothing is sent while you wear nothing. Your own cape pictures are never sent. You can
   turn it off under *Cosmetics → Options*. What was sent is deleted after 45 days without playing.
+- **Frog-Phone**: nothing before you turn it on. After that the server knows your account id, your friends
+  and groups, who of you is online, your running games and best scores. A message is deleted there as soon as
+  it was delivered, or after 30 days. Sound and video of calls are only passed on and never saved.
+  Your chats are on your PC only. You can go offline, block players, or delete everything about you in the
+  settings of the phone.
+- **Nametags and emotes**: the look of your name and the emotes you start, so others with a Frog-Phone can see
+  them. Both can be turned off.
 - **Player check**: the name you look up, and your vote if you give one. Nobody can see who voted.
 - **Modrinth**: the packs you download and the words you type into the pack search.
 
-The mod keeps your private messages, places, looks and settings on your PC only.
+The mod keeps your private messages, places, looks, notes and settings on your PC only.
 
 ## Building
 

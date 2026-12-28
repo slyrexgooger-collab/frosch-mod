@@ -11,15 +11,15 @@ final class Wonders {
     /** Called by {@link Spirits#list}. */
     static void list() {
         Wardrobe.buddy("totem", "Little totem", Wonders::totem).style("Gold", 0xF2C53A, 0x2ED06A).style("Diamond", 0x4FDDD4, 0x2A5CE8).style("Netherite", 0x51464C, 0xFF8A2A).style("Frog", 0x4ADE80, 0xFFD23E)
-                .style("Emerald", 0x2CC46A, 0xFFE27A).style("Theme", 0x4ADE80, 0xFFFFFF).fresh();
+                .style("Emerald", 0x2CC46A, 0xFFE27A).style("Theme", 0x4ADE80, 0xFFFFFF);
         Wardrobe.buddy("book", "Magic book", Wonders::book).style("Enchanting", 0x7A2E3A, 0xC8A0FF).style("Fire", 0x3A1A18, 0xFF8A2A).style("Ice", 0x4C93DB, 0xE6F6FF).style("Void", 0x241848, 0xE68CFF)
-                .style("Frog", 0x2FB765, 0xF6FFF2).style("Theme", 0x4ADE80, 0xFFFFFF).fresh();
+                .style("Frog", 0x2FB765, 0xF6FFF2).style("Theme", 0x4ADE80, 0xFFFFFF);
         Wardrobe.buddy("sword", "Living sword", Wonders::sword).style("Diamond", 0x4FE3D8, 0x1A6E74).style("Netherite", 0x574C52, 0xB07CFF).style("Gold", 0xFFD84A, 0xA8741A).style("Iron", 0xE2E6EC, 0x7A808C)
-                .style("Copper", 0xE08A5A, 0x8A4A2E).style("Stone", 0x9A9AA0, 0x55555A).style("Wood", 0xA67C48, 0x5A4024).style("Theme", 0x4ADE80, 0xFFFFFF).fresh();
-        Wardrobe.buddy("eye", "Eye of ender", Wonders::eye).style("Ender", 0x2F9A7A, 0xC45CFF).style("Blaze", 0xF2B632, 0xFF8A2A).style("Sculk", 0x123846, 0x2AD8D8).style("Ice", 0xC4E6FF, 0x4C8CE8).style("Frog", 0x4ADE80, 0xFFD23E).fresh();
-        Wardrobe.buddy("chest", "Mimic chest", Wonders::chest).style("Oak", 0xA87434, 0x5A3A18).style("Ender chest", 0x1E3A3C, 0x5CF0A8).style("Copper", 0xE08A5A, 0x9A5434).style("Gold", 0xFFD65C, 0xB87F1E).style("Gift", 0xD8343C, 0xFFE27A).fresh();
+                .style("Copper", 0xE08A5A, 0x8A4A2E).style("Stone", 0x9A9AA0, 0x55555A).style("Wood", 0xA67C48, 0x5A4024).style("Theme", 0x4ADE80, 0xFFFFFF);
+        Wardrobe.buddy("eye", "Eye of ender", Wonders::eye).style("Ender", 0x2F9A7A, 0xC45CFF).style("Blaze", 0xF2B632, 0xFF8A2A).style("Sculk", 0x123846, 0x2AD8D8).style("Ice", 0xC4E6FF, 0x4C8CE8).style("Frog", 0x4ADE80, 0xFFD23E);
+        Wardrobe.buddy("chest", "Mimic chest", Wonders::chest).style("Oak", 0xA87434, 0x5A3A18).style("Ender chest", 0x1E3A3C, 0x5CF0A8).style("Copper", 0xE08A5A, 0x9A5434).style("Gold", 0xFFD65C, 0xB87F1E).style("Gift", 0xD8343C, 0xFFE27A);
         Wardrobe.buddy("cloud", "Little cloud", Wonders::cloud).style("Sun", 0xFFFFFF, 0xFFD23E).style("Rain", 0x9DB0C6, 0x4C9CF0).style("Thunder", 0x4A5266, 0xFFF08A).style("Snow", 0xF2F8FF, 0xBFE0FF).style("Rainbow", 0xFF6A6A, 0x6AA8FF)
-                .style("Night", 0x3A4678, 0xFFF3C0).style("Cherry", 0xFFC4DC, 0xFF8FB8).fresh();
+                .style("Night", 0x3A4678, 0xFFF3C0).style("Cherry", 0xFFC4DC, 0xFF8FB8);
     }
 
     // ---------- the totem ----------

@@ -55,6 +55,21 @@ public final class BuddyView {
         Gfx.picture(null);
     }
 
+    /** It builds itself: all of its surfaces fly together one after the other. t in seconds, after 5.8 it is gone. */
+    void build(float cx, float feet, float pixel, float t) {
+        draw(cx, feet, 0, 20, 30);
+        java.util.Random rnd = new java.util.Random(9);
+        Gfx.picture(Ink.SHEET);
+        for (int i = 0, k = 0; i + 3 < print.count; i += 4) {
+            float start = rnd.nextFloat() * 2.2f, dx = (rnd.nextFloat() - 0.5f) * 160, dy = -40 - rnd.nextFloat() * 40;
+            float a = Anim.out((t - start) / 0.7f) * Anim.clamp((5.8f - t) / 0.3f);
+            for (int j = 0; j < 4; j++, k += 4) {
+                if (a > 0.01f) Gfx.corner(cx + print.at[k] * pixel + dx * (1 - a), feet + print.at[k + 1] * pixel + dy * (1 - a), print.at[k + 2], print.at[k + 3], Gfx.alpha(print.color[i + j], a));
+            }
+        }
+        Gfx.picture(null);
+    }
+
     // ---------- tiles ----------
 
     /** The picture of a buddy that stands still. */
@@ -107,7 +122,7 @@ public final class BuddyView {
     }
 
     /** Draws rows of letters as pixels: a is the first color, b the second one. */
-    private static void pixels(String[] rows, float x, float y, float px, int... colors) {
+    static void pixels(String[] rows, float x, float y, float px, int... colors) {
         for (int r = 0; r < rows.length; r++) {
             for (int c = 0; c < rows[r].length(); ) {
                 char k = rows[r].charAt(c);

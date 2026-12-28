@@ -68,7 +68,7 @@ public final class Toasts {
             Gfx.round(x, y, x + w, y + h, 9, 9, 0xF4000000 | Gfx.PANEL & 0xFFFFFF, 0xF4000000 | Gfx.WINDOW_BOTTOM & 0xFFFFFF);
             Gfx.outline(x, y, x + w, y + h, 9, Gfx.alpha(Gfx.ACCENT, 0.45f));
             Gfx.arc(x + 17, y + h / 2, 11, 1.4f, 0, 360 * (1 - age / life), Gfx.alpha(Gfx.ACCENT, 0.9f * (1 - out)));
-            if (t.icon.isEmpty()) Frog.draw(x + 11, y + h / 2 - 5, 1);
+            if (t.icon.isEmpty()) Pal.draw(x + 11, y + h / 2 - 5, 1);
             else Gfx.item(t.icon, x + 11, y + h / 2 - 6, 12);
             Gfx.bold(Gfx.clipBold(t.title, w - 42), x + 34, y + (t.text.isEmpty() ? 8 : 6), Gfx.TEXT);
             if (!t.text.isEmpty()) Gfx.small(Gfx.clipSmall(t.text, w - 42), x + 34, y + 18, Gfx.MUTED);
