@@ -4,48 +4,49 @@ import de.slyrex.frosch.FroschClient;
 import de.slyrex.frosch.FroschConfig;
 import de.slyrex.frosch.config.PhoneSettings;
 import net.minecraft.client.Minecraft;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Util;
 
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.DataLine;
-import javax.sound.sampled.Line.Info;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.Mixer;
 import javax.sound.sampled.SourceDataLine;
-import javax.sound.sampled.TargetDataLine;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
  * The sound of a call: 16,000 values a second, 4 bits each, in pieces of 80 milliseconds. The microphone
- * is only open while the player is in a call and not muted; then it is really closed.
+ * is only open while the player is in a call and not muted, or tries it out in the settings; then it is really closed.
  */
 final class Voice {
     static final int RATE = 16_000, PIECE = 1280;
-    /** The speaker gets 20 milliseconds at a time. */
+    /** Everything works on 20 milliseconds at a time. */
     private static final int STEP = 320;
     private static final AudioFormat FORMAT = new AudioFormat(RATE, 16, 1, true, false);
+    private static final String NONE = "No microphone works. Look at Privacy > Microphone in Windows.", SILENT = "No sound comes from your microphone. Pick another one in the settings.";
 
-    /** Something that gives sound. Tests bring their own, so that they never open a real microphone. */
-    interface Source {
-        /** Fills the whole array and waits until there is enough. False when it is over. */
-        boolean read(byte[] b);
+    /** Where the voices of the others go. Tests listen here, so that nothing comes out of the real speaker. */
+    interface Out extends AutoCloseable {
+        void write(byte[] b);
 
+        @Override
         void close();
     }
 
-    interface Opener {
-        Source open() throws LineUnavailableException;
+    interface OutOpener {
+        Out open() throws LineUnavailableException;
     }
 
-    /** Where the own voice comes from. */
-    static Opener microphone = Voice::openMicrophone;
+    static OutOpener speaker = Voice::openSpeaker;
 
     private static volatile Session session;
-    /** How loud the player speaks right now, 0 to 1, and how loud the others are together. */
-    static volatile float level, heard;
+    /** How loud the player speaks right now, 0 to 1. */
+    static volatile float level;
+    /** How loud the speaker was in the last moments, in decibels. */
+    private static volatile float played = -90;
     /** True while the own voice is being sent. */
     static volatile boolean speaks;
     /** Why there is no sound, "" when everything works. */
@@ -55,10 +56,14 @@ final class Voice {
     }
 
     static void start() {
-        if (session != null) return;
+        // a call is more important than trying out the microphone
+        if (session == null || session instanceof Trial) start(new Session());
+    }
+
+    private static void start(Session s) {
         problem = "";
-        Session s = session = new Session();
-        Thread out = new Thread(() -> s.play(), "Frosch-Voice-Out"), in = new Thread(() -> s.record(), "Frosch-Voice-In");
+        session = s;
+        Thread out = new Thread(s::play, "Frosch-Voice-Out"), in = new Thread(s::record, "Frosch-Voice-In");
         out.setDaemon(true);
         in.setDaemon(true);
         out.start();
@@ -67,16 +72,45 @@ final class Voice {
 
     static void stop() {
         session = null;
-        level = heard = 0;
+        level = 0;
+        played = -90;
         speaks = false;
     }
 
     /** Opens the devices again, because the player picked others. */
     static void restart() {
-        if (session == null) return;
+        Session s = session;
+        if (s == null) return;
         stop();
-        start();
+        if (!(s instanceof Trial)) start();
     }
+
+    // ---------- trying it out ----------
+
+    /** Records for some seconds and plays it back, so that the player hears what the others would hear. */
+    static void tryOut() {
+        if (session != null) return;
+        verdict = "";
+        start(new Trial());
+    }
+
+    /** The player left the settings: the microphone must not stay open. */
+    static void endTrial() {
+        if (session instanceof Trial) stop();
+    }
+
+    /** 0 = nothing is tried out, 1 = the player has to say something, 2 = they hear it. */
+    static int trial() {
+        return session instanceof Trial t ? t.wanted() ? 1 : 2 : 0;
+    }
+
+    /** Seconds until the recording is over. */
+    static int trialLeft() {
+        return session instanceof Trial t ? (t.tape.length - t.recorded + RATE - 1) / RATE : 0;
+    }
+
+    /** What came out of the last try, "" = there was none. */
+    static volatile String verdict = "";
 
     // ---------- somebody else ----------
 
@@ -129,60 +163,58 @@ final class Voice {
 
     /** How loud something feels, 0 to 1, from the average of its squares. */
     private static float loud(float power) {
-        double db = 10 * Math.log10(power + 1e-9);
-        return (float) Math.max(0, Math.min(1, (db + 55) / 45));
+        return Math.max(0, Math.min(1, (Speech.db(power) + 55) / 45));
     }
 
     // ---------- devices ----------
 
-    /** Names of all microphones, or of all speakers. */
-    static List<String> devices(boolean microphones) {
-        List<String> out = new ArrayList<>();
-        Info what = info(microphones);
-        for (Mixer.Info i : AudioSystem.getMixerInfo()) {
-            try {
-                if (AudioSystem.getMixer(i).isLineSupported(what)) out.add(i.getName());
-            } catch (RuntimeException e) {
-                // a device that does not answer
-            }
+    private static volatile List<String> microphones = List.of(), speakers = List.of();
+    private static long asked;
+
+    /** Names of all microphones, or of all speakers. The computer needs a moment for the answer, so it is asked in the background. */
+    static List<String> devices(boolean microphone) {
+        long now = System.nanoTime();
+        if (asked == 0 || now - asked > 5_000_000_000L) {
+            asked = now;
+            Util.ioPool().execute(() -> {
+                try {
+                    microphones = Mic.names().stream().map(Mic::bare).toList();
+                    List<String> out = new ArrayList<>();
+                    for (Mixer.Info i : AudioSystem.getMixerInfo()) if (AudioSystem.getMixer(i).isLineSupported(SPEAKER)) out.add(i.getName());
+                    speakers = out;
+                } catch (RuntimeException | LinkageError e) {
+                    FroschClient.LOG.warn("Frog-Phone: devices {}", e.toString());
+                }
+            });
         }
-        return out;
+        return microphone ? microphones : speakers;
     }
 
-    private static Info info(boolean microphone) {
-        return new DataLine.Info(microphone ? TargetDataLine.class : SourceDataLine.class, FORMAT);
-    }
+    private static final DataLine.Info SPEAKER = new DataLine.Info(SourceDataLine.class, FORMAT);
 
-    private static javax.sound.sampled.Line find(boolean microphone, String name) throws LineUnavailableException {
-        Info what = info(microphone);
+    private static Out openSpeaker() throws LineUnavailableException {
+        String name = FroschConfig.get().phone.speaker;
+        // the one the player picked for the phone, then the one of the game, then the one of the computer
+        if (name.isEmpty()) name = Mic.bare(Minecraft.getInstance().options.soundDevice().get());
+        SourceDataLine found = null;
         try {
-            if (!name.isEmpty()) for (Mixer.Info i : AudioSystem.getMixerInfo()) {
-                if (i.getName().equals(name) && AudioSystem.getMixer(i).isLineSupported(what)) return AudioSystem.getMixer(i).getLine(what);
-            }
-            return AudioSystem.getLine(what);
+            for (Mixer.Info i : AudioSystem.getMixerInfo())
+                if (i.getName().equals(name) && AudioSystem.getMixer(i).isLineSupported(SPEAKER)) found = (SourceDataLine) AudioSystem.getMixer(i).getLine(SPEAKER);
+            if (found == null) found = (SourceDataLine) AudioSystem.getLine(SPEAKER);
         } catch (IllegalArgumentException e) {
             throw new LineUnavailableException(e.getMessage());
         }
-    }
-
-    private static Source openMicrophone() throws LineUnavailableException {
-        TargetDataLine line = (TargetDataLine) find(true, FroschConfig.get().phone.microphone);
-        line.open(FORMAT, PIECE * 2 * 4);
+        SourceDataLine line = found;
+        line.open(FORMAT, STEP * 2 * 4);
         line.start();
-        return new Source() {
+        return new Out() {
             @Override
-            public boolean read(byte[] b) {
-                for (int n = 0; n < b.length; ) {
-                    int got = line.read(b, n, b.length - n);
-                    if (got <= 0) return false;
-                    n += got;
-                }
-                return true;
+            public void write(byte[] b) {
+                line.write(b, 0, b.length);
             }
 
             @Override
             public void close() {
-                line.stop();
                 line.close();
             }
         };
@@ -190,22 +222,51 @@ final class Voice {
 
     // ---------- the two threads of a call ----------
 
-    private static final class Session {
-        private boolean live() {
+    private static class Session {
+        /** Silence for this long means that this way to the microphone does not work. */
+        private static final long PATIENCE = 2_500_000_000L;
+        private final short[] now = new short[PIECE];
+        private final Adpcm.State state = new Adpcm.State();
+        private byte[] before;
+
+        final boolean live() {
             return session == this;
         }
 
-        void record() {
-            Source mic = null;
-            byte[] raw = new byte[PIECE * 2];
-            byte[] before = null;
-            Adpcm.State state = new Adpcm.State();
-            long open = 0;
+        /** Whether the microphone is needed right now. */
+        boolean wanted() {
+            return Calls.talks() && (!FroschConfig.get().phone.pushToTalk || Calls.keyHeld);
+        }
+
+        /** 80 milliseconds of the player. */
+        void said(short[] v, boolean voice) {
+            byte[] piece = Adpcm.encode(v, state);
+            if (voice) {
+                // the piece before, so that the start of the word is not missing
+                if (!speaks && before != null) Line.media(before);
+                Line.media(piece);
+            }
+            before = piece;
+        }
+
+        /** Adds what has to be heard. False when there is nothing more to come. */
+        boolean mix(float[] out) {
+            for (Calls.Member m : Calls.members()) m.ear.mix(out);
+            return true;
+        }
+
+        final void record() {
+            Mic.Source mic = null;
+            Mic.Slower slower = null;
+            Speech speech = new Speech();
+            short[] raw = new short[9600];
+            float[] fine = new float[9600], step = new float[STEP];
+            int way = 0, tries = 0, filled = 0, steps = 0;
+            boolean voice = false, proven = false;
+            long quiet = 0;
             try {
                 while (live()) {
-                    PhoneSettings s = FroschConfig.get().phone;
-                    boolean wanted = Calls.talks() && (!s.pushToTalk || Calls.keyHeld);
-                    if (!wanted) {
+                    if (!wanted()) {
                         // muted: the microphone is closed, not only ignored
                         if (mic != null) mic.close();
                         mic = null;
@@ -215,79 +276,145 @@ final class Voice {
                         Thread.sleep(30);
                         continue;
                     }
-                    if (mic == null) mic = microphone.open();
-                    if (!mic.read(raw)) {
+                    PhoneSettings s = FroschConfig.get().phone;
+                    if (mic == null) {
+                        List<Mic.Way> all = Mic.ways.apply(s.microphone);
+                        for (int i = 0; i < all.size() && mic == null; i++) {
+                            Mic.Way w = all.get((way + i) % all.size());
+                            try {
+                                mic = w.opener().open();
+                                way = (way + i) % all.size();
+                                FroschClient.LOG.info("Frog-Phone: microphone open ({}, {} Hz, {} channels)", w.name(), mic.rate(), mic.channels());
+                            } catch (InterruptedException e) {
+                                throw e;
+                            } catch (Exception | LinkageError e) {
+                                FroschClient.LOG.warn("Frog-Phone: microphone ({}) {}", w.name(), e.toString());
+                            }
+                        }
+                        if (mic == null) {
+                            if (live()) problem = NONE;
+                            for (int i = 0; i < 100 && live(); i++) Thread.sleep(30);
+                            continue;
+                        }
+                        if (problem.equals(NONE)) problem = "";
+                        slower = new Mic.Slower(mic.rate(), mic.channels());
+                        quiet = System.nanoTime();
+                    }
+                    int n = mic.read(raw);
+                    if (n < 0) {
+                        FroschClient.LOG.warn("Frog-Phone: the microphone is gone");
                         mic.close();
                         mic = null;
                         Thread.sleep(200);
                         continue;
                     }
-                    short[] v = new short[PIECE];
-                    float gain = Math.max(0, Math.min(300, s.microphoneLevel)) / 100f, sum = 0;
-                    for (int i = 0; i < PIECE; i++) {
-                        float x = (short) (raw[2 * i] & 255 | raw[2 * i + 1] << 8) * gain;
-                        v[i] = (short) Math.max(-32768, Math.min(32767, x));
-                        sum += v[i] / 32768f * (v[i] / 32768f);
+                    boolean sound = false;
+                    for (int i = 0; i < n && !sound; i++) sound = raw[i] != 0;
+                    if (sound) {
+                        proven = true;
+                        if (problem.equals(SILENT)) problem = "";
+                    } else if (!proven && System.nanoTime() - quiet > (tries < 2 ? PATIENCE : 12 * PATIENCE)) {
+                        // a real microphone always has a little noise: this is a dead one, so it takes the next way
+                        if (++tries > 1 && live()) problem = SILENT;
+                        mic.close();
+                        mic = null;
+                        way++;
+                        continue;
                     }
-                    float l = loud(sum / PIECE);
-                    level = l;
-                    // while the others talk, their voice must not come back through the microphone
-                    float least = s.pushToTalk ? 0 : s.gate / 100f * 0.8f + 0.22f * heard;
-                    long now = System.nanoTime();
-                    if (l >= least) open = now + 500_000_000L;
-                    byte[] piece = Adpcm.encode(v, state);
-                    if (now < open) {
-                        // the piece before, so that the start of the word is not missing
-                        if (!speaks && before != null) Line.media(before);
-                        speaks = true;
-                        Line.media(piece);
-                    } else speaks = false;
-                    before = piece;
+                    int got = slower.turn(raw, n, fine);
+                    for (int i = 0; i < got && live(); i++) {
+                        step[filled++] = fine[i];
+                        if (filled < STEP) continue;
+                        filled = 0;
+                        voice |= speech.hear(step, s.pushToTalk ? 0 : s.gate, Math.max(0, Math.min(300, s.microphoneLevel)) / 100f, played);
+                        float sum = 0;
+                        for (int j = 0; j < STEP; j++) {
+                            now[steps * STEP + j] = (short) Math.round(step[j] * 32767);
+                            sum += step[j] * step[j];
+                        }
+                        level = loud(sum / STEP) * (voice ? 1 : 0.35f);
+                        if (++steps < PIECE / STEP) continue;
+                        said(now, voice);
+                        speaks = voice;
+                        voice = false;
+                        steps = 0;
+                    }
                 }
-            } catch (LineUnavailableException | RuntimeException e) {
-                FroschClient.LOG.warn("Frog-Phone: microphone {}", e.toString());
-                if (live()) problem = "No microphone found";
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
+            } catch (RuntimeException e) {
+                FroschClient.LOG.error("Frog-Phone: microphone", e);
+                if (live()) problem = NONE;
             } finally {
                 if (mic != null) mic.close();
                 if (live()) speaks = false;
             }
         }
 
-        void play() {
-            try (SourceDataLine line = (SourceDataLine) find(false, FroschConfig.get().phone.speaker)) {
-                line.open(FORMAT, STEP * 2 * 4);
-                line.start();
-                float[] mix = new float[STEP];
-                byte[] raw = new byte[STEP * 2];
-                while (live()) {
-                    java.util.Arrays.fill(mix, 0);
-                    for (Calls.Member m : Calls.members()) m.ear.mix(mix);
-                    float volume = volume(), sum = 0;
-                    for (int i = 0; i < STEP; i++) {
-                        float v = mix[i];
-                        sum += v * v;
-                        // several loud voices together must not crack
-                        v *= volume;
-                        v = v > 0.8f ? 0.8f + 0.2f * (float) Math.tanh((v - 0.8f) * 5) : v < -0.8f ? -0.8f + 0.2f * (float) Math.tanh((v + 0.8f) * 5) : v;
-                        int x = Math.round(v * 32767);
-                        raw[2 * i] = (byte) x;
-                        raw[2 * i + 1] = (byte) (x >> 8);
+        final void play() {
+            while (live()) {
+                try (Out line = speaker.open()) {
+                    float[] mix = new float[STEP];
+                    byte[] raw = new byte[STEP * 2];
+                    while (live()) {
+                        Arrays.fill(mix, 0);
+                        if (!mix(mix)) {
+                            // the last moments are still on their way to the speaker
+                            for (int i = 0; i < 8; i++) line.write(new byte[STEP * 2]);
+                            if (live()) stop();
+                            return;
+                        }
+                        float volume = Math.max(0, Math.min(200, FroschConfig.get().phone.callVolume)) / 100f, sum = 0;
+                        for (int i = 0; i < STEP; i++) {
+                            // several loud voices together must not crack
+                            float v = Speech.soft(mix[i] * volume);
+                            sum += v * v;
+                            int x = Math.round(v * 32767);
+                            raw[2 * i] = (byte) x;
+                            raw[2 * i + 1] = (byte) (x >> 8);
+                        }
+                        if (live()) played = Math.max(Speech.db(sum / STEP), played - 2.5f);
+                        line.write(raw);
                     }
-                    heard += (loud(sum / STEP) - heard) * 0.3f;
-                    line.write(raw, 0, raw.length);
+                } catch (LineUnavailableException | RuntimeException e) {
+                    FroschClient.LOG.warn("Frog-Phone: speaker {}", e.toString());
+                    if (live()) problem = "No speaker works.";
+                    try {
+                        Thread.sleep(3000);
+                    } catch (InterruptedException stopped) {
+                        return;
+                    }
                 }
-            } catch (LineUnavailableException | RuntimeException e) {
-                FroschClient.LOG.warn("Frog-Phone: speaker {}", e.toString());
-                if (live()) problem = "No speaker found";
             }
         }
+    }
 
-        /** The volume of the game counts too, and the one for voices. */
-        private static float volume() {
-            var o = Minecraft.getInstance().options;
-            return o.getSoundSourceVolume(SoundSource.MASTER) * o.getSoundSourceVolume(SoundSource.VOICE) * Math.max(0, Math.min(200, FroschConfig.get().phone.callVolume)) / 100f;
+    /** Not a call: the player says something and hears it afterwards. Nothing of it leaves the computer. */
+    private static final class Trial extends Session {
+        private final short[] tape = new short[RATE * 4];
+        private final long began = System.nanoTime();
+        private volatile int recorded;
+        private int at;
+        private boolean heard;
+
+        @Override
+        boolean wanted() {
+            return recorded < tape.length && System.nanoTime() - began < 12_000_000_000L && !problem.equals(NONE);
+        }
+
+        @Override
+        void said(short[] v, boolean voice) {
+            heard |= voice;
+            if (voice) System.arraycopy(v, 0, tape, recorded, Math.min(v.length, tape.length - recorded));
+            recorded += v.length;
+        }
+
+        @Override
+        boolean mix(float[] out) {
+            if (wanted()) return true;
+            if (verdict.isEmpty()) verdict = heard ? "Your microphone works." : problem.isEmpty() ? "It heard nothing. Speak louder, turn it up in Windows or pick another microphone." : problem;
+            for (int i = 0; i < out.length && at < tape.length; i++) out[i] = tape[at++] / 32768f;
+            return heard && at < tape.length;
         }
     }
 }

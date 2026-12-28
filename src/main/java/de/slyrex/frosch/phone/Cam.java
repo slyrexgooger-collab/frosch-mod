@@ -14,7 +14,10 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import de.slyrex.frosch.FroschClient;
 import de.slyrex.frosch.FroschConfig;
+import de.slyrex.frosch.ui.Gfx;
 import de.slyrex.frosch.feature.Gallery;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -30,20 +33,34 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * The back camera of a video call: some times a second a small picture of what the player sees. The graphics card
- * makes it small, the rest happens in the background, so the game does not wait. No HUD, no chat and no menus are on it.
+ * The two cameras of a video call. The back one shows what the player sees. The front one shows the player the way
+ * F5 does: for that the world is drawn once more, some times a second. The graphics card makes the pictures small,
+ * the rest happens in the background, so the game does not wait. No HUD, no chat and no menus are on them.
  */
 public final class Cam {
-    private static final int[] WIDTH = {224, 320, 448}, RATE = {5, 8, 10};
-    private static final float[] QUALITY = {0.35f, 0.45f, 0.55f};
+    /** How wide the pictures of the back camera are, and how big those of the front camera, which are square. */
+    private static final int[] WIDTH = {224, 320, 448}, SIDE = {224, 304, 400}, RATE = {6, 10, 12};
+    private static final float[] QUALITY = {0.35f, 0.45f, 0.5f};
+    /** Bytes in one second. The server takes a little more, so there is always room for the voice. */
+    private static final double BUDGET = 110_000;
+    private static final boolean IRIS = FabricLoader.getInstance().isModLoaded("iris");
+    /** Sodium looks for the visible parts of the world in its own way. */
+    public static final boolean SODIUM = FabricLoader.getInstance().isModLoaded("sodium");
 
-    private static GpuTexture small;
-    private static GpuTextureView view;
+    /** The picture, and the same twice as big: the screen gets smaller in two steps, so that thin lines do not flicker. */
+    private static GpuTexture small, half;
+    private static GpuTextureView view, halfView;
     private static GpuBuffer buffer;
     private static int width, height;
     /** True while a picture is on its way out of the graphics card or being packed. */
     private static volatile boolean busy;
+    private static volatile int size;
     private static long last;
+    /** When the last own picture was ready, and when the player looked at it. */
+    private static volatile long taken, looked;
+    /** True while the world is drawn for the front camera. */
+    private static boolean front;
+    private static boolean broken;
     /** The own picture, for the small box in the corner. */
     static final Pictures.Pic MINE = Pictures.empty();
 
@@ -91,26 +108,110 @@ public final class Cam {
 
     // ---------- video ----------
 
-    /** Called when the world is drawn and nothing lies on top of it yet. */
-    public static void frame() {
-        if (wants != null) shoot(Minecraft.getInstance().gameRenderer.mainRenderTarget());
-        if (Calls.camera() != Calls.BACK || !Calls.active() || busy) return;
-        int q = Math.max(0, Math.min(2, FroschConfig.get().phone.quality));
-        long now = System.nanoTime();
-        if (now - last < 1_000_000_000L / RATE[q] || !Calls.watched() && !Phone.showsVideo()) return;
-        last = now;
-        try {
-            take(Minecraft.getInstance().gameRenderer.mainRenderTarget(), WIDTH[q], QUALITY[q]);
-        } catch (RuntimeException e) {
-            FroschClient.LOG.error("Frog-Phone: the camera does not work", e);
-            busy = false;
-            Calls.camera(Calls.NO_CAMERA);
+    /** True while the world is drawn for the front camera, and not for the player. */
+    public static boolean drawsFront() {
+        return front;
+    }
+
+    /** True when the front camera shows real pictures. Otherwise the others see the figure, the same as in older versions. */
+    static boolean films() {
+        return System.nanoTime() - taken < 2_000_000_000L;
+    }
+
+    /** The camera that is on. The app FrogTime shows the front camera without a call, and nobody else gets those pictures. */
+    private static int camera() {
+        return Calls.active() ? Calls.camera() : System.nanoTime() - looked < 300_000_000L ? Calls.FRONT : Calls.NO_CAMERA;
+    }
+
+    /** Draws what the own camera shows. */
+    static void mine(float x1, float y1, float x2, float y2, float r) {
+        looked = System.nanoTime();
+        if (camera() != Calls.BACK && !films()) Selfie.mine(x1, y1, x2, y2, r);
+        else {
+            Gfx.round(x1, y1, x2, y2, r, 0xFF1A1C22);
+            MINE.draw(x1, y1, x2, y2, r, 0xFFFFFFFF);
         }
     }
 
-    private static void take(RenderTarget screen, int w, float quality) {
+    /** Whether somebody looks at the pictures and it is time for the next one. */
+    private static boolean due() {
+        if (busy || Line.full() || Calls.active() && !Calls.watched() && !Phone.showsVideo()) return false;
+        // never more than every fifth frame, so that the game stays smooth on slow computers too
+        double wait = Math.max(1.0 / RATE[quality()], Math.max(5.0 / Math.max(10, Minecraft.getInstance().getFps()), size / BUDGET));
+        return System.nanoTime() - last >= wait * 1e9;
+    }
+
+    private static int quality() {
+        return Line.slow() ? 0 : Math.max(0, Math.min(2, FroschConfig.get().phone.quality));
+    }
+
+    /** Called before the normal picture. Draws the world for the front camera first; the normal picture goes over it. True when it did. */
+    public static boolean before(Runnable world) {
+        Minecraft mc = Minecraft.getInstance();
+        CameraType now = mc.options.getCameraType();
+        // in this view the normal picture is the right one already
+        if (broken || camera() != Calls.FRONT || now == CameraType.THIRD_PERSON_FRONT || mc.getCameraEntity() != mc.player || !due() || shaders()) return false;
+        front = true;
+        mc.gameRenderer.setRenderBlockOutline(false);
+        try {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            world.run();
+        } catch (RuntimeException e) {
+            FroschClient.LOG.error("Frog-Phone: the front camera does not work", e);
+            broken = true;
+        } finally {
+            mc.options.setCameraType(now);
+            mc.gameRenderer.setRenderBlockOutline(true);
+            front = false;
+        }
+        return true;
+    }
+
+    /** Shaders remember the last picture for their light and shadows. Another one in between would make them flicker. */
+    private static boolean shaders() {
+        if (!IRIS) return false;
+        try {
+            Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+            return (boolean) api.getMethod("isShaderPackInUse").invoke(api.getMethod("getInstance").invoke(null));
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return true;
+        }
+    }
+
+    /** Called when the world is drawn and nothing lies on top of it yet. */
+    public static void frame() {
+        Minecraft mc = Minecraft.getInstance();
+        if (wants != null && !front) shoot(mc.gameRenderer.mainRenderTarget());
+        int camera = camera();
+        if (!front && (camera == Calls.NO_CAMERA || camera == Calls.FRONT && (broken || mc.options.getCameraType() != CameraType.THIRD_PERSON_FRONT) || !due())) return;
+        last = System.nanoTime();
+        try {
+            take(mc.gameRenderer.mainRenderTarget(), camera, quality());
+        } catch (RuntimeException e) {
+            FroschClient.LOG.error("Frog-Phone: the camera does not work", e);
+            busy = false;
+            if (camera == Calls.BACK) Calls.camera(Calls.NO_CAMERA);
+            else broken = true;
+        }
+    }
+
+    private static void take(RenderTarget screen, int camera, int q) {
         if (screen.getColorTextureView() == null) return;
-        int h = Math.max(64, Math.min(w * 2, Math.round(w * screen.height / (float) screen.width))) / 4 * 4;
+        // the whole picture gets w and h, and this part of it is sent
+        int w, h, cw, ch, x = 0, y = 0;
+        if (camera == Calls.BACK) {
+            w = cw = WIDTH[q];
+            h = ch = Math.max(64, Math.min(w * 2, Math.round(w * screen.height / (float) screen.width))) / 4 * 4;
+        } else {
+            // a square around the player. They are equally big in it with every field of view
+            double part = Math.min(Math.min(1, screen.width / (double) screen.height), 0.49 / Math.tan(Math.toRadians(Minecraft.getInstance().options.fov().get()) / 2));
+            h = (int) Math.min(screen.height, Math.round(SIDE[q] / part));
+            w = Math.round(h * screen.width / (float) screen.height);
+            cw = ch = Math.max(64, (int) Math.round(h * part)) / 4 * 4;
+            x = Math.max(0, (w - cw) / 2);
+            // the eyes are in the middle of the screen: a little lower the whole body can be seen. The lowest line is number 0
+            y = Math.max(0, Math.round((h - ch) / 2f - 0.13f * ch));
+        }
         GpuDevice device = RenderSystem.getDevice();
         if (small == null || width != w || height != h) {
             free();
@@ -118,21 +219,29 @@ public final class Cam {
             height = h;
             small = device.createTexture("Frog-Phone camera", GpuTexture.USAGE_COPY_SRC | GpuTexture.USAGE_RENDER_ATTACHMENT, GpuFormat.RGBA8_UNORM, w, h, 1, 1);
             view = device.createTextureView(small);
+            half = device.createTexture("Frog-Phone camera, first step", GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_RENDER_ATTACHMENT, GpuFormat.RGBA8_UNORM, 2 * w, 2 * h, 1, 1);
+            halfView = device.createTextureView(half);
+            // the game wants room for the whole picture, even when only a part of it is copied
             buffer = device.createBuffer(() -> "Frog-Phone camera", GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, w * h * 4L);
         }
         busy = true;
         CommandEncoder encoder = device.createCommandEncoder();
-        try (RenderPass pass = encoder.createRenderPass(() -> "Frog-Phone camera", view, Optional.empty())) {
+        copy(encoder, screen.getColorTextureView(), halfView);
+        copy(encoder, halfView, view);
+        GpuBuffer from = buffer;
+        encoder.copyTextureToBuffer(small, from, 0, () -> read(from, cw, ch, QUALITY[q], camera), 0, x, y, cw, ch);
+    }
+
+    private static void copy(CommandEncoder encoder, GpuTextureView from, GpuTextureView to) {
+        try (RenderPass pass = encoder.createRenderPass(() -> "Frog-Phone camera", to, Optional.empty())) {
             pass.setPipeline(RenderPipelines.TRACY_BLIT);
-            pass.bindTexture("InSampler", screen.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            pass.bindTexture("InSampler", from, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             pass.draw(3, 1, 0, 0);
         }
-        GpuBuffer from = buffer;
-        encoder.copyTextureToBuffer(small, from, 0, () -> read(from, w, h, quality), 0);
     }
 
     /** The picture has arrived in the memory of the computer. */
-    private static void read(GpuBuffer from, int w, int h, float quality) {
+    private static void read(GpuBuffer from, int w, int h, float quality, int camera) {
         if (from.isClosed()) {
             busy = false;
             return;
@@ -149,9 +258,11 @@ public final class Cam {
                 byte[] piece = new byte[jpeg.length + 1];
                 piece[0] = Calls.PICTURE;
                 System.arraycopy(jpeg, 0, piece, 1, jpeg.length);
-                if (Calls.camera() == Calls.BACK) {
-                    if (Calls.watched()) Line.media(piece);
-                    if (Phone.showsVideo()) MINE.set(Gallery.decode(jpeg));
+                size = piece.length;
+                if (camera() == camera) {
+                    if (Calls.active() && Calls.watched()) Line.media(piece);
+                    if (!Calls.active() || Phone.showsVideo()) MINE.set(Gallery.decode(jpeg));
+                    taken = System.nanoTime();
                 }
             } catch (IOException | RuntimeException e) {
                 FroschClient.LOG.debug("Frog-Phone: camera {}", e.toString());
@@ -192,6 +303,8 @@ public final class Cam {
         if (small == null) return;
         view.close();
         small.close();
+        halfView.close();
+        half.close();
         buffer.close();
         small = null;
     }

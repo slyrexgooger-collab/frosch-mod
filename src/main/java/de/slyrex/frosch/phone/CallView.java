@@ -18,6 +18,8 @@ final class CallView extends App {
     /** Whether the phone lies, null = it lies while a friend shows what they see. */
     private Boolean wide;
     private long moved;
+    /** When the call came to the hand of the player. */
+    private long talked;
 
     @Override
     boolean wide() {
@@ -47,7 +49,8 @@ final class CallView extends App {
             PhoneScreen.hideCall();
             return;
         }
-        if (Ui.moved()) moved = Anim.now();
+        // while the player walks, the mouse turns their head
+        if (Ui.moved() && !PhoneScreen.walks()) moved = Anim.now();
         if (adding) add();
         else if (voices) voices();
         else if (Calls.video) video();
@@ -65,6 +68,11 @@ final class CallView extends App {
             return true;
         }
         return false;
+    }
+
+    /** True while the player picks friends or volumes, so that they do not walk away from it by accident. */
+    boolean busy() {
+        return adding || voices;
     }
 
     // ---------- somebody rings ----------
@@ -210,15 +218,12 @@ final class CallView extends App {
         if (Calls.camera() != Calls.NO_CAMERA) {
             float mw = lies ? 58 : 40, mh = lies ? 36 : 58, mx = b - mw - 7, my = bottom - mh - 12 - 34 * show;
             Gfx.shadow(mx, my + 1, mx + mw, my + mh + 1, 7, 6, 0x90000000);
-            if (Calls.camera() == Calls.FRONT) Selfie.mine(mx, my, mx + mw, my + mh, 7);
-            else {
-                Gfx.round(mx, my, mx + mw, my + mh, 7, 0xFF1A1C22);
-                Cam.MINE.draw(mx, my, mx + mw, my + mh, 7, 0xFFFFFFFF);
-            }
+            Cam.mine(mx, my, mx + mw, my + mh, 7);
             Gfx.outline(mx, my, mx + mw, my + mh, 7, Voice.speaks ? 0xC030D158 : 0x40FFFFFF);
             Ui.tip(mx, my, mx + mw, my + mh, "Click to turn the camera");
             Ui.hit(mx, my, mx + mw, my + mh, this::flip);
         }
+        hint(bottom - 21);
         if (show < 0.02f) return;
         float old = Gfx.fade(show);
         Gfx.round(a, top, b, top + 46, 14, 0, 0x90000000, 0x00000000);
@@ -242,18 +247,32 @@ final class CallView extends App {
         Gfx.unfade(old);
     }
 
+    /** Says in the first seconds how the buttons come back, or that the player can just walk. */
+    private void hint(float cy) {
+        boolean walks = PhoneScreen.walks();
+        if (!Calls.connected()) talked = Anim.now();
+        float age = walks ? PhoneScreen.walkedFor() : (Anim.now() - talked) / 1e9f - 0.6f, k = Anim.clamp(Math.min(age * 4, (6 - age) * 2));
+        if (k <= 0 || !Calls.connected()) return;
+        String key = Phone.key.getTranslatedKeyMessage().getString().toUpperCase(java.util.Locale.ROOT), s = walks ? key + " = back to the buttons" : "Just walk, the call goes on";
+        float y = walks ? cy + 6 : cy - 26, size = walks ? 8 : 6, half = Gfx.measure(false, size, s) / 2 + 6, old = Gfx.fade(k);
+        Gfx.pill(cx() - half, y - size, cx() + half, y + size, 0xB0101216);
+        Gfx.centered(false, size, s, cx(), y - size / 2, 0xFFFFFFFF);
+        Gfx.unfade(old);
+    }
+
     private void flip() {
         Calls.camera(Calls.camera() == Calls.FRONT ? Calls.BACK : Calls.FRONT);
     }
 
     /** One person of a video call: what their camera shows, or their face when it is off. */
     static void tile(Calls.Member m, float a, float top, float b, float bottom, float r, boolean name) {
-        boolean film = m.there() && m.camera == Calls.BACK && m.film.ready();
-        if (m.there() && m.camera == Calls.FRONT && m.selfie.ready()) m.selfie.draw(m.id, a, top, b, bottom, r, Math.min(1, m.ear.level));
+        boolean film = m.there() && m.films();
+        if (!film && m.there() && m.camera == Calls.FRONT && m.selfie.ready()) m.selfie.draw(m.id, a, top, b, bottom, r, Math.min(1, m.ear.level));
         else {
             int c = People.color(m.id);
             Gfx.round(a, top, b, bottom, r, r, Gfx.lerpColor(c, 0xFF000000, 0.6f), Gfx.lerpColor(c, 0xFF000000, 0.86f));
-            if (film || m.there() && m.camera == Calls.BACK) m.film.draw(a, top, b, bottom, r, 0xFFFFFFFF);
+            // the picture gets ready while it is drawn the first time
+            if (m.there() && m.camera != Calls.NO_CAMERA) m.film.draw(a, top, b, bottom, r, 0xFFFFFFFF);
             if (!film) {
                 float size = Math.min(b - a, bottom - top) * 0.2f;
                 float old = Gfx.fade(m.there() ? 1 : 0.55f + 0.2f * (float) Math.sin(Anim.time() * 4));
