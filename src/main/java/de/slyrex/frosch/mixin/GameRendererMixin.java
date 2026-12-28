@@ -5,6 +5,7 @@ import de.slyrex.frosch.FroschConfig;
 import de.slyrex.frosch.feature.Moments;
 import de.slyrex.frosch.feature.Warnings;
 import de.slyrex.frosch.feature.Zoom;
+import de.slyrex.frosch.phone.Cam;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.world.item.ItemStack;
@@ -25,9 +26,9 @@ public abstract class GameRendererMixin {
         if (!FroschConfig.get().totemAnimation) ci.cancel();
     }
 
-    /** world is false for the hand, which keeps its size. */
+    /** world is false for the hand, which keeps its size. The front camera of the phone does not zoom. */
     @ModifyReturnValue(method = "getFov", at = @At("RETURN"))
     private float frosch$zoom(float fov, Camera camera, float partialTick, boolean world) {
-        return world ? Zoom.fov(fov) : fov;
+        return world && !Cam.drawsFront() ? Zoom.fov(fov) : fov;
     }
 }

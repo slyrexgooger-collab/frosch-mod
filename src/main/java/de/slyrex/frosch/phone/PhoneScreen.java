@@ -38,6 +38,10 @@ public final class PhoneScreen extends OwnScreen {
     /** The phone that was just put away and still slides down. */
     private static PhoneScreen leaving;
     private static long leftAt;
+    /** The phone with a video call that stays on the screen, smaller, while the player walks around. */
+    private static PhoneScreen walker;
+    /** How big it is then, standing and lying. */
+    private static final float WALK_TALL = 0.64f, WALK_WIDE = 0.44f;
 
     /** The sheet from below with a few choices. */
     private static String sheetTitle = "";
@@ -45,6 +49,9 @@ public final class PhoneScreen extends OwnScreen {
 
     private final BuddyView buddy = new BuddyView();
     private final long opened = Anim.now();
+    /** True if the player had it on the screen while walking, and when they began to walk with it, 0 = not at all. */
+    private final boolean walked = walker != null;
+    private long walks;
     /** The glass in units of the phone. */
     private float x1, y1, x2, y2;
     /** 0 = stands, 1 = lies. */
@@ -54,7 +61,7 @@ public final class PhoneScreen extends OwnScreen {
 
     private PhoneScreen() {
         super("Frog-Phone");
-        leaving = null;
+        leaving = walker = null;
         if (System.currentTimeMillis() - pocketed > LOCKS && !Calls.active()) lock();
         drawer = NONE;
         sheet = null;
@@ -147,7 +154,17 @@ public final class PhoneScreen extends OwnScreen {
     }
 
     static boolean showsCall() {
-        return now() != null && callOpen;
+        return callOpen && (now() != null || walks());
+    }
+
+    /** True while the call stays on the screen and the player walks around. In other screens the small picture on the HUD takes over. */
+    static boolean walks() {
+        return walker != null && Minecraft.getInstance().screen == null;
+    }
+
+    /** Seconds since the player walks around with it. */
+    static float walkedFor() {
+        return walks() ? (Anim.now() - walker.walks) / 1e9f : 99;
     }
 
     // ---------- frame ----------
@@ -179,25 +196,48 @@ public final class PhoneScreen extends OwnScreen {
         return Style.tint();
     }
 
-    /** HUD hook: slides away what was just put into the pocket. */
+    /** HUD hook: the call while the player walks around, and what was just put into the pocket. */
     static void after(GuiGraphics graphics) {
-        if (leaving == null) return;
-        if (!FroschConfig.get().uiAnimations || Anim.now() - leftAt > 3.2e8f) {
-            leaving = null;
-            return;
+        if (walker != null && !(callOpen && Calls.active())) {
+            leaving = walker;
+            leftAt = Anim.now();
+            walker = null;
         }
+        if (leaving != null && (!FroschConfig.get().uiAnimations || Anim.now() - leftAt > 3.2e8f)) leaving = null;
+        PhoneScreen p = walker != null ? walker : leaving;
+        if (p == null) return;
+        // it is not the open screen, so nobody tells it when the window gets another size
+        p.width = graphics.guiWidth();
+        p.height = graphics.guiHeight();
         boolean only = Ui.onlyPicture(true);
-        leaving.draw(graphics);
+        p.draw(graphics);
         Ui.onlyPicture(only);
+    }
+
+    /** 0 = in the hand of the player, 1 = small, because they walk around. */
+    private float walk() {
+        if (!walked && walks == 0) return 0;
+        float t = FroschConfig.get().uiAnimations ? Anim.inOut(Math.min(1, (Anim.now() - (walks == 0 ? opened : walks)) / 2.2e8f)) : 1;
+        return walks == 0 ? 1 - t : t;
+    }
+
+    /** Whether this key moves the player. Then they do not want to click, but to go on playing. */
+    private boolean moves(KeyEvent e) {
+        var o = minecraft.options;
+        for (var k : List.of(o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump, o.keyShift, o.keySprint)) if (k.matches(e)) return true;
+        return false;
     }
 
     @Override
     public void removed() {
         super.removed();
         Calls.heldInPhone = false;
+        Voice.endTrial();
         pocketed = System.currentTimeMillis();
-        leaving = this;
-        leftAt = Anim.now();
+        if (walker != this) {
+            leaving = this;
+            leftAt = Anim.now();
+        }
         if (place == APP) Apps.get(app).closed();
         Store.write(false);
         FroschConfig.save();
@@ -212,10 +252,12 @@ public final class PhoneScreen extends OwnScreen {
         float tu = tallUnit(width, height), wu = wideUnit(width, height);
         float ow = Anim.lerp((TALL_W + 2 * EDGE) * tu, (WIDE_W + 2 * EDGE) * wu, turn) / unit, oh = Anim.lerp((TALL_H + 2 * EDGE) * tu, (WIDE_H + 2 * EDGE) * wu, turn) / unit;
         // it comes up from the pocket
-        float up = leaving == this ? 1 - ease(Math.min(1, (Anim.now() - leftAt) / 3.2e8f)) : FroschConfig.get().uiAnimations ? Anim.back(Math.min(1, (Anim.now() - opened) / 4e8f)) : 1;
+        float walk = walk(), up = leaving == this ? 1 - ease(Math.min(1, (Anim.now() - leftAt) / 3.2e8f)) : FroschConfig.get().uiAnimations && !walked && walk == 0 ? Anim.back(Math.min(1, (Anim.now() - opened) / 4e8f)) : 1;
         float room = Math.max(8, (vw - ow) * 0.03f), left = s.side == 1 ? (vw - ow) / 2 : s.side == 2 ? room : vw - ow - room;
         // a photo shows what is in the middle, and the player on a selfie stands there
         left = Anim.lerp(left, (vw - ow) / 2, Anim.to("phoneMiddle", front("camera") ? 1 : 0, 11));
+        // nothing may be in the middle while the player walks
+        if (s.side == 1) left = Anim.lerp(left, vw - ow - room, walk);
         float top = (vh - oh) / 2 + (1 - up) * (vh / 2f + oh / 2 + 30);
         x1 = left + EDGE;
         y1 = top + EDGE;
@@ -227,14 +269,15 @@ public final class PhoneScreen extends OwnScreen {
         boolean clear = now != null && now.clear() && openApp > 0.98f && openCall < 0.02f && still;
 
         Gfx.push();
+        if (walk > 0) Gfx.zoom(Anim.lerp(1, wide ? WALK_WIDE : WALK_TALL, walk), s.side == 2 ? left : left + ow, top + oh);
         // a small swing while it turns
         if (!still) Gfx.turn((wide ? 1 : -1) * 6 * (float) Math.sin(Math.PI * turn), (x1 + x2) / 2, (y1 + y2) / 2);
-        Case.back(s, left, top, left + ow, top + oh, buddy);
+        Case.back(s, left, top, left + ow, top + oh, clear, buddy);
         if (!clear) Gfx.round(x1 - 1, y1 - 1, x2 + 1, y2 + 1, ROUND, 0xFF000000);
         if (still) {
             Kit.x1 = x1;
             Kit.x2 = x2;
-            boolean only = Ui.onlyPicture();
+            boolean only = Ui.onlyPicture(Ui.onlyPicture() || walk > 0.02f);
             Ui.clip(x1, y1, x2, y2);
             content(now, openApp, openCall);
             Ui.unclip();
@@ -296,7 +339,8 @@ public final class PhoneScreen extends OwnScreen {
         boolean light = drawer == NONE && !(callOpen && openCall > 0.5f) && place == APP && openApp > 0.6f && !last.dark();
         status(light ? 0xFF000000 : 0xFFFFFFFF);
         line(light ? 0xFF000000 : 0xFFFFFFFF);
-        PhoneHud.inPhone(x1, y1, x2);
+        // while the player walks, the news come at the top of the screen
+        if (walks == 0) PhoneHud.inPhone(x1, y1, x2);
     }
 
     /** The app grows out of its icon. */
@@ -418,7 +462,7 @@ public final class PhoneScreen extends OwnScreen {
                 click = () -> app("music");
             }
         }
-        boolean camera = Calls.active() && Calls.camera() != Calls.NO_CAMERA, mic = Calls.active() && Calls.mic();
+        boolean camera = Calls.active() && Calls.camera() != Calls.NO_CAMERA, mic = Calls.active() && Calls.mic() || Voice.trial() == 1;
         float tw = icon == null ? 0 : Math.min(38, Gfx.measure(true, 5.5f, text)), want = icon == null ? 36 : 36 + 13 + tw;
         float w = Anim.spring("island", want) / 2, h = 11;
         Gfx.pill(cx - w, y, cx + w, y + h, 0xFF000000);
@@ -541,7 +585,16 @@ public final class PhoneScreen extends OwnScreen {
             return true;
         }
         if (Calls.active() && Calls.talkKey.matches(e)) return Calls.heldInPhone = true;
-        if (callOpen) return CALL.key(e);
+        if (callOpen) {
+            if (CALL.key(e)) return true;
+            if (!Calls.active() || CALL.busy() || !moves(e)) return false;
+            if (Calls.video) {
+                walks = Anim.now();
+                walker = this;
+            }
+            onClose();
+            return true;
+        }
         if (drawer != NONE || sheet != null) return false;
         if (place == APP) return Apps.get(app).key(e);
         if (place == LOCK && (e.key() == InputConstants.KEY_SPACE || e.key() == InputConstants.KEY_RETURN)) {

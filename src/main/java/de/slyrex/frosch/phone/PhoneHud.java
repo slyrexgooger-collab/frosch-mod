@@ -43,11 +43,12 @@ public final class PhoneHud {
     // ---------- for the part of the HUD ----------
 
     public static boolean calls() {
-        return Calls.active();
+        // not twice: the phone itself may show it
+        return Calls.active() && !PhoneScreen.showsCall();
     }
 
     public static boolean mic() {
-        return Calls.mic();
+        return Calls.mic() && Voice.problem.isEmpty();
     }
 
     public static String who() {
@@ -60,7 +61,7 @@ public final class PhoneHud {
 
     /** True if somebody shows something and the player wants to see it while playing. */
     public static boolean shows() {
-        if (!Calls.active() || !Calls.video || !FroschConfig.get().phone.callPicture) return false;
+        if (!calls() || !Calls.video || !FroschConfig.get().phone.callPicture) return false;
         for (Calls.Member m : Calls.members()) if (m.there() && m.camera != Calls.NO_CAMERA) return true;
         return false;
     }
