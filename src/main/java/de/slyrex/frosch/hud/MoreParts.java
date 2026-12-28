@@ -129,8 +129,9 @@ final class MoreParts {
         all.add(new GearParts.Backpack());
         all.add(new GearParts.Cooldowns());
         all.add(new GearParts.Swing());
-        all.add(new GearParts.PixelFrog());
+        all.add(new GearParts.SmallBuddy());
         all.add(new BuddyPart());
+        all.add(new CallPart());
         return all;
     }
 

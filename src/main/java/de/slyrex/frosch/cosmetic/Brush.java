@@ -592,6 +592,20 @@ public final class Brush {
         return this;
     }
 
+    /** A flat rectangle that stands upright and looks to +z, from its lower left corner. */
+    public Brush rect(float x, float y, float z, float w, float h, int color) {
+        int c = tint(color);
+        if (c >>> 24 < 3) return this;
+        directions();
+        for (int k = 0; k < 4; k++) {
+            float a = k == 1 || k == 2 ? x + w : x, b = k < 2 ? y + h : y;
+            point(k, ox + a * xx + b * yx + z * zx, oy + a * xy + b * yy + z * zy, oz + a * xz + b * yz + z * zz);
+        }
+        look(0, 0, 1);
+        side(into(c >>> 24), 0, 1, 2, 3, w, h, Math.abs(Math.round(x * 7 + y * 13)), c);
+        return this;
+    }
+
     /** A picture that stands upright with its middle at 0, 0, seen from both sides. */
     public Brush pic(Pic s, float w, float h, int color) {
         return pic(s, -w / 2, -h / 2, w, h, 0, color);

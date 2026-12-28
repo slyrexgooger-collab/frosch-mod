@@ -38,7 +38,7 @@ public final class Sample {
             Gfx.round(l + 2 * px, top + 2 * px, l + 12 * px, b - 2 * px, 3 * px, Gfx.WELL);
             for (int i = 0; i < 4; i++) {
                 float y = top + (5 + i * 9) * px;
-                if (i != 1 || t.mascot >= Mascot.NAMES.length - 1) Gfx.round(l + 5 * px, y, l + 9 * px, y + 4 * px, 2 * px, i == 1 ? Gfx.ACCENT : Gfx.MUTED);
+                if (i != 1 || t.mascot == Mascot.NONE) Gfx.round(l + 5 * px, y, l + 9 * px, y + 4 * px, 2 * px, i == 1 ? Gfx.ACCENT : Gfx.MUTED);
             }
         }
         for (int i = 0; i < 4 && tabs; i++) {

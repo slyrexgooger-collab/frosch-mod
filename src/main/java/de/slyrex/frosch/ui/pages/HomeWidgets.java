@@ -13,13 +13,13 @@ import de.slyrex.frosch.feature.PrivateChats.Conversation;
 import de.slyrex.frosch.feature.Session;
 import de.slyrex.frosch.feature.Timers;
 import de.slyrex.frosch.ui.Anim;
-import de.slyrex.frosch.ui.Frog;
 import de.slyrex.frosch.ui.FroschScreen;
 import de.slyrex.frosch.ui.Gfx;
 import de.slyrex.frosch.ui.Heads;
 import de.slyrex.frosch.ui.Icon;
 import de.slyrex.frosch.ui.Model3D;
 import de.slyrex.frosch.ui.Module;
+import de.slyrex.frosch.ui.Pal;
 import de.slyrex.frosch.ui.Previews;
 import de.slyrex.frosch.ui.Ui;
 import net.minecraft.client.Minecraft;
@@ -59,7 +59,12 @@ final class HomeWidgets {
             "Timers keep running while the game is closed.",
             "The texture mixer takes single items out of different packs.",
             "Everybody with the mod sees your cape and your cosmetics.",
-            "Click on a private message in the second chat to answer it."};
+            "Click on a private message in the second chat to answer it.",
+            "Press H, and your Frog-Phone comes out of your pocket.",
+            "Hold B for the emotes, or tap it and take your time.",
+            "A friend next to you waits for a high five? Press B.",
+            "You can see your own name on the page Nametags, and give it a sign.",
+            "Somebody told you a code? Enter it on the page General."};
 
     private record Worn(Thing thing, int style) {
     }
@@ -464,7 +469,7 @@ final class HomeWidgets {
         Ui.card(x1, y1, x2, y2);
         int n = Math.floorMod(LocalDateTime.now().getDayOfYear() + FroschConfig.get().home.tips, TIPS.length);
         float in = Anim.out(Anim.fresh("homeTip", n, 0.5f));
-        Frog.draw(x1 + PAD, (y1 + y2) / 2f - 10 - 5 * (float) Math.sin(in * Math.PI), 2);
+        Pal.draw(x1 + PAD, (y1 + y2) / 2f - 10 - 5 * (float) Math.sin(in * Math.PI), 2);
         float old = Gfx.fade(in);
         words("Tip of the day", TIPS[n], TIP, x1 + PAD + 33, y1, x2, y2);
         Gfx.unfade(old);

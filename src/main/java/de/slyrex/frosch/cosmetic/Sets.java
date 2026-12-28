@@ -111,30 +111,32 @@ public final class Sets {
         set("frogking", "Frog king", 0x6BE58B, 0x1E8C4E, Way.HOP, new Piece[]{pic(FROG, 0x7CF29B), art(CROWN, 0xFFD34D, 0xD9962A)}, "frogking", "", "backpack", "frog", "frogs", "lilies frogs", "frogs stomp");
         set("samurai", "Samurai", 0xFF6A5C, 0x8E1B24, Way.ORBIT, new Piece[]{art(BLADE, 0xF2F5FA, 0x5A1A20, 0xFFC94D), pic(PETAL, 0xFFB7CF)}, "samurai ronin", "oni ninja warpaint", "katanas", "sword fox", "swords", "leaves", "slash blades");
         set("ender", "Ender", 0xD58CFF, 0x4B1E78, Way.RISE, new Piece[]{art(EYE, 0x2E8F7D, 0xC6FFE0), art(SQUARE, 0xC26BFF)}, "void dragonhead", "ender", "ender", "eye", "portal crystals", "portal void", "crystal portal");
-        set("inferno", "Inferno", 0xFFB13B, 0xB3260E, Way.RISE, new Piece[]{art(FLAME, 0xFF6A1F, 0xFFD35C), art(SQUARE, 0xFF9A2E)}, "fire horns", "flames laser", "phoenix", "blaze flame", "inferno", "fire", "meteor");
+        set("inferno", "Inferno", 0xFFB13B, 0xB3260E, Way.RISE, new Piece[]{art(FLAME, 0xFF6A1F, 0xFFD35C), art(SQUARE, 0xFF9A2E)}, "fire horns", "flames laser", "phoenix", "blaze flame strider", "inferno", "fire", "meteor");
         set("soul", "Lost souls", 0x7CF5FF, 0x14617A, Way.RISE, new Piece[]{art(FLAME, 0x2BC4DE, 0xC9FCFF), art(SQUARE, 0x57E3F2)}, "soulfire", "skull", "bones", "ghost", "soulfire ghosts", "ghost", "dust reaper");
         set("ice", "Ice age", 0xCFF3FF, 0x4AA3D8, Way.FALL, new Piece[]{pic(FLAKE, 0xDDF7FF)}, "ice beanie", "", "ice", "penguin warden crystal", "winter aurora", "ice", "ice");
         set("heaven", "Heaven", 0xFFF3C4, 0xE0B24A, Way.FALL, new Piece[]{pic(FEATHER, 0xFFFFFF), pic(GLINT, 0xFFE48A)}, "halo laurel", "", "angel", "cloud ghast", "beacon totem", "rainbow", "angel");
         set("space", "Space", 0xB8C4FF, 0x3A2F8F, Way.ORBIT, new Piece[]{art(PLANET, 0xFFB45C, 0xFFE3B0), pic(STAR, 0xFFF0A0)}, "space ufo", "visor", "galaxy jetpack", "ufo saturn star", "planets blackhole rings", "stardust", "ufo blackhole meteor");
         set("pirate", "Pirate", 0xFFD35C, 0x5B3A1E, Way.HOP, new Piece[]{pic(COIN, 0xFFD34D), pic(SKULL, 0xF4F1E6)}, "pirate", "patch beard", "tentacles", "parrot chest octopus", "money", "coins", "kraken shark creeper");
-        set("party", "Party", 0xFF7AC8, 0x4C7DFF, Way.FALL, new Piece[]{art(SQUARE, 0xFF5C8A), art(SQUARE, 0xFFD34D), art(SQUARE, 0x4DD7FF), art(SQUARE, 0x7CF29B)}, "party cake propeller", "clown glasses3d gum", "balloons", "balloon", "disco bubbles", "rainbow", "confetti jackpot firework");
+        set("party", "Party", 0xFF7AC8, 0x4C7DFF, Way.FALL, new Piece[]{art(SQUARE, 0xFF5C8A), art(SQUARE, 0xFFD34D), art(SQUARE, 0x4DD7FF), art(SQUARE, 0x7CF29B)}, "party cake propeller pancakes", "clown glasses3d gum lollipop", "balloons", "balloon", "disco bubbles", "rainbow paint", "confetti jackpot firework bowling");
         set("christmas", "Christmas", 0xFF6B6B, 0x1F8A45, Way.FALL, new Piece[]{art(GIFT, 0xE23B3B, 0xFFE08A), pic(FLAKE, 0xFFFFFF)}, "santa antlers", "beard", "", "snowman penguin", "winter", "ice", "ice tree");
         set("cyber", "Cyber", 0x5CF7FF, 0xD13BFF, Way.RISE, new Piece[]{pic(ONE, 0x5CF7FF), pic(ZERO, 0xFF6BE8)}, "headphones", "visor vr screen laser", "neon mecha", "robot golem", "matrix redstone", "redstone", "lightning");
-        set("sakura", "Cherry blossom", 0xFFC4DC, 0xE0699B, Way.FALL, new Piece[]{pic(PETAL, 0xFFB7D2), art(FLOWER, 0xFFD3E4, 0xE86A9C)}, "flowers", "kitsune", "butterfly fairy", "fox rabbit", "sakura butterflies", "flowers", "tree");
-        set("ocean", "Ocean", 0x8CE4FF, 0x1D6FB8, Way.RISE, new Piece[]{pic(BUBBLE, 0xC6F2FF)}, "turtle bucket", "diver", "shell tentacles", "turtle whale jellyfish octopus axolotl", "koi bubbles", "bubbles", "shark trident kraken");
+        set("sakura", "Cherry blossom", 0xFFC4DC, 0xE0699B, Way.FALL, new Piece[]{pic(PETAL, 0xFFB7D2), art(FLOWER, 0xFFD3E4, 0xE86A9C)}, "flowers", "kitsune", "butterfly fairy", "fox rabbit", "sakura butterflies", "flowers lanterns", "tree");
+        set("ocean", "Ocean", 0x8CE4FF, 0x1D6FB8, Way.RISE, new Piece[]{pic(BUBBLE, 0xC6F2FF)}, "turtle bucket lighthouse", "diver", "shell tentacles fishtank", "turtle whale jellyfish octopus axolotl", "koi bubbles", "bubbles", "shark trident kraken");
         set("storm", "Storm", 0xFFF07A, 0x4A5E9E, Way.ORBIT, new Piece[]{pic(BOLT, 0xFFF07A)}, "storm", "", "storm", "cloud ghast", "thunder", "lightning", "lightning tornado trident");
         set("royal", "Royal", 0xFFE08A, 0x9C2F6E, Way.ORBIT, new Piece[]{art(CROWN, 0xFFD34D, 0xD9962A), pic(DIAMOND, 0x7DF0F5)}, "royal gold diamond", "gentleman", "", "crystal cat", "money beacon", "coins", "jackpot");
-        set("grave", "Graveyard", 0xB9F08C, 0x3B4A3C, Way.RISE, new Piece[]{pic(SKULL, 0xE8F2DC), art(SQUARE, 0x8FD36A)}, "pumpkin", "plague skull", "raven bones", "bat ghost", "ghosts", "ghost", "grave reaper wither");
+        set("grave", "Graveyard", 0xB9F08C, 0x3B4A3C, Way.RISE, new Piece[]{pic(SKULL, 0xE8F2DC), art(SQUARE, 0x8FD36A)}, "pumpkin", "plague skull fangs", "raven bones", "bat ghost", "ghosts", "ghost", "grave reaper wither");
         set("music", "Music", 0xFF8AE0, 0x5C5CFF, Way.RISE, new Piece[]{pic(NOTE, 0xFF8AE0), pic(NOTES, 0x7CD7FF)}, "headphones", "shades", "neon", "duck", "music disco", "music", "gg confetti");
-        set("miner", "Miner", 0x7DF0F5, 0x5E6470, Way.HOP, new Piece[]{pic(DIAMOND, 0x7DF0F5), pic(EMERALD, 0x4DEB8B), pic(INGOT, 0xFFD34D)}, "miner", "beard", "amethyst", "enderman golem armadillo", "crystals", "rails blocks", "anvil tnt crystal");
-        set("farm", "Farm", 0xFFE07A, 0x6FA33B, Way.HOP, new Piece[]{art(FLOWER, 0xFFF3C4, 0xFFB52E), pic(LEAF, 0x8FD94F)}, "cowboy sombrero nest", "bandana", "leaves", "pig sheep chicken bee villager sniffer", "butterflies fireflies", "flowers leaves", "tornado");
-        set("wizard", "Wizard", 0xC9A2FF, 0x4A2E9E, Way.ORBIT, new Piece[]{pic(GLINT, 0xFFE48A), art(SQUARE, 0xB483FF)}, "wizard tophat", "round", "fairy raven", "book allay cat", "magic enchant clock", "stardust", "dust portal");
+        set("miner", "Miner", 0x7DF0F5, 0x5E6470, Way.HOP, new Piece[]{pic(DIAMOND, 0x7DF0F5), pic(EMERALD, 0x4DEB8B), pic(INGOT, 0xFFD34D)}, "miner goggles", "beard", "amethyst", "enderman golem armadillo", "crystals train", "rails blocks", "anvil tnt crystal train");
+        set("farm", "Farm", 0xFFE07A, 0x6FA33B, Way.HOP, new Piece[]{art(FLOWER, 0xFFF3C4, 0xFFB52E), pic(LEAF, 0x8FD94F)}, "cowboy sombrero nest beehive", "bandana", "leaves", "pig sheep chicken bee villager sniffer mooshroom goat", "butterflies fireflies", "flowers leaves", "tornado chicken");
+        set("wizard", "Wizard", 0xC9A2FF, 0x4A2E9E, Way.ORBIT, new Piece[]{pic(GLINT, 0xFFE48A), art(SQUARE, 0xB483FF)}, "wizard tophat", "round", "fairy raven", "book allay cat", "magic enchant clock cards", "stardust", "dust portal");
         set("boom", "Boom", 0x8CF08A, 0x2F7A33, Way.HOP, new Piece[]{art(CREEPER, 0x5FD45C, 0x14301A)}, "creeper tntbox", "creeper", "", "creeper slime", "slimes redstone", "redstone slime", "tnt creeper");
         set("dragon", "Dragon", 0xFF9A5C, 0x5E1030, Way.ORBIT, new Piece[]{art(FLAME, 0xB32DE0, 0xFFB8F5)}, "dragonhead horns", "flames", "dragon swamp ender", "dragon wither", "dragon", "fire", "dragon");
         set("deepdark", "Deep dark", 0x4DF0E0, 0x0B3A46, Way.RISE, new Piece[]{art(BLOCK, 0x4DF0E0, 0x0F5C68), art(SQUARE, 0x2BC9C4)}, "void", "", "ender", "enderman bat warden", "sculk", "sculk", "warden");
-        set("knight", "Knight", 0xE4ECF5, 0x4A5A78, Way.ORBIT, new Piece[]{art(BLADE, 0xDDE6F0, 0x6B4A2A, 0x8A97AB)}, "knight viking", "knightvisor", "blades", "sword", "shield swords", "", "mace blades arrows");
+        set("knight", "Knight", 0xE4ECF5, 0x4A5A78, Way.ORBIT, new Piece[]{art(BLADE, 0xDDE6F0, 0x6B4A2A, 0x8A97AB)}, "knight viking", "knightvisor", "blades quiver", "sword", "shield swords", "", "mace blades arrows");
         set("love", "In love", 0xFF9DB8, 0xD1315F, Way.RISE, new Piece[]{pic(HEART, 0xFF5C7E)}, "flowers cat", "hearts", "butterfly", "rabbit cat", "hearts roses", "hearts", "angel");
-        set("wild", "Wild", 0xD9E88A, 0x7A5A34, Way.HOP, new Piece[]{pic(LEAF, 0x9CCB4F)}, "cat bunny antlers", "catface", "leaves", "wolf fox rabbit panda capybara cat", "fireflies", "footprints leaves", "stomp");
+        set("wild", "Wild", 0xD9E88A, 0x7A5A34, Way.HOP, new Piece[]{pic(LEAF, 0x9CCB4F)}, "cat bunny antlers", "catface", "leaves quiver", "wolf fox rabbit panda capybara cat goat", "fireflies", "footprints leaves", "stomp");
+        set("fair", "Funfair", 0xFFD25A, 0xD8343C, Way.FALL, new Piece[]{pic(STAR, 0xFFD25A), art(SQUARE, 0xFF5C6E), art(SQUARE, 0x4DD7FF)}, "jester propeller", "lollipop clown", "windup balloons", "hamster golem", "carousel train cards", "paint rainbow", "bowling train chicken");
+        set("coins", "Coins", 0xFFD021, 0x3E9A14, Way.FALL, new Piece[]{pic(COIN, 0xFFD021), pic(MONEY, 0x8CE07A)}, "coincrown", "coineyes", "moneybag", "luckycoin", "treasure", "bills", "midas");
     }
 
     private Sets() {
@@ -160,8 +162,9 @@ public final class Sets {
         ALL.add(f);
     }
 
+    /** All of them, but one out of things that only a code unlocks stays hidden until then. */
     public static List<Family> all() {
-        return ALL;
+        return ALL.stream().filter(f -> Wardrobe.get(Slot.BUDDY, f.things(Slot.BUDDY).get(0)).open()).toList();
     }
 
     /** The set somebody wears the most things of, or null if there is none with at least three. worn gives the id for a slot: <code>Sets.of(outfit::id)</code>. */

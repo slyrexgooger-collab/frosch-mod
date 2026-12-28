@@ -1,6 +1,7 @@
 package de.slyrex.frosch.ui;
 
 import de.slyrex.frosch.cosmetic.CosmeticLayer;
+import de.slyrex.frosch.cosmetic.EmoteLayer;
 import de.slyrex.frosch.cosmetic.Outfit;
 import de.slyrex.frosch.cosmetic.Rig;
 import de.slyrex.frosch.cosmetic.Wardrobe;
@@ -15,6 +16,7 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.PlayerSkin;
 import org.joml.Quaternionf;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
@@ -135,6 +137,8 @@ public final class Portrait {
         if (player == null) return false;
         EntityRenderer<? super LivingEntity, ?> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
         EntityRenderState state = renderer.createRenderState(player, 1);
+        state.nameTag = null;
+        state.nameTagAttachment = null;
         if (state instanceof LivingEntityRenderState body) {
             body.bodyRot = angle();
             body.yRot = headTurn;
@@ -152,6 +156,7 @@ public final class Portrait {
             body.walkAnimationPos = Anim.seconds("portraitSteps", 5 + 8 * run);
         }
         if (state instanceof AvatarRenderState avatar) {
+            EmoteLayer.none(avatar);
             avatar.isCrouching = low;
             avatar.isFallFlying = avatar.isVisuallySwimming = avatar.isPassenger = false;
             avatar.swimAmount = avatar.elytraRotX = 0;
@@ -166,6 +171,23 @@ public final class Portrait {
         }
         show(state, cx, bottom, height, tilt, box);
         return true;
+    }
+
+    /** Draws somebody else, who does not have to be near or on this server. how sets the way they stand, outfit may be null. */
+    public static void guest(PlayerSkin skin, Outfit outfit, Rig rig, Consumer<AvatarRenderState> how, float cx, float bottom, float height, float tilt, Box box) {
+        AvatarRenderState state = new AvatarRenderState();
+        state.entityType = EntityType.PLAYER;
+        state.skin = skin;
+        state.pose = Pose.STANDING;
+        state.scale = 1;
+        state.bodyRot = 180;
+        float t = Anim.time();
+        state.ageInTicks = t * 20;
+        state.capeFlap = 4 + 2.5f * (float) Math.sin(t * 1.7f);
+        state.capeLean = 14 + 9 * (float) Math.sin(t * 1.1f);
+        how.accept(state);
+        if (outfit != null) CosmeticLayer.dress(state, outfit, rig);
+        show(state, cx, bottom, height, tilt, box);
     }
 
     /** Plays a finisher where the figure would stand. False when there is no world. */
@@ -193,6 +215,7 @@ public final class Portrait {
         int x1 = Math.round(a.x), y1 = Math.round(a.y), x2 = Math.round(b.x), y2 = Math.round(b.y);
         if (size < 1 || x2 <= x1 || y2 <= y1) return;
         Vector3f middle = new Vector3f((at.x - (x1 + x2) / 2f) / size, (at.y - (y1 + y2) / 2f) / size - 0.025f, 0);
-        g.submitEntityRenderState(state, size, middle, new Quaternionf().rotateZ((float) Math.PI).rotateX(-tilt), null, x1, y1, x2, y2);
+        // the last turn is for names: they always look at the camera
+        g.submitEntityRenderState(state, size, middle, new Quaternionf().rotateZ((float) Math.PI).rotateX(-tilt), new Quaternionf().rotateX(-tilt), x1, y1, x2, y2);
     }
 }

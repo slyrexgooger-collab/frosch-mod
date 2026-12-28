@@ -2,8 +2,10 @@ package de.slyrex.frosch.hud;
 
 import de.slyrex.frosch.FroschConfig;
 import de.slyrex.frosch.config.HudSettings;
+import de.slyrex.frosch.feature.Secrets;
 import de.slyrex.frosch.ui.Anim;
 import de.slyrex.frosch.ui.Boxes;
+import de.slyrex.frosch.ui.Coin;
 import de.slyrex.frosch.ui.Gfx;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -29,10 +31,10 @@ public abstract class HudPart {
     }
 
     public static final float MIN_SIZE = 0.5f, MAX_SIZE = 3;
-    /** The kinds of boxes, and the opacity in percent that fits to each of them. */
-    public static final String[] BOXES = {"Glass", "Solid", "Outline", "No box", "Tooltip", "Pixel frame"};
-    public static final int[] OPACITY = {66, 100, 100, 100, 94, 100};
-    public static final int GLASS = 0, SOLID = 1, OUTLINE = 2, NO_BOX = 3, TOOLTIP = 4, PIXEL = 5;
+    /** The kinds of boxes, and the opacity in percent that fits to each of them. The coins belong to a secret and have to stay the last one. */
+    public static final String[] BOXES = {"Glass", "Solid", "Outline", "No box", "Tooltip", "Pixel frame", "Coins"};
+    public static final int[] OPACITY = {66, 100, 100, 100, 94, 100, 92};
+    public static final int GLASS = 0, SOLID = 1, OUTLINE = 2, NO_BOX = 3, TOOLTIP = 4, PIXEL = 5, COINS = 6;
 
     public final String id, title, about;
     public final Group group;
@@ -273,10 +275,13 @@ public abstract class HudPart {
         Gfx.move(originX, originY);
         Gfx.zoom(size, 0, 0);
         float old = Gfx.unit(size);
-        draw(sample);
-        Gfx.unitBack(old);
-        Gfx.pop();
-        turn(before);
+        try {
+            draw(sample);
+        } finally {
+            Gfx.unitBack(old);
+            Gfx.pop();
+            turn(before);
+        }
     }
 
     // ---------- items: they wait for the boxes and texts of all parts, then those are one big picture and not a hundred small ones ----------
@@ -352,6 +357,11 @@ public abstract class HudPart {
         pad = before;
     }
 
+    /** How many kinds of boxes the player can pick. */
+    public static int kinds() {
+        return Secrets.has(Secrets.Secret.COINS) ? BOXES.length : COINS;
+    }
+
     /** The extra space of the style on each side of a box. */
     protected static int padding() {
         return (int) pad;
@@ -388,6 +398,7 @@ public abstract class HudPart {
             case OUTLINE -> Boxes.line(x1, y1, x2, y2, r, Math.max(1, Gfx.hair()), Gfx.alpha(boxColor(Gfx.ACCENT), a));
             case TOOLTIP -> tooltip(x1, y1, x2, y2, a);
             case PIXEL -> frame(x1, y1, x2, y2, boxColor(Gfx.WINDOW_TOP), a);
+            case COINS -> coins(x1, y1, x2, y2, a);
             default -> {
                 Boxes.fill(x1, y1, x2, y2, r, Gfx.alpha(boxColor(Gfx.WINDOW_TOP), a));
                 if (look.box != SOLID) Boxes.line(x1, y1, x2, y2, r, Gfx.hair(), Gfx.STROKE_SOFT);
@@ -407,6 +418,25 @@ public abstract class HudPart {
         Gfx.fill(x2 - 2, y1 + 1, x2 - 1, y2 - 1, top, bottom);
         Gfx.fill(x1 + 2, y1 + 1, x2 - 2, y1 + 2, top);
         Gfx.fill(x1 + 2, y2 - 2, x2 - 2, y2 - 1, bottom);
+    }
+
+    /** Black, with an edge that is notched like the one of a coin, and a small coin on the corner. */
+    private static void coins(float x1, float y1, float x2, float y2, float a) {
+        int light = Gfx.alpha(0xFFFFE61F, a), dark = Gfx.alpha(0xFFD79A00, a), notch = Gfx.alpha(0xFF6B4A00, a);
+        Gfx.fill(x1 + 1, y1 + 1, x2 - 1, y2 - 1, Gfx.alpha(0xFF14120B, a), Gfx.alpha(0xFF0A0906, a));
+        Gfx.fill(x1 + 2, y1, x2 - 2, y1 + 1, light);
+        Gfx.fill(x1, y1 + 2, x1 + 1, y2 - 2, light, dark);
+        Gfx.fill(x2 - 1, y1 + 2, x2, y2 - 2, light, dark);
+        Gfx.fill(x1 + 2, y2 - 1, x2 - 2, y2, dark);
+        Gfx.fill(x1 + 1, y1 + 1, x1 + 2, y1 + 2, light);
+        Gfx.fill(x2 - 2, y1 + 1, x2 - 1, y1 + 2, light);
+        Gfx.fill(x1 + 1, y2 - 2, x1 + 2, y2 - 1, dark);
+        Gfx.fill(x2 - 2, y2 - 2, x2 - 1, y2 - 1, dark);
+        for (float x = x1 + 7; x < x2 - 5; x += 4) {
+            Gfx.fill(x, y1, x + 1, y1 + 1, dark);
+            Gfx.fill(x, y2 - 1, x + 1, y2, notch);
+        }
+        Coin.draw(x1 + 1.5f, y1 + 1.5f, 3.5f, 0);
     }
 
     /** A frame of single pixels with cut corners, lit from the top left like the windows of Minecraft. */

@@ -16,11 +16,11 @@ import de.slyrex.frosch.feature.Tasks.Group;
 import de.slyrex.frosch.ui.Anim;
 import de.slyrex.frosch.ui.Badge;
 import de.slyrex.frosch.ui.BuddyView;
-import de.slyrex.frosch.ui.Frog;
 import de.slyrex.frosch.ui.Gfx;
 import de.slyrex.frosch.ui.Icon;
 import de.slyrex.frosch.ui.Module;
 import de.slyrex.frosch.ui.Page;
+import de.slyrex.frosch.ui.Pal;
 import de.slyrex.frosch.ui.Portrait;
 import de.slyrex.frosch.ui.Scene;
 import de.slyrex.frosch.ui.Ui;
@@ -298,7 +298,7 @@ public class StatsPage extends Page {
             Gfx.small(Gfx.clipSmall(BIG[i].title, step - 6), bx, by + 15, Gfx.MUTED);
         }
         for (int i = 0; i < Math.min(BADGES, badges.size()); i++) Badge.draw(badges.get(i), badges.get(i).level(), in + i * (size + 5), low, size / Badge.SIZE);
-        Frog.draw(right - pad - 12, low + size - 10, 1);
+        Pal.draw(right - pad - 12, low + size - 10, 1);
         Gfx.smallRight("Frosch Mod", right - pad - 17, low + size - 7, Gfx.DIM);
         Gfx.outline(x, y, x + w, y + h, 12, Gfx.STROKE);
 

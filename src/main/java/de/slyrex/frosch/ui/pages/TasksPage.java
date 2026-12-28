@@ -12,11 +12,11 @@ import de.slyrex.frosch.feature.Tasks.Task;
 import de.slyrex.frosch.ui.Anim;
 import de.slyrex.frosch.ui.Badge;
 import de.slyrex.frosch.ui.BuddyView;
-import de.slyrex.frosch.ui.Frog;
 import de.slyrex.frosch.ui.Gfx;
 import de.slyrex.frosch.ui.Icon;
 import de.slyrex.frosch.ui.Module;
 import de.slyrex.frosch.ui.Page;
+import de.slyrex.frosch.ui.Pal;
 import de.slyrex.frosch.ui.Scene;
 import de.slyrex.frosch.ui.Ui;
 
@@ -131,7 +131,7 @@ public class TasksPage extends Page {
         }
         // the frog hops from pad to pad
         float at = Anim.to("taskFrog", seat, 7), hop = Math.abs((float) Math.sin(Math.PI * at));
-        Frog.draw(first + at * step - 12, feet - 18 - 16 * hop, 2);
+        Pal.draw(first + at * step - 12, feet - 18 - 16 * hop, 2);
         if (!streak.isEmpty()) {
             float w = Gfx.smallWidth(streak) + 25;
             Gfx.pill(x1 + 8, y + 7, x1 + 8 + w, y + 21, 0xB4000000 | Gfx.WINDOW_TOP & 0xFFFFFF);

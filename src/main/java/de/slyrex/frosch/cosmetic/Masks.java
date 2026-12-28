@@ -43,27 +43,27 @@ final class Masks {
                 .style("Frosty", 0xD4F0FC, 0x8AD8F8).style("Wizard", 0xBEC2CE).style("Theme", 0x4ADE80);
         face("gum", "Bubble gum", Makeup::gum).style("Pink", 0xFF7DB8).style("Blue", 0x56B4FF).style("Slime", 0x6CC85A, 0x4E9C40).style("Rainbow", 0xFF4A6A, 0x4AA8FF).style("Theme", 0x4ADE80);
         face("ender", "Ender eyes", Glasses::ender).style("Purple", 0xD94CFF, 0x9A00E0).style("Green", 0x3DF56A, 0x0F9A3C).style("Angry", 0xFF3048, 0xA00018).style("Soul", 0x3FE4F0, 0x1488C0)
-                .style("Dragon", 0xE060FF, 0x1A0428).style("Theme", 0x4ADE80).style("Blank", 0xF4F8FF).fresh();
+                .style("Dragon", 0xE060FF, 0x1A0428).style("Theme", 0x4ADE80).style("Blank", 0xF4F8FF);
         face("glasses3d", "3D glasses", Glasses::glasses3d).style("Cinema", 0xFF2038, 0x18C8FF).style("Black", 0x22242C, 0xFF2038).style("Green and pink", 0x28E05A, 0xFF3CD0).style("Popcorn", 0xFFF3C8, 0xE03038)
-                .style("Glitch", 0x18C8FF, 0xFF2038).style("Theme", 0x4ADE80, 0x22242C).fresh();
+                .style("Glitch", 0x18C8FF, 0xFF2038).style("Theme", 0x4ADE80, 0x22242C);
         face("creeper", "Creeper face", Masks::creeper).style("Creeper", 0x62C452, 0x0C120C).style("Charged", 0x62C452, 0x4AB8FF).style("Snowy", 0xF4FAFF, 0x86BFA4).style("Autumn", 0xE88A2A, 0x86381A)
-                .style("Cherry", 0xFFA9CC, 0xC4588C).style("Gold", 0xF5C23E, 0x9A6412).style("Theme", 0x4ADE80).fresh();
+                .style("Cherry", 0xFFA9CC, 0xC4588C).style("Gold", 0xF5C23E, 0x9A6412).style("Theme", 0x4ADE80);
         face("bandana", "Bandana", Masks::bandana).style("Red", 0xC8242E, 0xFFFFFF).style("Black", 0x24262E, 0xE4E8F0).style("Blue", 0x2456B0, 0xFFFFFF).style("Skull", 0x1C1D22, 0xF4EEDC)
-                .style("Frog", 0x4ADE80, 0xFF9DB0).style("Shark", 0x5A7C96, 0xFFFFFF).style("Camouflage", 0x5C6B3C, 0x3E4A28).style("Theme", 0x4ADE80, 0xFFFFFF).fresh();
+                .style("Frog", 0x4ADE80, 0xFF9DB0).style("Shark", 0x5A7C96, 0xFFFFFF).style("Camouflage", 0x5C6B3C, 0x3E4A28).style("Theme", 0x4ADE80, 0xFFFFFF);
         face("knightvisor", "Iron visor", Masks::knightvisor).style("Iron", 0xC2C8D2, 0xEEF1F6).style("Gold", 0xF2BE3C, 0xD8303C).style("Diamond", 0x54DCD4, 0xB4FFF8).style("Netherite", 0x4A4448, 0xE8B63C)
-                .style("Copper", 0xD0764C, 0x5CC49A).style("Dark knight", 0x22222A, 0xFF2A2A).style("Theme", 0x3E4450, 0x4ADE80).fresh();
+                .style("Copper", 0xD0764C, 0x5CC49A).style("Dark knight", 0x22222A, 0xFF2A2A).style("Theme", 0x3E4450, 0x4ADE80);
         face("clown", "Clown nose", Makeup::clown).style("Classic", 0xF0283A, 0x2E7CE8).style("Sad", 0x2E7CE8, 0x6CC4FF).style("Jester", 0xD8283A, 0x1C1A22).style("Creepy", 0xF8F6F2, 0xC00E1E)
-                .style("Reindeer", 0xFF2A2A).style("Rainbow", 0xFF4A6A, 0x4AA8FF).style("Theme", 0x4ADE80).fresh();
+                .style("Reindeer", 0xFF2A2A).style("Rainbow", 0xFF4A6A, 0x4AA8FF).style("Theme", 0x4ADE80);
         face("catface", "Cat face", Makeup::catface).style("Cat", 0xFF7AA8, 0xFFFFFF).style("Tiger", 0xE86A7A, 0x2A1A16).style("Bunny", 0xFF9DB0, 0xFFFFFF).style("Fox", 0xF08A32, 0xFFFAF2)
-                .style("Frog", 0x4ADE80, 0xD9FFE4).style("Black cat", 0x1C1820).style("Theme", 0x4ADE80).fresh();
+                .style("Frog", 0x4ADE80, 0xD9FFE4).style("Black cat", 0x1C1820).style("Theme", 0x4ADE80);
         face("steve", "Pixel beard", Makeup::steve).style("Default", 0x5A3A24, 0x9C5A4C).style("Full", 0x3E2818).style("Goatee", 0x1C181C).style("Stubble", 0x8A6A54).style("Sideburns", 0xC8642A)
-                .style("Moustache", 0x6A4426).style("Viking", 0xE0B45A, 0xC8D0DC).style("Theme", 0x4ADE80).fresh();
+                .style("Moustache", 0x6A4426).style("Viking", 0xE0B45A, 0xC8D0DC).style("Theme", 0x4ADE80);
         face("warpaint", "War paint", Makeup::warpaint).style("Stripes", 0xD0202C).style("Highlander", 0x2A66D0, 0xFFFFFF).style("Tribal", 0xE0522A, 0xF6EEDC).style("Sport", 0x15131A).style("Claws", 0xB01420)
-                .style("Bandit", 0x17151C).style("Frog feet", 0x4ADE80).style("Theme", 0x4ADE80).fresh();
+                .style("Bandit", 0x17151C).style("Frog feet", 0x4ADE80).style("Theme", 0x4ADE80);
         face("screen", "Robot screen", Glasses::screen).style("Green", 0x4ADE80, 0x3A4048).style("White", 0xE4E8F0, 0x48D8FF).style("Old TV", 0xFFB02E, 0xCDBF9C).style("Cat", 0xFFB4DA, 0xFF7EC4)
-                .style("Rainbow", 0xFF4A6A, 0x4AA8FF).style("Theme", 0x4ADE80, 0x23262E).fresh();
+                .style("Rainbow", 0xFF4A6A, 0x4AA8FF).style("Theme", 0x4ADE80, 0x23262E);
         face("diver", "Diving mask", Glasses::diver).style("Yellow", 0xFFC81E, 0xA8E4FF).style("Black", 0x2A2E38, 0xA8E4FF).style("Pink", 0xFF6FAE, 0xA8E4FF).style("Blue", 0x2E8CFF, 0xA8E4FF)
-                .style("Aquarium", 0x2E8CFF, 0xFF7A1E).style("Theme", 0x4ADE80, 0xA8E4FF).style("Copper", 0xD88A2A, 0x6E4020).fresh();
+                .style("Aquarium", 0x2E8CFF, 0xFF7A1E).style("Theme", 0x4ADE80, 0xA8E4FF).style("Copper", 0xD88A2A, 0x6E4020);
     }
 
     /** Everything for the face is painted on the second layer of the skin: one unit is one pixel of it, the face lies at z = 4, x goes from -4 to 4 and y from 0 to 8, and the eyes are between 3 and 4. */

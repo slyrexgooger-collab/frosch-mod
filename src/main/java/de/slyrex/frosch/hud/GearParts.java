@@ -5,8 +5,8 @@ import de.slyrex.frosch.feature.Moments;
 import de.slyrex.frosch.feature.Warnings;
 import de.slyrex.frosch.ui.Anim;
 import de.slyrex.frosch.ui.Boxes;
-import de.slyrex.frosch.ui.Frog;
 import de.slyrex.frosch.ui.Gfx;
+import de.slyrex.frosch.ui.Pal;
 import de.slyrex.frosch.ui.Ui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -19,7 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Parts of the HUD that are more than a line: the player's own armor, inventory and cooldowns, and a frog. */
+/** Parts of the HUD that are more than a line: the player's own armor, inventory and cooldowns, and a small buddy. */
 final class GearParts {
     private static final Map<Item, Integer> COUNTS = new HashMap<>();
     private static long counted;
@@ -265,10 +265,10 @@ final class GearParts {
         }
     }
 
-    /** A small frog that hops when something happens to the player. */
-    static final class PixelFrog extends HudPart {
-        PixelFrog() {
-            super("frog", "Frog", "Hops when something happens to you", Group.FUN, Items.LILY_PAD, 0.5f, 1, -138, -3);
+    /** The buddy, small and without a word: it only hops when something happens to the player. */
+    static final class SmallBuddy extends HudPart {
+        SmallBuddy() {
+            super("frog", "Small buddy", "Hops when something happens to you", Group.FUN, Items.LILY_PAD, 0.5f, 1, -138, -3);
             Moments.listen((m, text) -> {
                 if (m == Moments.Moment.KILL || m == Moments.Moment.LEVEL_UP || m == Moments.Moment.TASK || m == Moments.Moment.RECORD) Anim.kick(Anim.id("hudFrog"), 210);
                 else if (m == Moments.Moment.CRIT || m == Moments.Moment.EAT || m == Moments.Moment.MESSAGE || m == Moments.Moment.TIMER || m == Moments.Moment.TOTEM) Anim.kick(Anim.id("hudFrog"), 130);
@@ -293,7 +293,7 @@ final class GearParts {
         @Override
         protected void draw(boolean sample) {
             float hop = Math.max(0, Anim.spring(Anim.id("hudFrog"), 0, 260, 9));
-            Frog.draw(0, 6 - 0.4f * hop, 1.5f);
+            Pal.draw(0, 6 - 0.4f * hop, 1.5f);
         }
     }
 }

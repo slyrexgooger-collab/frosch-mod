@@ -11,18 +11,18 @@ final class Tracks {
 
     static void list() {
         Wardrobe.trail("footprints", "Footprints", 2.6f, Tracks::footprints).style("Shoes", 0x3A2C22, 0xD8CDBE).style("Frog", 0x2FA866, 0x9BE4FF).style("Cat paw", 0x4A3038, 0xFF9DB4).style("Bird", 0x4A3A2A, 0xF2B04A)
-                .style("Creeper", 0x4FBF45, 0x12200E).style("Snow boots", 0xFFFFFF, 0x9FB8D0).style("Glowing", 0x4ADE80, 0xFFFFFF).fresh();
-        Wardrobe.trail("sculk", "Sculk", 1.8f, Tracks::sculk).style("Sculk", 0x0C2A33, 0x39D6E0).style("Crimson", 0x3A0C12, 0xFF7A2A).style("Amethyst", 0x2A1A44, 0xC79CFF).style("Moss", 0x64843A, 0xE07AC8).style("Theme", 0x0C2A33, 0x4ADE80).fresh();
-        Wardrobe.trail("portal", "Portal", 1.5f, Tracks::portal).style("Nether", 0x7A2BE0, 0xD9A0FF).style("Ender", 0x0E4A40, 0x7CF0C8).style("Soul", 0x1468B0, 0x86F7F2).style("Obsidian", 0x1A1026, 0xA04CFF).style("Theme", 0x4ADE80, 0xFFFFFF).fresh();
-        Wardrobe.trail("slime", "Slime", 1.9f, Tracks::slime).style("Slime", 0x7CCB62, 0x3E8A34).style("Magma", 0x3A1A14, 0xFF8A1E).style("Sulfur", 0xF2DC3A, 0xB89A12).style("Honey", 0xF2A51C, 0xFFD87A).style("Theme", 0x4ADE80, 0xFFFFFF).fresh();
-        Wardrobe.trail("bubbles", "Bubbles", 1.7f, Tracks::bubbles).style("Tropical fish", 0x6FC8FF, 0xFFC93A).style("Clownfish", 0xFF7A1E, 0xFFFFFF).style("Salmon", 0xB8443A, 0x5A6A4A).style("Soap", 0xFFB3E6, 0xA8F0FF).style("Theme", 0x4ADE80, 0xFFFFFF).fresh();
+                .style("Creeper", 0x4FBF45, 0x12200E).style("Snow boots", 0xFFFFFF, 0x9FB8D0).style("Glowing", 0x4ADE80, 0xFFFFFF);
+        Wardrobe.trail("sculk", "Sculk", 1.8f, Tracks::sculk).style("Sculk", 0x0C2A33, 0x39D6E0).style("Crimson", 0x3A0C12, 0xFF7A2A).style("Amethyst", 0x2A1A44, 0xC79CFF).style("Moss", 0x64843A, 0xE07AC8).style("Theme", 0x0C2A33, 0x4ADE80);
+        Wardrobe.trail("portal", "Portal", 1.5f, Tracks::portal).style("Nether", 0x7A2BE0, 0xD9A0FF).style("Ender", 0x0E4A40, 0x7CF0C8).style("Soul", 0x1468B0, 0x86F7F2).style("Obsidian", 0x1A1026, 0xA04CFF).style("Theme", 0x4ADE80, 0xFFFFFF);
+        Wardrobe.trail("slime", "Slime", 1.9f, Tracks::slime).style("Slime", 0x7CCB62, 0x3E8A34).style("Magma", 0x3A1A14, 0xFF8A1E).style("Sulfur", 0xF2DC3A, 0xB89A12).style("Honey", 0xF2A51C, 0xFFD87A).style("Theme", 0x4ADE80, 0xFFFFFF);
+        Wardrobe.trail("bubbles", "Bubbles", 1.7f, Tracks::bubbles).style("Tropical fish", 0x6FC8FF, 0xFFC93A).style("Clownfish", 0xFF7A1E, 0xFFFFFF).style("Salmon", 0xB8443A, 0x5A6A4A).style("Soap", 0xFFB3E6, 0xA8F0FF).style("Theme", 0x4ADE80, 0xFFFFFF);
         Wardrobe.trail("leaves", "Leaves", 2, Meadow::leaves).style("Oak", 0x5FA03A, 0x79B84C).style("Cherry", 0xFFC0DA, 0xF59AC2).style("Autumn", 0xE2571E, 0xF2A02A).style("Azalea", 0x6E9A34, 0xE06AC0).style("Pale oak", 0xC9CEC6, 0xFF8A1E)
-                .style("Theme", 0x4ADE80, 0xFFFFFF).fresh();
-        Wardrobe.trail("redstone", "Redstone", 1.9f, Tracks::redstone).style("Redstone", 0xFF2A10, 0x5A0A04).style("Lamps", 0xFFC87A, 0x6B3A1E).style("Soul", 0x3AD8F0, 0x0A3A4A).style("Rainbow", 0xFF4256, 0x3FA9FF).style("Theme", 0x4ADE80, 0xFFFFFF).fresh();
-        Wardrobe.trail("rails", "Minecart", 1.9f, Tracks::rails).style("Chest", 0xA8742E, 0xB8B8BE).style("TNT", 0xD8301E, 0xFFFFFF).style("Frog", 0x4ADE80, 0xB8B8BE).style("Furnace", 0x77777C, 0xFF8A1E).style("Diamonds", 0x6BF0F5, 0xFFC93A).fresh();
+                .style("Theme", 0x4ADE80, 0xFFFFFF);
+        Wardrobe.trail("redstone", "Redstone", 1.9f, Tracks::redstone).style("Redstone", 0xFF2A10, 0x5A0A04).style("Lamps", 0xFFC87A, 0x6B3A1E).style("Soul", 0x3AD8F0, 0x0A3A4A).style("Rainbow", 0xFF4256, 0x3FA9FF).style("Theme", 0x4ADE80, 0xFFFFFF);
+        Wardrobe.trail("rails", "Minecart", 1.9f, Tracks::rails).style("Chest", 0xA8742E, 0xB8B8BE).style("TNT", 0xD8301E, 0xFFFFFF).style("Frog", 0x4ADE80, 0xB8B8BE).style("Furnace", 0x77777C, 0xFF8A1E).style("Diamonds", 0x6BF0F5, 0xFFC93A);
         Wardrobe.trail("blocks", "Block path", 1.6f, Tracks::blocks).style("Grass", 0x6CAE44, 0x8A5E3A).style("Diamond ore", 0x7E7E84, 0x6BF0F5).style("Cherry", 0xFFC0DA, 0x4A2A34).style("Nether", 0x7A2E2E, 0xF2C45A).style("Candy", 0xFF5FA2, 0x7CE0FF)
-                .style("Froglights", 0xF6E7B0, 0xB8F0C0).style("Theme", 0x4ADE80, 0xFFFFFF).fresh();
-        Wardrobe.trail("ghost", "Afterimage", 0.75f, Tracks::ghost).style("Theme", 0x4ADE80).style("White", 0xE8F2FF).style("Shadow", 0x14121C).style("Ender", 0xB04CFF).style("Rainbow", 0xFF4256, 0x3FA9FF).style("Glitch", 0xFF2048, 0x20F0FF).fresh();
+                .style("Froglights", 0xF6E7B0, 0xB8F0C0).style("Theme", 0x4ADE80, 0xFFFFFF);
+        Wardrobe.trail("ghost", "Afterimage", 0.75f, Tracks::ghost).style("Theme", 0x4ADE80).style("White", 0xE8F2FF).style("Shadow", 0x14121C).style("Ender", 0xB04CFF).style("Rainbow", 0xFF4256, 0x3FA9FF).style("Glitch", 0xFF2048, 0x20F0FF);
     }
 
     // ---------- footprints ----------

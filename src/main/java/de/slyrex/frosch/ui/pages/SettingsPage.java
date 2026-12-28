@@ -3,29 +3,65 @@ package de.slyrex.frosch.ui.pages;
 import de.slyrex.frosch.FroschClient;
 import de.slyrex.frosch.FroschConfig;
 import de.slyrex.frosch.config.ThemeSettings;
+import de.slyrex.frosch.feature.Secrets;
 import de.slyrex.frosch.feature.StarterPacks;
 import de.slyrex.frosch.ui.Anim;
-import de.slyrex.frosch.ui.Frog;
+import de.slyrex.frosch.ui.Coin;
 import de.slyrex.frosch.ui.FroschScreen;
 import de.slyrex.frosch.ui.Gfx;
 import de.slyrex.frosch.ui.HudEditorScreen;
 import de.slyrex.frosch.ui.Icon;
 import de.slyrex.frosch.ui.Module;
 import de.slyrex.frosch.ui.Page;
+import de.slyrex.frosch.ui.TextField;
+import de.slyrex.frosch.ui.Pal;
 import de.slyrex.frosch.ui.Toasts;
 import de.slyrex.frosch.ui.Ui;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.sounds.SoundEvents;
 
+import java.util.List;
+
 /** Menu key, privacy, notifications, HUD and starter packs. How the menu looks is on the page "Design". */
 public class SettingsPage extends Page {
     private static final String[] CORNERS = {"Top left", "Top right", "Bottom left", "Bottom right"};
+    private final TextField code = new TextField("Your code", 40).icon(Icon.KEY).enter(this::unlock);
 
     @Override
     public int render(int y) {
         int half = half(), rx = x1 + half + 8;
-        int left = notifications(x1, menu(x1, y, half) + 6, half), right = packs(rx, hud(rx, y, half) + 6, half);
+        int left = notifications(x1, menu(x1, y, half) + 6, half), right = codes(rx, packs(rx, hud(rx, y, half) + 6, half) + 6, half);
         return about(Math.max(left, right) + 4);
+    }
+
+    /** The field for secret codes, and a switch for every secret that was found. */
+    private int codes(int x, int y, int w) {
+        y = Ui.section(x, y, w, "Enter a code");
+        code.draw(x, y, w - 56);
+        Ui.primary(x + w - 50, y, 50, 18, "Open", this::unlock);
+        y += 22;
+        List<Secrets.Secret> found = Secrets.found();
+        if (found.isEmpty()) {
+            Gfx.small(Gfx.clipSmall("Some codes open secret things", w), x + 1, y + 1, Gfx.MUTED);
+            return y + 11;
+        }
+        for (Secrets.Secret s : found) y = Ui.toggle(x, y, w, s.title, s.about, Secrets.on(s), v -> Secrets.set(s, v));
+        return y;
+    }
+
+    private void unlock() {
+        if (code.isEmpty()) return;
+        Secrets.Secret found = Secrets.enter(code.get());
+        if (found == null) {
+            Ui.note("This code opens nothing");
+            Ui.sound(SoundEvents.VILLAGER_NO, 1, 0.5f);
+            return;
+        }
+        code.clear();
+        Ui.focus(null);
+        Coin.celebrate();
+        Toasts.show("Secret found: " + found.title, found.about, null);
+        Ui.sound(SoundEvents.PLAYER_LEVELUP, 1.2f, 0.6f);
     }
 
     private int menu(int x, int y, int w) {
@@ -91,9 +127,9 @@ public class SettingsPage extends Page {
     private int about(int y) {
         int h = 42;
         Ui.card(x1, y, x2, y + h);
-        // the frog hops when it is clicked
+        // the buddy hops when it is clicked
         float hop = Math.max(0, Anim.spring(Anim.id("aboutHop"), 0, 260, 9));
-        Frog.draw(x1 + 11, y + 11 - 0.6f * hop, 2);
+        Pal.draw(x1 + 11, y + 11 - 0.6f * hop, 2);
         Ui.hitSilent(x1 + 6, y + 4, x1 + 40, y + h - 4, () -> {
             Anim.kick(Anim.id("aboutHop"), 190);
             Ui.sound(SoundEvents.FROG_AMBIENT, 1, 0.6f);

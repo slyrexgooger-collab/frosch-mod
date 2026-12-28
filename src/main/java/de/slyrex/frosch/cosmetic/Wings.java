@@ -39,8 +39,8 @@ final class Wings {
         Wardrobe.back("amethyst", "Amethyst wings", Frames::amethyst).style("Amethyst", 0xA25BF0).style("Emerald", 0x2ED07A).style("Ruby", 0xE8324A).style("Diamond", 0x5CE8E8).style("Quartz", 0xF4ECE4).style("Obsidian", 0x3A2A5A).style("Theme", 0x4ADE80);
         Wardrobe.back("storm", "Lightning wings", Frames::storm).style("Lightning", 0x7FB4FF).style("Thunder", 0xFFD84A).style("Ender", 0xC77BFF).style("Red", 0xFF5A4A).style("Soul", 0x4AF0E0).style("Theme", 0x4ADE80);
         Packs.list();
-        Wardrobe.back("bee", "Bee wings", Wings::bee).style("Honey", 0xFFC93A, 0x4A2F1C).style("Angry", 0xF25A3A, 0x3A1412).style("Pollen", 0xFFE9A0, 0xF2A83A).style("Bumble", 0x2A2420, 0xFFB02A).style("Carpenter", 0x3A4A8C, 0x14182C).style("Frog", 0x4ADE80, 0x1B6B3A).fresh();
-        Wardrobe.back("allay", "Allay wings", Wings::allay).style("Allay", 0x8ADFFF).style("Vex", 0xB8C8DC, 0xD84A4A).style("Rose", 0xFFA8CC).style("Golden", 0xFFDC6A).style("Mint", 0x8CF0C0).style("Theme", 0x4ADE80).fresh();
+        Wardrobe.back("bee", "Bee wings", Wings::bee).style("Honey", 0xFFC93A, 0x4A2F1C).style("Angry", 0xF25A3A, 0x3A1412).style("Pollen", 0xFFE9A0, 0xF2A83A).style("Bumble", 0x2A2420, 0xFFB02A).style("Carpenter", 0x3A4A8C, 0x14182C).style("Frog", 0x4ADE80, 0x1B6B3A);
+        Wardrobe.back("allay", "Allay wings", Wings::allay).style("Allay", 0x8ADFFF).style("Vex", 0xB8C8DC, 0xD84A4A).style("Rose", 0xFFA8CC).style("Golden", 0xFFDC6A).style("Mint", 0x8CF0C0).style("Theme", 0x4ADE80);
         Gear.list();
     }
 

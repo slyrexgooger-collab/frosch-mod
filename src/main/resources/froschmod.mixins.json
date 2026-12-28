@@ -24,11 +24,14 @@
     "MouseHandlerMixin",
     "OverlayTextureMixin",
     "ParticleEngineMixin",
+    "PlayerModelMixin",
     "ScreenEffectRendererMixin",
     "ScreenInvoker",
     "SkyRendererMixin",
     "SoundManagerMixin",
-    "TotemParticleMixin"
+    "TotemParticleMixin",
+    "WingsLayerMixin",
+    "WorldDrawnMixin"
   ],
   "injectors": {
     "defaultRequire": 1

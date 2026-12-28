@@ -165,8 +165,13 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
         s.setData(WORN, new Worn(o, rig, life, set, own, false));
         // on your own back the wings take the place of the elytra; on others you still see what they really wear
         if (own && o.thing(Slot.WINGS) != null && s.chestEquipment.has(DataComponents.GLIDER)) s.chestEquipment = ItemStack.EMPTY;
+        if (s.nameTagAttachment != null) s.nameTagAttachment = s.nameTagAttachment.add(0, overHat(o, rig.size(Slot.HAT)) * s.scale, 0);
+    }
+
+    /** How much higher the name has to be because of the hat, in blocks. */
+    static float overHat(Outfit o, float size) {
         Thing hat = o.thing(Slot.HAT);
-        if (hat != null && s.nameTagAttachment != null) s.nameTagAttachment = s.nameTagAttachment.add(0, Math.max(0, hat.size() * o.fit().size(Fit.HAT_SIZE) * rig.size(Slot.HAT) - 2.5f) / Rig.PIXELS * s.scale, 0);
+        return hat == null ? 0 : Math.max(0, hat.size() * o.fit().size(Fit.HAT_SIZE) * size - 2.5f) / Rig.PIXELS;
     }
 
     /** The set whose show is seen, or null. Everybody can switch their own one off. */
@@ -231,7 +236,7 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
         Thing hat = o.thing(Slot.HAT), face = o.thing(Slot.FACE), wings = o.thing(Slot.WINGS), buddy = o.thing(Slot.BUDDY), aura = o.thing(Slot.AURA);
         boolean some = rig.share <= Rig.SOME, here = far <= l.distance(), there = far <= l.distance() * 2;
         float hatSize = rig.grow(Slot.HAT, hat != null && there), faceSize = rig.grow(Slot.FACE, face != null && some && here), wingSize = rig.grow(Slot.WINGS, wings != null && some && there);
-        float buddySize = rig.grow(Slot.BUDDY, buddy != null && some && here && (own || Performance.buddies()));
+        float buddySize = rig.grow(Slot.BUDDY, buddy != null && some && here && (own || Performance.buddies()) && !EmoteLayer.together(s));
         // who sneaks wants to hide
         boolean hides = !own && (s.isDiscrete || !Outfits.effects());
         float auraSize = rig.grow(Slot.AURA, (aura != null || w.set != null) && rig.share == Rig.EVERYTHING && here && !hides && (w.menu || !Performance.calm()));
@@ -275,6 +280,7 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
         if (buddy != null && buddySize > 0 && !onHead) {
             pose.pushPose();
             pixels(pose);
+            EmoteLayer.undo(s, pose);
             pose.translate(rig.buddyX, rig.buddyY + (rig.place == Rig.GROUND ? 0 : 0.8f * Curves.wave(t, 0.4f)), rig.buddyZ);
             bigger(pose, fit.size(Fit.BUDDY_SIZE) * buddySize, 0);
             Ink.submit(pose, out, light, w.life.model(rig, buddy, o.style(Slot.BUDDY), t, wait), own);
@@ -283,6 +289,7 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
         if ((aura != null || w.set != null) && auraSize > 0 && !hides) {
             pose.pushPose();
             pixels(pose);
+            EmoteLayer.undo(s, pose);
             pose.translate(0, (s.isCrouching ? -24 + 2.13f : -24) + (w.menu ? 0 : lift()), 0);
             // it does not turn with the body
             if (!w.menu) pose.mulPose(TURN.rotationY((float) Math.toRadians(s.bodyRot)));
