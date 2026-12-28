@@ -13,7 +13,7 @@ final class Setup {
             {Icon.USERS, Style.ORANGE, "Friends, messages, calls and online games go over the server of this mod. It knows your Minecraft account, your friends and who is online."},
             {Icon.CHAT, Style.GREEN, "A message is deleted on the server as soon as it was delivered. Your chats are only on this computer."},
             {Icon.MIC, Style.RED, "Your microphone is only on in a call that you started or accepted. You always see it at the top of the phone."},
-            {Icon.VIDEO, Style.BLUE, "Video shows your figure or what you see in the game. The mod never uses a webcam."}};
+            {Icon.VIDEO, Style.BLUE, "Video shows you in the game, or what you see there. The mod never uses a webcam."}};
 
     private Setup() {
     }

@@ -37,7 +37,7 @@ final class FrogTimeApp extends App {
         y = Setup.state(y);
         // this is what the others see of the player
         Gfx.round(x1 + Kit.PAD, y, x2 - Kit.PAD, y + 78, 10, 0xFF14161D);
-        Selfie.mine(x1 + Kit.PAD, y, x2 - Kit.PAD, y + 78, 10);
+        Cam.mine(x1 + Kit.PAD, y, x2 - Kit.PAD, y + 78, 10);
         Gfx.pill(x1 + Kit.PAD + 5, y + 66, x1 + Kit.PAD + 5 + Gfx.measure(false, 5.3f, "This is what your friends see") + 8, y + 75, 0x90000000);
         Gfx.text(false, 5.3f, "This is what your friends see", x1 + Kit.PAD + 9, y + 67.8f, 0xFFFFFFFF);
         y = Kit.big(y + 86, "New FrogTime", () -> {
@@ -46,7 +46,7 @@ final class FrogTimeApp extends App {
         });
         List<Calls.Past> video = new ArrayList<>(Store.get().calls);
         video.removeIf(p -> !p.video);
-        if (video.isEmpty()) y = Kit.note("In a video call your friends see your figure, or what you see in the game. Click the small picture to turn the camera.", y + 2);
+        if (video.isEmpty()) y = Kit.note("In a video call your friends see you from the front, or what you see in the game. Click the small picture to turn the camera.", y + 2);
         else {
             y = Kit.heading("Recent", y + 2);
             Kit.Group g = new Kit.Group("frogtime", y);

@@ -31,6 +31,11 @@ public final class Calls {
         /** When the last picture came. */
         volatile long filmed;
 
+        /** True while pictures come. The front camera of older versions only sends how the player moves. */
+        boolean films() {
+            return film.ready() && (camera == BACK || camera == FRONT && System.nanoTime() - filmed < 2_000_000_000L);
+        }
+
         private Member(String id) {
             this.id = id;
             Integer loud = FroschConfig.get().phone.loudness.get(id);
@@ -377,8 +382,8 @@ public final class Calls {
             return;
         }
         tell();
-        // eight times a second how the player moves, for everybody who looks
-        if (connected && camera == FRONT && now - posed >= 120 && watched()) {
+        // how the player moves, for friends with an older version, and for everybody when there are no pictures
+        if (connected && camera == FRONT && now - posed >= (Cam.films() ? 240 : 120) && watched()) {
             posed = now;
             byte[] pose = Selfie.write();
             if (pose != null) Line.media(pose);

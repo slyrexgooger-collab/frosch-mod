@@ -33,8 +33,9 @@ final class Pictures {
             id = FroschClient.id("phone/" + name);
         }
 
+        /** True as soon as there is something to draw. */
         boolean ready() {
-            return ready;
+            return ready || fresh != null;
         }
 
         boolean broken() {
