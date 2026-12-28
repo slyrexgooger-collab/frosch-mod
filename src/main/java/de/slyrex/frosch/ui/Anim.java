@@ -68,7 +68,7 @@ public final class Anim {
      * Like {@link #to} for a place in a list that starts again after its end: goes the short way
      * around, so it can also be a little below 0. n is the length of the list.
      */
-    static float around(long id, int target, int n, float speed) {
+    public static float around(long id, int target, int n, float speed) {
         Value v = get(id, target);
         float half = n / 2f, way = target - v.value + half;
         v.value = target - (way - n * (float) Math.floor(way / n) - half);
@@ -76,7 +76,7 @@ public final class Anim {
     }
 
     /** Seconds that go by faster or slower. A new speed never makes the picture jump. */
-    static float seconds(String name, float speed) {
+    public static float seconds(String name, float speed) {
         Value v = VALUES.computeIfAbsent(id(name), k -> new Value());
         v.value += Math.min(0.1f, (now() - v.time) / 1e9f) * speed;
         v.time = now();

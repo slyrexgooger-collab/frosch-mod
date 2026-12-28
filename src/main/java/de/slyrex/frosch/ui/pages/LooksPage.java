@@ -6,12 +6,12 @@ import de.slyrex.frosch.cosmetic.Outfit;
 import de.slyrex.frosch.feature.Looks;
 import de.slyrex.frosch.feature.PaintedSky;
 import de.slyrex.frosch.ui.Anim;
-import de.slyrex.frosch.ui.Frog;
 import de.slyrex.frosch.ui.Gfx;
 import de.slyrex.frosch.ui.Icon;
 import de.slyrex.frosch.ui.Icons;
 import de.slyrex.frosch.ui.Module;
 import de.slyrex.frosch.ui.Page;
+import de.slyrex.frosch.ui.Pal;
 import de.slyrex.frosch.ui.Portrait;
 import de.slyrex.frosch.ui.Scroll;
 import de.slyrex.frosch.ui.Ui;
@@ -223,7 +223,7 @@ public class LooksPage extends Page {
         float knock = tab == 1 ? Anim.clamp((t - 0.14f) * 14) * (1 - Anim.clamp((t - 0.2f) * 2.4f)) : 0;
         Portrait.hurt(hurt);
         Outfit worn = Outfit.mine();
-        if (!Portrait.draw(cx - 7 * knock, floor + 1, tall, 0.06f + 0.10f * knock, worn, box)) Frog.draw(cx - 24 - 7 * knock, floor - 50, 4);
+        if (!Portrait.draw(cx - 7 * knock, floor + 1, tall, 0.06f + 0.10f * knock, worn, box)) Pal.draw(cx - 24 - 7 * knock, floor - 50, 4);
         if (tab == 1) {
             float swing = t < 0.14f ? Anim.lerp(38, -62, Anim.out(t / 0.14f)) : Anim.lerp(-62, 38, Anim.inOut(Anim.clamp((t - 0.24f) / 0.4f))), size = tall * 0.42f, sx = cx + tall * 0.34f, sy = floor - tall * 0.42f;
             Gfx.push();

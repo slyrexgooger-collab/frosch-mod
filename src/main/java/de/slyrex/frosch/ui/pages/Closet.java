@@ -57,7 +57,7 @@ final class Closet {
         things(c.favorites, FAVORITES);
         things(c.worn, WORN);
         slots(c.locked, LOCKED);
-        slots(c.seen, SEEN);
+        slots(c.seenIn5, SEEN);
         READ.clear();
         c.outfits.removeIf(s -> s == null || s.name == null || s.look == null || s.cape == null || Outfit.read(s.look) == null);
     }
@@ -204,7 +204,7 @@ final class Closet {
     }
 
     static void seen(Slot slot) {
-        keep(slot, true, SEEN, settings().seen);
+        keep(slot, true, SEEN, settings().seenIn5);
     }
 
     // ---------- outfits ----------

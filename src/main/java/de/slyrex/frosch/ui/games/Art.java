@@ -1,6 +1,7 @@
 package de.slyrex.frosch.ui.games;
 
 import de.slyrex.frosch.ui.Gfx;
+import de.slyrex.frosch.ui.Pal;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -124,6 +125,7 @@ final class Art {
      * @param high 1 = as it is, less = flat, more = long
      */
     static void frog(float cx, float bottom, float px, int pose, float lookX, float lookY, float high, boolean blink) {
+        if (Pal.plays(cx, bottom, px, lookX, high)) return;
         Art a = pose > 0 ? FLIES : pose < 0 ? FALLS : SITS;
         boolean bent = high != 1;
         if (bent) {

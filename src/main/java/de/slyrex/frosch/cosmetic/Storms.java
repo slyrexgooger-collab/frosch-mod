@@ -11,13 +11,13 @@ final class Storms {
     /** Puts everything from here on the list of the wardrobe. The first name is saved and sent to others: it never changes. */
     static void list() {
         Wardrobe.kill("mace", "Mace smash", 2.6f, Storms::mace).moment(0.23f, 36).style("Steel", 0x8A94A6, 0x9FE0FF).style("Lava", 0x3A2A2C, 0xFF8A1E).style("Gold", 0xF0B429, 0xFF4B6B)
-                .style("Lollipop", 0xFF7AB0, 0xFFFFFF).style("Theme", 0x4ADE80, 0x5C6575).fresh();
+                .style("Lollipop", 0xFF7AB0, 0xFFFFFF).style("Theme", 0x4ADE80, 0x5C6575);
         Wardrobe.kill("trident", "Trident storm", 2.8f, Storms::tridents).moment(0.5f, 48).style("Sea", 0x2FA39A, 0x9FE9FF).style("Gold", 0xF0B429, 0xFFE95A).style("Coral", 0xFF7A8A, 0xFFD2DE)
-                .style("Storm", 0x3B4252, 0xB98CFF).style("Theme", 0x4ADE80, 0x8A94A6).fresh();
+                .style("Storm", 0x3B4252, 0xB98CFF).style("Theme", 0x4ADE80, 0x8A94A6);
         Wardrobe.kill("arrows", "Arrow rain", 2.7f, Storms::arrows).moment(0.62f, 38).style("Normal", 0x9A7A52, 0xE8364F).style("Spectral", 0xFFE07A, 0xFFFFFF).style("Tipped", 0xB98CFF, 0x4FD8FF)
-                .style("Fire", 0xFF6A1E, 0xFFC93A).fresh();
+                .style("Fire", 0xFF6A1E, 0xFFC93A);
         Wardrobe.kill("portal", "Star well", 3.3f, Storms::well).moment(0.46f, 22).style("Stars", 0x1B1F52, 0x6FE8D0).style("Lava", 0xC4360E, 0xFFB03A).style("Deep sea", 0x0E6A8C, 0xD2FFF6)
-                .style("Dawn", 0xFF8CC8, 0xFFE07A).style("Theme", 0x4ADE80, 0x5F6B66).fresh();
+                .style("Dawn", 0xFF8CC8, 0xFFE07A).style("Theme", 0x4ADE80, 0x5F6B66);
     }
 
     /** For every kind of mace: head, its light and its dark part, glow, handle, bands. */

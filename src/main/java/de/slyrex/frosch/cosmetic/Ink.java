@@ -100,6 +100,11 @@ public final class Ink {
     private Ink() {
     }
 
+    /** True while the players of the world are drawn, and not a figure in a menu. */
+    static boolean inWorld() {
+        return open != null;
+    }
+
     /** Called before the players of the world are drawn. */
     public static void begin() {
         open = BATCHES[turn++ & BATCHES.length - 1];
@@ -113,7 +118,8 @@ public final class Ink {
         if (all == null || all.count == 0) return;
         for (int i = 0; i < LAYERS.length; i++) {
             int layer = i;
-            if (all.has(layer)) out.submitCustomGeometry(pose, LAYERS[layer], (at, v) -> all.draw(layer, v));
+            // the order is said, because the game mixes up the kinds: glass that comes first would hide what is behind it
+            if (all.has(layer)) out.order(layer).submitCustomGeometry(pose, LAYERS[layer], (at, v) -> all.draw(layer, v));
         }
     }
 
@@ -126,7 +132,7 @@ public final class Ink {
         for (int i = 0; i < LAYERS.length; i++) {
             int layer = i;
             Brush.Faces f = b.faces[layer];
-            if (f.count > 0) out.submitCustomGeometry(pose, LAYERS[layer], (at, v) -> {
+            if (f.count > 0) out.order(layer).submitCustomGeometry(pose, LAYERS[layer], (at, v) -> {
                 keep(at, HERE, 0);
                 draw(layer, HERE, 0, v, f, light);
             });

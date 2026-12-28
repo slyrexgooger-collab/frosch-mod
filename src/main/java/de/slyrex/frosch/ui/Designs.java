@@ -3,6 +3,7 @@ package de.slyrex.frosch.ui;
 import com.google.gson.JsonObject;
 import de.slyrex.frosch.FroschConfig;
 import de.slyrex.frosch.config.ThemeSettings.Own;
+import de.slyrex.frosch.feature.Secrets;
 import de.slyrex.frosch.feature.ShareCode;
 import de.slyrex.frosch.ui.Design.Part;
 
@@ -20,35 +21,38 @@ public final class Designs {
     public record Preset(String name, Design design) {
     }
 
+    /** Belongs to a secret: black with bright yellow, like the coin itself. */
+    static final Preset COINS = preset("Coins", ACCENT, 0xFFE61F, SECOND, 0xFFB800, BLEND, 1, BASE, 0x0D0C08, PATTERN, 17, GRAIN, 34, ROUNDNESS, 1, HEADINGS, 1, BACKDROP, Backdrop.COINS, AMOUNT, 45,
+            WATER, 0xA87400, PADS, 0xFFD21F, MASCOT, Mascot.COIN);
     /** The numbers for blocks, animals and backdrops are places in Theme.BLOCKS, Mascot.NAMES and Backdrop.NAMES. */
-    public static final List<Preset> PRESETS = List.of(
+    private static final List<Preset> PRESETS = List.of(
             preset("Pond"),
             preset("Block", ACCENT, 0x86CF55, BASE, 0x2B2119, PATTERN, 1, GRAIN, 40, OPACITY, 100, ROUNDNESS, 0, EDGES, 2, SHADOWS, 0, HEADINGS, 1, TEXTS, 1,
-                    TEXT_SHADOW, 1, NAVIGATION, 2, MASCOT, 6, BACKDROP, 6, AMOUNT, 40, WATER, 0x3F76E4, PADS, 0x3F8F2F),
+                    TEXT_SHADOW, 1, NAVIGATION, 2, BACKDROP, 6, AMOUNT, 40, WATER, 0x3F76E4, PADS, 0x3F8F2F),
             preset("Chest", ACCENT, 0x3F7F2A, BASE, 0xC6C6C6, OPACITY, 100, ROUNDNESS, 0, EDGES, 2, SHADOWS, 0, HEADINGS, 1, TEXTS, 1,
-                    NAVIGATION, 2, MASCOT, 9, BACKDROP, 0, WATER, 0x3F76E4, PADS, 0x3F8F2F),
-            preset("Midnight", ACCENT, 0x93A8FF, SECOND, 0x7CE7FF, BLEND, 1, BASE, 0x0C1122, BACKDROP, 5, AMOUNT, 90, NAVIGATION, 1, MASCOT, 3),
+                    NAVIGATION, 2, BACKDROP, 0, WATER, 0x3F76E4, PADS, 0x3F8F2F),
+            preset("Midnight", ACCENT, 0x93A8FF, SECOND, 0x7CE7FF, BLEND, 1, BASE, 0x0C1122, BACKDROP, 5, AMOUNT, 90, NAVIGATION, 1),
             preset("Neon", ACCENT, 0xFF3DD4, SECOND, 0x2BE4FF, BLEND, 1, BASE, 0x0B0616, OPACITY, 90, ROUNDNESS, 1, BACKDROP, 6, AMOUNT, 70,
-                    WATER, 0x5A14A0, PADS, 0x22D3EE, MASCOT, 4),
+                    WATER, 0x5A14A0, PADS, 0x22D3EE),
             preset("Sakura", ACCENT, 0xFF9EC4, SECOND, 0xFFC9A8, BLEND, 2, BASE, 0x26161F, PATTERN, 6, GRAIN, 14, BACKDROP, 4, AMOUNT, 60,
-                    WATER, 0x8C4A6E, PADS, 0x86B86B, MASCOT, 7),
+                    WATER, 0x8C4A6E, PADS, 0x86B86B),
             preset("End", ACCENT, 0xCF93FF, BASE, 0x150D1F, PATTERN, 12, GRAIN, 45, ROUNDNESS, 1, EDGES, 2, BACKDROP, 5, AMOUNT, 80,
-                    WATER, 0x2B1748, PADS, 0xDFE3A6, MASCOT, 2),
+                    WATER, 0x2B1748, PADS, 0xDFE3A6),
             preset("Nether", ACCENT, 0xFF8442, SECOND, 0xFFC83D, BLEND, 1, BASE, 0x210E0C, PATTERN, 8, GRAIN, 45, ROUNDNESS, 1, EDGES, 2, BACKDROP, 7, AMOUNT, 90,
-                    WATER, 0xD4500F, PADS, 0x7A2230, MASCOT, 1),
+                    WATER, 0xD4500F, PADS, 0x7A2230),
             preset("Ice", ACCENT, 0x1F86D1, SECOND, 0x1FA0B8, BLEND, 1, BASE, 0xE6F2FA, PATTERN, 14, GRAIN, 22, BACKDROP, 2, AMOUNT, 90,
-                    WATER, 0x8CCBF2, PADS, 0xF2FAFF, MASCOT, 10),
+                    WATER, 0x8CCBF2, PADS, 0xF2FAFF),
             preset("Gold", ACCENT, 0xFFCF4A, SECOND, 0xFF9E2C, BLEND, 2, BASE, 0x19140A, PATTERN, 16, GRAIN, 9, ROUNDNESS, 2, AMOUNT, 70,
-                    WATER, 0xA86E12, PADS, 0xD9A62E, MASCOT, 5),
+                    WATER, 0xA86E12, PADS, 0xD9A62E),
             preset("Paper", ACCENT, 0x2E8B62, BASE, 0xF4EFE4, ROUNDNESS, 2, BACKDROP, 0),
             preset("Ocean", ACCENT, 0x3CCBF2, SECOND, 0x4A86FF, BLEND, 1, BASE, 0x081C2B, PATTERN, 15, GRAIN, 28, BACKDROP, 3, AMOUNT, 70,
-                    WATER, 0x1273AA, PADS, 0x3FC48F, MASCOT, 8),
+                    WATER, 0x1273AA, PADS, 0x3FC48F),
             preset("Mono", ACCENT, 0xE9E9E9, BASE, 0x131313, ROUNDNESS, 2, BACKDROP, 0, NAVIGATION, 1, MASCOT, 11, WATER, 0x333333, PADS, 0x6A6A6A),
             preset("Deep dark", ACCENT, 0x2FE3D2, SECOND, 0x1F9FC5, BLEND, 1, BASE, 0x060B0F, PATTERN, 3, GRAIN, 34, ROUNDNESS, 0, EDGES, 2,
-                    WATER, 0x0A3D49, PADS, 0x14757F, MASCOT, 3),
-            preset("Candy", ACCENT, 0xE3559F, SECOND, 0x8A78FF, BLEND, 1, BASE, 0xFDECF4, BACKDROP, 3, AMOUNT, 60, WATER, 0xF7A8CF, PADS, 0x8FD9B6, MASCOT, 7),
+                    WATER, 0x0A3D49, PADS, 0x14757F),
+            preset("Candy", ACCENT, 0xE3559F, SECOND, 0x8A78FF, BLEND, 1, BASE, 0xFDECF4, BACKDROP, 3, AMOUNT, 60, WATER, 0xF7A8CF, PADS, 0x8FD9B6),
             preset("Retro", ACCENT, 0x2F5D2B, BASE, 0xA3B547, OPACITY, 100, ROUNDNESS, 0, EDGES, 2, SHADOWS, 0, HEADINGS, 1, TEXTS, 1,
-                    NAVIGATION, 2, MASCOT, 6, BACKDROP, 0, WATER, 0x5F7F2F, PADS, 0x2F5D2B));
+                    NAVIGATION, 2, BACKDROP, 0, WATER, 0x5F7F2F, PADS, 0x2F5D2B));
 
     private static final int STEPS = 40;
     /** The designs before the last changes, the newest one first. */
@@ -61,6 +65,19 @@ public final class Designs {
     private Designs() {
     }
 
+    /** The designs everybody has. */
+    public static List<Preset> shown() {
+        return PRESETS;
+    }
+
+    /** All ready-made designs; the ones of found secrets come first. */
+    public static List<Preset> presets() {
+        if (!Secrets.has(Secrets.Secret.COINS)) return PRESETS;
+        List<Preset> all = new ArrayList<>(PRESETS);
+        all.addFirst(COINS);
+        return all;
+    }
+
     /** A design that differs from the pond in some parts: part, value, part, value ... */
     private static Preset preset(String name, Object... parts) {
         Design d = Design.POND;
@@ -69,6 +86,11 @@ public final class Designs {
     }
 
     // ---------- changes ----------
+
+    /** A round design without any pictures, for the phone. */
+    static Design plain(int base, int accent) {
+        return Design.POND.with(Part.BASE, base).with(Part.ACCENT, accent & 0xFFFFFF).with(Part.OPACITY, 100);
+    }
 
     /** Called in every frame of the menu: notices each change of a setting, whoever made it, and remembers the design before it. */
     static void check() {
@@ -128,9 +150,9 @@ public final class Designs {
                 .with(HEADINGS, pixel || r.nextInt(5) == 0 ? 1 : 0)
                 .with(TEXTS, pixel ? 1 : 0)
                 .with(TEXT_SHADOW, pixel ? 1 : 0)
-                .with(BACKDROP, r.nextInt(Backdrop.NAMES.length))
+                .with(BACKDROP, r.nextInt(Backdrop.COINS))
                 .with(AMOUNT, 40 + r.nextInt(50))
-                .with(MASCOT, r.nextInt(Mascot.NAMES.length - 1)));
+                .with(MASCOT, Design.now().get(MASCOT)));
     }
 
     // ---------- own designs ----------
@@ -195,6 +217,11 @@ public final class Designs {
         String name = o.has("name") && o.get("name").isJsonPrimitive() ? o.get("name").getAsString().replaceAll("[^\\p{L}\\p{N} .,'+-]", "").strip() : "";
         if (name.length() > 24) name = name.substring(0, 24);
         Design d = Design.read(o.getAsJsonObject("design"));
+        if (!Secrets.has(Secrets.Secret.COINS)) {
+            // the coins stay a secret
+            if (d.get(MASCOT) == Mascot.COIN) d = d.with(MASCOT, Mascot.BUDDY);
+            if (d.get(BACKDROP) == Backdrop.COINS) d = d.with(BACKDROP, 0);
+        }
         add(name.isEmpty() ? "From a friend" : name, d.comfortOf(Design.now()));
         use(d);
         return true;

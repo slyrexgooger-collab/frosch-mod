@@ -108,7 +108,7 @@ public class DesignPage extends Page {
             actions(x1, y, w);
             y += 28;
         }
-        List<Designs.Preset> all = Designs.PRESETS;
+        List<Designs.Preset> all = Designs.presets();
         int cols = Math.max(2, (w + 8) / 106), h = 72;
         float cw = (w - 8f * (cols - 1)) / cols;
         for (int i = 0; i < all.size(); i++) {
@@ -287,7 +287,7 @@ public class DesignPage extends Page {
             y = Ui.toggle(x1, y, w, "Water waves", "Rings from clicks, and waves in the pond", t.waves, v -> t.waves = v);
         }
         y = Ui.toggle(x1, y, w, "Light at the mouse", t.spot, v -> t.spot = v);
-        y = pictures(y + 2, w, "Around the window", Backdrop.NAMES, t.backdrop, 48, Sample::backdrop, v -> t.backdrop = v);
+        y = pictures(y + 2, w, "Around the window", Backdrop.names(), t.backdrop, 48, Sample::backdrop, v -> t.backdrop = v);
         if (t.backdrop > 0) y = Ui.slider(x1, y, w, "How many", t.amount, 5, 100, 5, " %", v -> t.amount = v);
         y = Ui.section(x1, y + 2, w, "Sound");
         y = Ui.toggle(x1, y, w, "Click sounds", c.uiSounds, v -> c.uiSounds = v);
@@ -303,10 +303,17 @@ public class DesignPage extends Page {
         ThemeSettings t = FroschConfig.get().theme;
         Design now = Design.now();
         y = pictures(y, w, "Place of the tabs", new String[]{"Pond", "Left side", "On top"}, t.navigation, 82, (i, a, b, c, d) -> Sample.window(now.with(Part.NAVIGATION, i), a, b, c, d), v -> t.navigation = v);
-        y = pictures(y, w, "Who sits on the open tab", Mascot.NAMES, t.mascot, 44, (i, a, b, c, d) -> {
-            if (i == Mascot.NAMES.length - 1) Icon.CLOSE.draw((a + c) / 2, (b + d) / 2, 9, Gfx.DIM);
-            else Mascot.picture(i, (a + c) / 2, d - 1, 2);
-        }, v -> t.mascot = v);
+        int[] who = Mascot.choices();
+        String[] names = new String[who.length];
+        int picked = 0;
+        for (int i = 0; i < who.length; i++) {
+            names[i] = Mascot.NAMES[who[i]];
+            if (who[i] == t.mascot) picked = i;
+        }
+        y = pictures(y, w, "Who sits on the open tab", names, picked, 44, (i, a, b, c, d) -> {
+            if (who[i] == Mascot.NONE) Icon.CLOSE.draw((a + c) / 2, (b + d) / 2, 9, Gfx.DIM);
+            else Mascot.picture(who[i], (a + c) / 2, d - 1, 2);
+        }, v -> t.mascot = who[v]);
         if (t.navigation != 0) return y;
         y = Ui.section(x1, y, w, "Pond");
         y = auto(y, w, "Water", t.water, 0x1D5348, WATERS, v -> t.water = v);
@@ -359,8 +366,9 @@ public class DesignPage extends Page {
     /** The small moving picture on the card of this page: all designs go by like on a belt. */
     public static void card(float x1, float y1, float x2, float y2, float t, float lift) {
         float h = (y2 - y1) * 0.74f, w = h * 1.75f, step = w + 6, at = t * 9;
-        int n = Designs.PRESETS.size(), first = (int) Math.floor(at / step);
+        List<Designs.Preset> all = Designs.presets();
+        int first = (int) Math.floor(at / step);
         float x = x1 + 8 - at + first * step, y = (y1 + y2 - h) / 2;
-        for (int i = first; x < x2; i++, x += step) Sample.window(Designs.PRESETS.get(Math.floorMod(i, n)).design(), x, y, x + w, y + h);
+        for (int i = first; x < x2; i++, x += step) Sample.window(all.get(Math.floorMod(i, all.size())).design(), x, y, x + w, y + h);
     }
 }

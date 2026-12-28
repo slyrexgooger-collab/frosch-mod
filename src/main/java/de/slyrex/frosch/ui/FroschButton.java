@@ -29,7 +29,7 @@ public class FroschButton extends AbstractWidget {
         Gfx.shadow(x, y + 1, x + width, y + height + 1, 8, 5 + 4 * a, Gfx.alpha(Gfx.lerpColor(0xFF000000, Gfx.ACCENT, a), 0.4f));
         Gfx.round(x, y, x + width, y + height, 8, Gfx.lerpColor(0xC8000000 | Gfx.WINDOW_BOTTOM & 0xFFFFFF, 0xF0000000 | Gfx.WINDOW_TOP & 0xFFFFFF, a));
         Gfx.outline(x, y, x + width, y + height, 8, Gfx.lerpColor(0x40FFFFFF, Gfx.ACCENT, a));
-        Frog.draw(x + 5, y + 7 - 2.5f * hop, 1);
+        Pal.draw(x + 5, y + 7 - 2.5f * hop, 1);
         Gfx.end();
     }
 

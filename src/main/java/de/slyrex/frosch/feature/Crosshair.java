@@ -2,6 +2,7 @@ package de.slyrex.frosch.feature;
 
 import com.mojang.blaze3d.platform.Window;
 import de.slyrex.frosch.FroschConfig;
+import de.slyrex.frosch.phone.Phone;
 import de.slyrex.frosch.ui.Anim;
 import de.slyrex.frosch.ui.Gfx;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
@@ -36,6 +37,7 @@ public final class Crosshair {
 
     public static HudElement replace(HudElement original) {
         return (g, delta) -> {
+            if (Phone.filming()) return;
             if (!FroschConfig.get().crosshairCustom) {
                 original.extractRenderState(g, delta);
                 return;

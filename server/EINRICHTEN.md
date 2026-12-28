@@ -58,3 +58,27 @@ Stimmen, Cosmetics und Einstellungen bleiben dabei erhalten.
 Der Free-Plan von Cloudflare reicht für ca. 1000 Einträge pro Tag, Stimmen und geänderte Cosmetics
 zusammen, und für 100.000 Anfragen pro Tag. Das sind ungefähr 3000 Spielstunden aller Spieler zusammen
 an einem Tag.
+
+# Handy-Server (Frog-Phone) einrichten
+
+Der zweite Server verbindet die Handys: Freunde, Nachrichten, Anrufe, Spiele zu zweit, Namensschilder
+und Emotes. Er liegt in `server/phone/` und heißt bei Cloudflare `frosch-phone`. Er braucht ein
+*Durable Object*. Das legt man am einfachsten mit dem Programm `wrangler` an:
+
+1. [Node.js](https://nodejs.org) installieren.
+2. Im Ordner `server/phone` ein Terminal öffnen und `npx wrangler login` eingeben. Im Browser geht
+   Cloudflare auf, dort auf **Allow** klicken.
+3. `npx wrangler deploy` eingeben. Am Ende steht die Adresse:
+   `https://frosch-phone.<dein Konto>.workers.dev`.
+4. Die Adresse im Browser öffnen. Steht dort `ribbit`, läuft der Server.
+
+Die Adresse steht fest in der Mod. Eine andere trägt man in `config/froschmod.json` unter `phone` bei
+`server` ein.
+
+**Aktualisieren:** noch einmal `npx wrangler deploy`. Freunde, Gruppen und Bestwerte bleiben.
+
+**Gespeichert werden** nur Account-Nummern, Freunde, Gruppen, laufende Spiele, Bestwerte und
+Nachrichten, bis sie angekommen sind (höchstens 30 Tage). Ton und Video werden nur weitergereicht.
+
+**Grenzen:** Der Free-Plan reicht für ungefähr 27 Stunden Reden und Video am Tag, alle Spieler zusammen.
+Schreiben und Spielen brauchen fast nichts.
