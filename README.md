@@ -20,6 +20,12 @@ Get the `.jar` for your version from the [Releases](../../releases) page. There 
 4. Start Minecraft with the Fabric profile. Press **Right Shift** or click the frog button in the
    top left of the title screen or pause menu to open the menu, and press **H** for your Frog-Phone.
 
+## New in 5.0.2
+
+- **Smooth calls**: Minecraft slows down to 30 pictures a second, and later to 10, when you press no key for a
+  while. In a call that no longer happens, so you can stand still and talk.
+- **Better video**: in most places your friends get more and sharper pictures, and the camera waits when your computer is busy.
+
 ## New in 5.0.1
 
 - **The microphone works in calls**: a quiet microphone gets louder by itself, the noise of the room stays
