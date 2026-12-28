@@ -14,6 +14,7 @@
     "ContainerScreenAccessor",
     "ContainerScreenMixin",
     "FogRendererMixin",
+    "FramerateLimitTrackerMixin",
     "GameRendererMixin",
     "ItemEntityRendererMixin",
     "ItemModelResolverMixin",
