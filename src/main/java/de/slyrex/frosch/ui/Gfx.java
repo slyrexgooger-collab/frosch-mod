@@ -105,6 +105,15 @@ public final class Gfx {
         return old;
     }
 
+    /** Draws with the plain design of the phone from now on, on white or on black. Returns the old one for {@link #undress}. */
+    public static Object dress(boolean light, int accent) {
+        return use(Theme.of(Designs.plain(light ? 0xF2F2F7 : 0x000000, accent)));
+    }
+
+    public static void undress(Object old) {
+        use((Theme) old);
+    }
+
     /**
      * Pages put thin layers of white and black on the window to make a place lighter or darker. On a light
      * window they change places: white becomes a dark layer, and black a bright one below the dark texts.
@@ -121,6 +130,12 @@ public final class Gfx {
     /** Starts drawing with the size of the normal GUI, for the HUD and everything else outside of the menu. */
     public static void begin(GuiGraphicsExtractor graphics) {
         begin(graphics, 1);
+        menu = false;
+    }
+
+    /** The same in another size, for things that are not a page of the menu. */
+    public static void beginPlain(GuiGraphicsExtractor graphics, float size) {
+        begin(graphics, size);
         menu = false;
     }
 
@@ -175,7 +190,7 @@ public final class Gfx {
      * With a big GUI scale (e.g. "Auto" on 1080p) the menu would be cramped. Then it is drawn one
      * whole scale step smaller, so it stays sharp and has room for its columns.
      */
-    static float menuScale() {
+    public static float menuScale() {
         Window w = Minecraft.getInstance().getWindow();
         int gs = Math.max(1, w.getGuiScale()), e = gs;
         while (e > 2 && (w.getWidth() / e < 560 || w.getHeight() / e < 330)) e--;
@@ -634,12 +649,12 @@ public final class Gfx {
     }
 
     /** Column of an area under a curve: from the slanted top edge down to the bottom. */
-    static void strip(float x1, float top1, float x2, float top2, float bottom1, float bottom2, int top, int bottom) {
+    public static void strip(float x1, float top1, float x2, float top2, float bottom1, float bottom2, int top, int bottom) {
         int a = alpha(top, fade), b = alpha(bottom, fade);
         quad(x1, top1, a, x1, bottom1, b, x2, bottom2, b, x2, top2, a);
     }
 
-    static void triangle(float ax, float ay, float bx, float by, float cx, float cy, int color) {
+    public static void triangle(float ax, float ay, float bx, float by, float cx, float cy, int color) {
         int c = alpha(color, fade);
         quad(ax, ay, c, bx, by, c, cx, cy, c, ax, ay, c);
     }
@@ -721,7 +736,7 @@ public final class Gfx {
     }
 
     /** From now on {@link #corner} takes its picture from this texture; null when all corners are drawn. */
-    static void picture(Identifier texture) {
+    public static void picture(Identifier texture) {
         flush();
         if (texture == null) {
             picture = null;
@@ -732,7 +747,7 @@ public final class Gfx {
     }
 
     /** Corner of a picture; u and v go from 0 to 1. Four of them make a quad, starting at the top left and going down first. */
-    static void corner(float x, float y, float u, float v, int color) {
+    public static void corner(float x, float y, float u, float v, int color) {
         Matrix3x2f m = g.pose();
         vertex(m.m00 * x + m.m10 * y + m.m20, m.m01 * x + m.m11 * y + m.m21, u, v, alpha(color, fade));
     }
@@ -788,13 +803,17 @@ public final class Gfx {
     }
 
     static void icon(Icon icon, float cx, float cy, float size, int color) {
+        icon(icon, cx, cy, size, color, false);
+    }
+
+    static void icon(Icon icon, float cx, float cy, float size, int color, boolean solid) {
         color = alpha(color, fade);
         if (color >>> 24 == 0) return;
         // sizes in the code are halves (7, 9.5, ...); anything else is an icon that grows or shrinks. It is
         // scaled from a few pictures, because one for every size would fill up the atlas
         boolean rest = Math.abs(size * 2 - Math.round(size * 2)) < 0.002f;
         int px = rest ? Math.max(4, Math.round(size * unit)) : Math.max(8, (int) Math.ceil(size * unit / 8) * 8);
-        Atlas.Cell c = icon.cell(px);
+        Atlas.Cell c = icon.cell(px, solid);
         Matrix3x2f m = g.pose();
         float now = scale * zoomOf(m), s = rest ? px / unit : size;
         if (Math.abs(m.m01) > 0.001f) {

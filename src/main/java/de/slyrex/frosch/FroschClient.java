@@ -1,9 +1,11 @@
 package de.slyrex.frosch;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import de.slyrex.frosch.cosmetic.EmotePlay;
 import de.slyrex.frosch.cosmetic.KillShow;
 import de.slyrex.frosch.cosmetic.TrailShow;
 import de.slyrex.frosch.cosmetic.Outfits;
+import de.slyrex.frosch.cosmetic.Wardrobe;
 import de.slyrex.frosch.feature.AhPrices;
 import de.slyrex.frosch.feature.BuddyCare;
 import de.slyrex.frosch.feature.Cape;
@@ -23,6 +25,7 @@ import de.slyrex.frosch.feature.Places;
 import de.slyrex.frosch.feature.PrivateChats;
 import de.slyrex.frosch.feature.Profiles;
 import de.slyrex.frosch.feature.ScreenEffects;
+import de.slyrex.frosch.feature.Secrets;
 import de.slyrex.frosch.feature.Session;
 import de.slyrex.frosch.feature.StarterPacks;
 import de.slyrex.frosch.feature.Stats;
@@ -33,9 +36,12 @@ import de.slyrex.frosch.feature.Warnings;
 import de.slyrex.frosch.feature.Watcher;
 import de.slyrex.frosch.feature.Zoom;
 import de.slyrex.frosch.hud.Hud;
+import de.slyrex.frosch.phone.Phone;
+import de.slyrex.frosch.phone.PhoneHud;
 import de.slyrex.frosch.ui.CalcOverlay;
 import de.slyrex.frosch.ui.ChatOverlay;
 import de.slyrex.frosch.ui.ContentsTooltip;
+import de.slyrex.frosch.ui.EmoteWheel;
 import de.slyrex.frosch.ui.FroschButton;
 import de.slyrex.frosch.ui.FroschScreen;
 import de.slyrex.frosch.ui.Gfx;
@@ -87,7 +93,7 @@ public final class FroschClient implements ClientModInitializer {
     private static int ticks;
     /** Features that run on their own. One that fails is left out until the next start, so it cannot stop the game. */
     private static final List<Consumer<Minecraft>> FEATURES = new ArrayList<>(List.of(Watcher::tick, BuddyCare::tick, Stats::tick, Tasks::tick, Profiles::tick, Hotkeys::tick,
-            Gallery::tick, ScreenEffects::tick, Performance::tick));
+            Gallery::tick, ScreenEffects::tick, Performance::tick, Phone::tick));
 
     public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
@@ -101,6 +107,7 @@ public final class FroschClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         FroschConfig.load();
+        Wardrobe.found = name -> Secrets.has(Secrets.Secret.valueOf(name));
         MyLooks.addReady();
         PrivateChats.load();
         Gfx.applyTheme();
@@ -111,10 +118,11 @@ public final class FroschClient implements ClientModInitializer {
         Zoom.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.froschmod.zoom", InputConstants.Type.KEYBOARD, InputConstants.KEY_C, category));
 
         HudElementRegistry.addLast(id("hud"), Hud::render);
+        HudElementRegistry.addLast(id("phone"), PhoneHud::renderHud);
         HudElementRegistry.addLast(id("toasts"), Toasts::renderHud);
         HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, Crosshair::replace);
 
-        for (Runnable init : List.<Runnable>of(BuddyCare::init, Stats::init, Tasks::init, Profiles::init, Hotkeys::init, Gallery::init, ScreenEffects::init, Performance::init)) {
+        for (Runnable init : List.<Runnable>of(BuddyCare::init, Stats::init, Tasks::init, Profiles::init, Hotkeys::init, Gallery::init, ScreenEffects::init, Performance::init, Phone::init, EmoteWheel::register)) {
             try {
                 init.run();
             } catch (RuntimeException e) {
@@ -178,6 +186,7 @@ public final class FroschClient implements ClientModInitializer {
         ScreenEvents.afterExtract(screen).register((s, g, mx, my, delta) -> {
             // the calculator is drawn earlier, so that tooltips and the item on the cursor stay above it
             if (s instanceof ChatScreen) Overlay.render(s, g);
+            PhoneHud.render(g);
             Toasts.render(g);
         });
     }
@@ -195,6 +204,8 @@ public final class FroschClient implements ClientModInitializer {
         KillShow.tick(mc);
         Hits.tick(mc);
         TrailShow.tick(mc);
+        EmotePlay.tick(mc);
+        EmoteWheel.tick(mc);
         if (ticks % 5 == 0) AhPrices.tick(mc);
         if (ticks % 10 == 0) {
             Warnings.tick(mc);

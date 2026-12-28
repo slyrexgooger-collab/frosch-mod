@@ -6,6 +6,7 @@ import de.slyrex.frosch.cosmetic.Wardrobe;
 import de.slyrex.frosch.cosmetic.Wardrobe.Slot;
 import de.slyrex.frosch.cosmetic.Wardrobe.Style;
 import de.slyrex.frosch.cosmetic.Wardrobe.Thing;
+import de.slyrex.frosch.feature.Secrets;
 import de.slyrex.frosch.ui.Anim;
 import de.slyrex.frosch.ui.Gfx;
 import de.slyrex.frosch.ui.Icon;
@@ -57,6 +58,8 @@ final class ClosetGrid {
     private List<Found> here = List.of(), elsewhere = List.of();
     /** The list has to be made again; the open panel has to be scrolled into view. */
     private boolean stale, reveal;
+    /** A new code brings new things. */
+    private int secrets;
     /** Search shows things from all places, but only the last one that was clicked is open. */
     private Thing clicked;
     private Outfit worn;
@@ -93,6 +96,7 @@ final class ClosetGrid {
 
     private void list() {
         stale = false;
+        secrets = Secrets.count();
         String text = search.trimmed().toLowerCase(Locale.ROOT);
         List<Found> mine = new ArrayList<>(), others = new ArrayList<>();
         for (Thing t : Wardrobe.all(slot)) if (passes(t)) find(t, text, mine);
@@ -132,7 +136,7 @@ final class ClosetGrid {
     void draw(int x, int y, int w, int bottom) {
         worn = Outfit.mine();
         y = filters(x, y, w);
-        if (stale) list();
+        if (stale || secrets != Secrets.count()) list();
         view = bottom - y + 3;
         int start = scroll.begin(x - 3, y - 3, x + w + 1, bottom), at = start + 3, wide = w - 5;
         at = tiles("here", here, x, at, wide, start);

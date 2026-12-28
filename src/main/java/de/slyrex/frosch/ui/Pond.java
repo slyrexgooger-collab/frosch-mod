@@ -199,6 +199,13 @@ final class Pond {
         float ry = rx * 0.24f;
         Gfx.ellipse(x, y + 2.6f, rx * 1.05f, ry * 1.1f, 0x50000000);
         Gfx.ellipse(x, y + 1.3f, rx, ry, t.padSide);
+        if (t.coins) {
+            // a coin that lies on the gold
+            Gfx.ellipse(x, y, rx, ry, 0xFFFFF23A, 0xFFE2A800);
+            Gfx.ellipse(x, y + 0.2f, rx * 0.8f, ry * 0.78f, Gfx.lerpColor(0xFFD79A00, 0xFFFFFFFF, 0.14f * hover), 0xFFFFD021);
+            Gfx.ellipse(x, y + 0.6f, rx * 0.76f, ry * 0.7f, Gfx.lerpColor(0xFFFFD021, 0xFFFFFFFF, 0.2f * hover), 0xFFF3B414);
+            return;
+        }
         Gfx.ellipse(x, y, rx, ry, top, t.padLow);
         // the cut every lily pad has
         int gap = Gfx.lerpColor(Gfx.WATER, Gfx.ACCENT, 0.16f);

@@ -19,7 +19,7 @@ public final class Theme {
     static final int[] WIDTH = {600, 720, 880, 4000}, HEIGHT = {360, 430, 530, 4000};
     /** Blocks that can shine through the window. Only textures that do not move. */
     public static final String[] BLOCKS = {"", "dirt", "stone", "deepslate_tiles", "oak_planks", "dark_oak_planks", "cherry_planks", "moss_block", "nether_bricks",
-            "netherrack", "end_stone", "purpur_block", "obsidian", "amethyst_block", "packed_ice", "dark_prismarine", "gold_block"};
+            "netherrack", "end_stone", "purpur_block", "obsidian", "amethyst_block", "packed_ice", "dark_prismarine", "gold_block", "black_concrete_powder"};
     /** How much is left of the corners of the round design. */
     private static final float[] ROUND = {0, 0.35f, 0.7f, 1};
     /** Text on light and on dark windows, and thin dark layers on light windows. */
@@ -42,6 +42,8 @@ public final class Theme {
     final boolean blur, shadows, pixelHeadings, pixelTexts, textShadow, spot, waves;
     /** The player picked a color for the water, so the pictures of the pond take it on too. */
     final boolean tinted;
+    /** Coins sit and swim where there are animals and lily pads in the other designs. */
+    final boolean coins;
     /** The block behind the window color, or null. */
     final Identifier block;
 
@@ -103,6 +105,7 @@ public final class Theme {
         int pool = w >= 0 ? w : light ? Gfx.mix(0x86C5DA, a, 0.15f) : Gfx.mix(0x12303A, a, 0.20f);
         int depth = w >= 0 ? Gfx.mix(w, 0x000000, light ? 0.3f : 0.62f) : light ? Gfx.mix(0x4E9CB8, a, 0.10f) : Gfx.mix(0x050D12, a, 0.05f);
         tinted = w >= 0;
+        coins = d.get(Part.MASCOT) == Mascot.COIN;
         water = solid(pool);
         deep = solid(depth);
         pad = solid(p >= 0 ? p : Gfx.mix(0x3FA85F, a, 0.25f));

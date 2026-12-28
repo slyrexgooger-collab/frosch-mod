@@ -8,9 +8,13 @@ import de.slyrex.frosch.config.ClosetSettings;
 import de.slyrex.frosch.config.GallerySettings;
 import de.slyrex.frosch.config.GameSettings;
 import de.slyrex.frosch.config.HomeSettings;
+import de.slyrex.frosch.config.BeforeCoins;
 import de.slyrex.frosch.config.HudSettings;
 import de.slyrex.frosch.config.PerformanceSettings;
 import de.slyrex.frosch.config.PetSettings;
+import de.slyrex.frosch.config.PhoneSettings;
+import de.slyrex.frosch.config.EmoteSettings;
+import de.slyrex.frosch.config.TagSettings;
 import de.slyrex.frosch.config.ProfileSettings;
 import de.slyrex.frosch.config.ProgressSettings;
 import de.slyrex.frosch.config.ScreenSettings;
@@ -51,6 +55,12 @@ public final class FroschConfig {
     public SearchSettings search = new SearchSettings();
     public PerformanceSettings performance = new PerformanceSettings();
     public BuilderSettings builder = new BuilderSettings();
+    public PhoneSettings phone = new PhoneSettings();
+    public TagSettings tag = new TagSettings();
+    public EmoteSettings moves = new EmoteSettings();
+    /** Secrets that were found with a code, and whether they are switched on. */
+    public Map<String, Boolean> secrets = new LinkedHashMap<>();
+    public BeforeCoins beforeCoins = new BeforeCoins();
 
     // ---------- Menu and theme ----------
     /** Accent color of the menu and HUD (RGB). */
@@ -463,6 +473,8 @@ public final class FroschConfig {
             if (x >= 0 && y >= 0) spot("keys", x, y);
         }
         if (old.has("capeStyle") && !old.has("cape")) cape = Cape.oldId(old.get("capeStyle").getAsInt());
+        // since 5.0 the own buddy sits where the frogs of version 4 were
+        if (!old.has("secrets") && theme != null && theme.mascot < 6) theme.mascot = 0;
         crosshairColor &= 0xFFFFFF;
         // up to 3.1 these lists held fixed patterns that PmReader replaces
         for (List<String> list : java.util.Arrays.asList(pmPatternsIn, pmPatternsOut)) {

@@ -66,18 +66,29 @@ public record Outfit(String cape, String hat, String face, String wings, String 
         return new Outfit(cape, hat, face, wings, buddy, aura, trail, kill, rgb, fit);
     }
 
-    /** Puts on everything of this outfit except the cape. The styles the player picked by hand stay remembered. */
+    /** Puts on everything of this outfit except the cape, and nothing that belongs to a secret the player has not found. The styles the player picked by hand stay remembered. */
     public void putOn() {
         FroschConfig c = FroschConfig.get();
-        c.hat = hat;
-        c.face = face;
-        c.wings = wings;
-        c.buddy = buddy;
-        c.aura = aura;
-        c.trail = trail;
-        c.killEffect = kill;
-        c.fit = fit.code();
+        Outfit o = known();
+        c.hat = o.hat;
+        c.face = o.face;
+        c.wings = o.wings;
+        c.buddy = o.buddy;
+        c.aura = o.aura;
+        c.trail = o.trail;
+        c.killEffect = o.kill;
+        c.fit = o.fit.code();
         FroschConfig.save();
+    }
+
+    /** The same without things nobody knows, or that only a code unlocks. */
+    private Outfit known() {
+        Outfit o = this;
+        for (Slot s : Slot.values()) {
+            Thing t = o.thing(s);
+            if (t == null || !t.open()) o = o.with(s, "", 0);
+        }
+        return o;
     }
 
     /** As a short text for saved outfits and for friends, "" when nothing is worn. */
@@ -89,10 +100,10 @@ public record Outfit(String cape, String hat, String face, String wings, String 
     public static Outfit read(String text) {
         Outfit o = Outfits.read(text);
         if (o == null) return null;
+        o = o.known();
         for (Slot s : Slot.values()) {
             Thing t = o.thing(s);
-            if (t == null) o = o.with(s, "", 0);
-            else if (o.style(s) >= Math.max(1, t.styles().size())) o = o.with(s, t.id(), 0);
+            if (t != null && o.style(s) >= Math.max(1, t.styles().size())) o = o.with(s, t.id(), 0);
         }
         return o;
     }

@@ -18,17 +18,17 @@ final class Gear {
     /** Everything for the back that is new; it comes after the old things. */
     static void list() {
         Wardrobe.back("shulkerbag", "Shulker backpack", Packs::shulkerbag).style("Shulker", 0x976797).style("White", 0xE4E8EC).style("Black", 0x34343E).style("Red", 0xB4302C).style("Orange", 0xF0761A)
-                .style("Yellow", 0xF8C028).style("Lime", 0x70C01E).style("Cyan", 0x1A9098).style("Blue", 0x3C46B0).style("Theme", 0x4ADE80).fresh();
+                .style("Yellow", 0xF8C028).style("Lime", 0x70C01E).style("Cyan", 0x1A9098).style("Blue", 0x3C46B0).style("Theme", 0x4ADE80);
         Wardrobe.back("guitar", "Guitar", Gear::guitar).style("Oak", 0xD8A05A, 0x6E4422).style("Cherry", 0xFFBCD4, 0x8C3A5C).style("Rock", 0xE23B3B, 0xF4F4F4).style("Sunburst", 0xFFC84A, 0x3A2014).style("Nether", 0x26222C, 0xFF7A1E)
-                .style("Theme", 0x4ADE80, 0x1E222C).fresh();
+                .style("Theme", 0x4ADE80, 0x1E222C);
         Wardrobe.back("banner", "Banner", Gear::banner).style("Frog", 0x1F7A42, 0x5CF08E).style("Creeper", 0x5CB84A, 0x10180E).style("Skull", 0x1E1C24, 0xF0EEE6).style("Ominous", 0xE4E6E8, 0x1E7A78).style("Royal", 0xB4202C, 0xFFC93A)
-                .style("Theme", 0x4ADE80, 0xFFFFFF).fresh();
+                .style("Theme", 0x4ADE80, 0xFFFFFF);
         Wardrobe.back("trident", "Trident", Gear::trident).style("Drowned", 0x5CB0A0, 0xB8F0DC).style("Channeling", 0xA8B8CC, 0xFFE04A).style("Riptide", 0x4FA0E8, 0x8CF0FF).style("Golden", 0xFFD04A, 0x7A2430).style("Nether", 0x4A444C, 0xFF7A1E)
-                .style("Coral", 0xFF8AB8, 0x2A6A8C).style("Theme", 0x4ADE80).fresh();
+                .style("Coral", 0xFF8AB8, 0x2A6A8C).style("Theme", 0x4ADE80);
         Wardrobe.back("spider", "Spider legs", Limbs::spider).style("Spider", 0x4A3E38, 0xE02424).style("Cave spider", 0x1C5A66, 0xE02424).style("Black widow", 0x17141A, 0xF03030).style("Ender", 0x1E1828, 0xD884FF).style("Bone", 0xE8E0CC, 0x4A4450)
-                .style("Theme", 0x9AA4B4, 0x4ADE80).fresh();
+                .style("Theme", 0x9AA4B4, 0x4ADE80);
         Wardrobe.back("copper", "Copper wings", Frames::copper).style("Patina", 0xD0744E, 0x52A284).style("Copper", 0xD0744E, 0xF0A07A).style("Exposed", 0xA17D68, 0xC8A088).style("Weathered", 0x6C996E, 0x94C090).style("Oxidized", 0x52A284, 0x84D8B4)
-                .style("Aging", 0xF0A07A, 0x35745F).fresh();
+                .style("Aging", 0xF0A07A, 0x35745F);
     }
 
     // ---------- helpers ----------

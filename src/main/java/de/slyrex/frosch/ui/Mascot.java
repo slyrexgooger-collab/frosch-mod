@@ -1,12 +1,17 @@
 package de.slyrex.frosch.ui;
 
 import de.slyrex.frosch.FroschConfig;
+import de.slyrex.frosch.feature.Secrets;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 
+import java.util.Arrays;
+
 /** The small animal that sits on the open tab and jumps when another one is picked. */
 public final class Mascot {
-    public static final String[] NAMES = {"Green frog", "Orange frog", "White frog", "Blue frog", "Pink frog", "Golden frog", "Slime", "Axolotl", "Duck", "Fox", "Penguin", "None"};
+    /** Designs save the place in this list, so new ones come last. */
+    public static final String[] NAMES = {"My buddy", "Orange frog", "White frog", "Blue frog", "Pink frog", "Golden frog", "Slime", "Axolotl", "Duck", "Fox", "Penguin", "None", "Green frog", "Coin"};
+    public static final int BUDDY = 0, NONE = 11, GREEN = 12, COIN = 13;
     private static final int FROGS = 6, BLACK = 0xFF16201B, WHITE = 0xFFFFFFFF;
 
     /** 12 pixels wide. G, D, L and X are the main, dark, light and extra color, E is an eye; the frogs have W and B for the two halves of an eye. */
@@ -70,6 +75,7 @@ public final class Mascot {
     private record Animal(String[] sits, String[] jumps, int main, int dark, int light, int extra, SoundEvent jump, SoundEvent voice) {
     }
 
+    /** The first one is there as long as the player has no buddy. */
     private static final Animal[] ANIMALS = {
             frog(0xFF3DDC84, 0xFF1E8C4E, 0xFFB8F5C8), frog(0xFFD9824A, 0xFF9E5428, 0xFFF8DDB0), frog(0xFFE4DFD2, 0xFFA99C86, 0xFFFFFCF2),
             frog(0xFF5596F5, 0xFF2C5CB0, 0xFFCBE0FF), frog(0xFFF58AB8, 0xFFBE4F86, 0xFFFFDCEB), frog(0xFFF5C542, 0xFFB57F12, 0xFFFFF1BD),
@@ -97,7 +103,14 @@ public final class Mascot {
 
     /** True if the player wants no animal at all; then the open tab keeps its icon. */
     static boolean none() {
-        return Gfx.theme().mascot >= ANIMALS.length;
+        return Gfx.theme().mascot == NONE;
+    }
+
+    /** What can be picked, in the order of the page: the coin only when its secret was found, nothing at the end. */
+    public static int[] choices() {
+        int[] all = {BUDDY, GREEN, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, NONE, NONE};
+        if (Secrets.has(Secrets.Secret.COINS)) all[12] = COIN;
+        return all[12] == COIN ? all : Arrays.copyOf(all, 13);
     }
 
     /** True while it sits on a tab. */
@@ -123,14 +136,14 @@ public final class Mascot {
             if (!jumping) leaves.accept(startX);
             float way = (float) Math.hypot(startX - tx, startY - ty);
             start(now, jumping ? 0 : 0.06f, 0.35f + 0.05f * Math.min(4, way / 100));
-            if (!none()) Ui.sound(animal().jump, 1.35f, 0.22f);
+            if (!none()) Ui.sound(coin() ? SoundEvents.ARMOR_EQUIP_GOLD.value() : animal().jump, 1.35f, 0.22f);
         }
         float u = Math.max(0, ((now - jumpStart) / 1e9f * Anim.speed() - duck) / jumpTime);
         if (jumping && (u >= 1 || !FroschConfig.get().uiAnimations)) {
             jumping = false;
             lands.accept(tx);
             Anim.kick(Anim.id("mascotSquash"), -13);
-            if (!none()) Ui.sound(SoundEvents.FROG_STEP, 1.1f, 0.35f);
+            if (!none()) Ui.sound(coin() ? SoundEvents.ARMOR_EQUIP_CHAIN.value() : SoundEvents.FROG_STEP, 1.1f, 0.35f);
         }
         if (!jumping) {
             x = tx;
@@ -168,19 +181,35 @@ public final class Mascot {
         if (jumping || none()) return;
         greeted = Anim.millis();
         Anim.kick(Anim.id("mascotSquash"), -7);
-        Ui.sound(animal().voice, 1.1f, 0.5f);
+        if (coin()) Ui.sound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.9f, 0.4f);
+        else Ui.sound(animal().voice, 1.1f, 0.5f);
     }
 
+    private static boolean coin() {
+        return Gfx.theme().mascot == COIN;
+    }
+
+    /** Pictures and sounds; the buddies share the ones of the green frog. */
     private static Animal animal() {
-        return ANIMALS[Gfx.theme().mascot];
+        return ANIMALS[Gfx.theme().mascot % GREEN];
     }
 
     /** One of the animals standing on a point, for small pictures. */
     public static void picture(int kind, float cx, float bottom, float px) {
-        if (kind < ANIMALS.length) paint(kind, cx, bottom, px, false, 1, 0);
+        if (kind != NONE) paint(kind, cx, bottom, px, false, 1, 0);
     }
 
     private static void paint(int kind, float cx, float bottom, float px, boolean air, int look, float croak) {
+        if (kind == COIN) {
+            Coin.stand(cx, bottom, 6 * px);
+            return;
+        }
+        if (kind == BUDDY && Pal.buddy()) {
+            Pal.stand(cx, bottom, 1.1f * px, -24 * look);
+            return;
+        }
+        // the green frog is number 12, and also there for players without a buddy
+        kind %= GREEN;
         Animal a = ANIMALS[kind];
         String[] art = air ? a.jumps : a.sits;
         float left = cx - 6 * px, top = bottom - art.length * px;

@@ -366,7 +366,7 @@ public final class Layouts {
 
     private static Style clean(Style s) {
         if (s == null) return new Style();
-        s.box = within(s.box, 0, HudPart.BOXES.length - 1);
+        s.box = within(s.box, 0, HudPart.kinds() - 1);
         s.opacity = within(s.opacity, 0, 100);
         s.round = within(s.round, 0, 10);
         s.padding = within(s.padding, 0, 8);

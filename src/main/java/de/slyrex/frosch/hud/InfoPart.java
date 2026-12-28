@@ -5,9 +5,9 @@ import de.slyrex.frosch.feature.Kits;
 import de.slyrex.frosch.feature.Session;
 import de.slyrex.frosch.feature.Warnings;
 import de.slyrex.frosch.ui.Anim;
-import de.slyrex.frosch.ui.Frog;
 import de.slyrex.frosch.ui.Gfx;
 import de.slyrex.frosch.ui.Icons;
+import de.slyrex.frosch.ui.Pal;
 import de.slyrex.frosch.ui.Ui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -19,7 +19,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Panel with FPS, ping, position, time, totems, kit and armor. A frog sits on top of it. */
+/** Panel with FPS, ping, position, time, totems, kit and armor. The own buddy sits on top of it. */
 final class InfoPart extends HudPart {
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
     private static final int ROW = 12, FROG = 8;
@@ -133,7 +133,7 @@ final class InfoPart extends HudPart {
     protected void draw(boolean sample) {
         int width = width(sample), frog = frog(), y = frog + 4;
         box(0, frog, width, height(sample));
-        if (frog > 0) Frog.draw(width - 21, -padding(), 1);
+        if (frog > 0) Pal.draw(width - 21, -padding(), 1);
         if (rows.isEmpty() && armor.isEmpty()) write(false, Gfx.SMALL, "Empty", 8, y + 3, quiet());
         for (Row r : rows) {
             if (icons()) item(r.icon, 6, y + 1, 10);
@@ -164,6 +164,6 @@ final class InfoPart extends HudPart {
         y = Ui.toggle(x, y, w, "Totems", "Totems you carry, and how many of yours popped", c.hudTotems, v -> c.hudTotems = v);
         y = Ui.toggle(x, y, w, "Armor", c.hudArmor, v -> c.hudArmor = v);
         y = Ui.toggle(x, y, w, "Fight kit", "What is missing from the kit you picked", c.kitHud, v -> c.kitHud = v);
-        return Ui.toggle(x, y, w, "Frog on top", choice(NO_FROG) == 0, v -> choose(NO_FROG, v ? 0 : 1));
+        return Ui.toggle(x, y, w, "Buddy on top", choice(NO_FROG) == 0, v -> choose(NO_FROG, v ? 0 : 1));
     }
 }

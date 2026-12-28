@@ -189,7 +189,9 @@ public final class Actions {
     }
 
     private static Action of(Module m) {
-        return new Action("page:" + m.name(), Group.PAGES, m.title, m.sub, m.stack(), null, () -> Minecraft.getInstance().gui.setScreen(FroschScreen.at(m, null)));
+        return new Action("page:" + m.name(), Group.PAGES, m.title, m.sub, m.stack(), null, () -> {
+            if (!FroschScreen.phone(m)) Minecraft.getInstance().gui.setScreen(FroschScreen.at(m, null));
+        });
     }
 
     private static Action of(Acts.Trick t) {

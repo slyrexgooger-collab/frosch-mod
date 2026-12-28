@@ -5,6 +5,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /** Everything there is to wear, sorted by where it goes. The classes that paint the things put them on the list. */
 public final class Wardrobe {
@@ -34,6 +35,7 @@ public final class Wardrobe {
         private final List<Style> styles = new ArrayList<>();
         private float moment = 0.3f, middle = 24;
         private boolean fresh;
+        private String secret;
 
         private Thing(Slot slot, String id, String title, float size, Painter painter) {
             this.slot = slot;
@@ -75,6 +77,16 @@ public final class Wardrobe {
         Thing fresh() {
             fresh = true;
             return this;
+        }
+
+        /** Only who has found this secret can wear it; see feature.Secrets. */
+        Thing secret(String name) {
+            secret = name;
+            return this;
+        }
+
+        public boolean open() {
+            return secret == null || found.test(secret);
         }
 
         public Slot slot() {
@@ -141,7 +153,17 @@ public final class Wardrobe {
         Trails.list();
         Kills.list();
         Finishers.list();
+        Caps.list();
+        Loads.list();
+        Pals.list();
+        Rides.list();
+        Strolls.list();
+        Showdowns.list();
+        Treasures.list();
     }
+
+    /** Says whether the player knows a secret. The game sets it; the tools that only paint know all of them. */
+    public static Predicate<String> found = name -> true;
 
     private Wardrobe() {
     }
@@ -186,8 +208,9 @@ public final class Wardrobe {
 
     // ---------- for everybody ----------
 
+    /** All that this player can wear. */
     public static List<Thing> all(Slot slot) {
-        return ALL.get(slot);
+        return ALL.get(slot).stream().filter(Thing::open).toList();
     }
 
     /** Null for nothing, or if this version does not know it. */

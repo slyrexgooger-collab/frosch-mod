@@ -1,11 +1,22 @@
 package de.slyrex.frosch.ui;
 
+import de.slyrex.frosch.feature.Secrets;
+
+import java.util.Arrays;
+
 /** Small things that float through the dark around the window. */
 public final class Backdrop {
-    public static final String[] NAMES = {"None", "Fireflies", "Snow", "Bubbles", "Petals", "Stars", "Pixels", "Embers"};
+    /** Designs save the place in this list, so new ones come last. The coins belong to a secret and have to stay the last one. */
+    private static final String[] NAMES = {"None", "Fireflies", "Snow", "Bubbles", "Petals", "Stars", "Pixels", "Embers", "Coins"};
     private static final int FIREFLIES = 1, SNOW = 2, BUBBLES = 3, PETALS = 4, STARS = 5, PIXELS = 6, EMBERS = 7;
+    public static final int COINS = 8;
 
     private Backdrop() {
+    }
+
+    /** The names of all that can be picked. */
+    public static String[] names() {
+        return Secrets.has(Secrets.Secret.COINS) ? NAMES : Arrays.copyOf(NAMES, COINS);
     }
 
     /** Fills a box. size is 1 on the screen and less in small pictures; nothing is drawn inside of the hole (left, top, right, bottom; may be null). */
@@ -14,7 +25,7 @@ public final class Backdrop {
         float t = Anim.time(), w = x2 - x1, h = y2 - y1;
         for (int i = 0; i < count; i++) {
             float a = noise(i, 1), b = noise(i, 2), c = noise(i, 3), phase = a * 6.28f + i;
-            float x = x1 + a * w, y = y1 + b * h, speed = kind == SNOW ? 10 + 16 * c : kind == PETALS ? 9 + 12 * c : kind == EMBERS ? -18 - 26 * c : kind == BUBBLES ? -12 - 18 * c : -4 - 8 * c;
+            float x = x1 + a * w, y = y1 + b * h, speed = kind == SNOW ? 10 + 16 * c : kind == PETALS ? 9 + 12 * c : kind == EMBERS ? -18 - 26 * c : kind == BUBBLES ? -12 - 18 * c : kind == COINS ? 14 + 22 * c : -4 - 8 * c;
             float seen = show;
             if (kind != FIREFLIES && kind != STARS) {
                 // falls or rises, and starts again where it cannot be seen
@@ -64,6 +75,11 @@ public final class Backdrop {
                     float r = (0.6f + 0.9f * c) * size, glow = 0.55f + 0.45f * (float) Math.sin(t * 7 + phase);
                     Gfx.glow(x, y, 6 * size, 6 * size, Gfx.alpha(0xFFFF7A2C, 0.3f * glow * seen));
                     Gfx.fill(x - r, y - r, x + r, y + r, Gfx.alpha(Gfx.lerpColor(0xFFFF5A1F, 0xFFFFD27A, glow), 0.9f * seen));
+                }
+                case COINS -> {
+                    float old = Gfx.fade(0.85f * seen);
+                    Coin.draw(x, y, (2.6f + 3.6f * c) * size, t * (1 + 1.4f * b) + phase);
+                    Gfx.unfade(old);
                 }
                 default -> {
                 }
