@@ -51,7 +51,7 @@ public final class PhoneSettings {
     public String speaker = "";
     public int microphoneLevel = 100;
     public int callVolume = 100;
-    /** How loud a sound has to be before it is sent, 0 = everything. */
+    /** How much louder than the noise of the room a voice has to be before it is sent, 0 = everything. */
     public int gate = 25;
     public boolean pushToTalk = false;
     /** 0 = saves data, 1 = normal, 2 = sharp. */

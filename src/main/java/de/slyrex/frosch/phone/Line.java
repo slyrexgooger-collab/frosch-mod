@@ -15,7 +15,7 @@ import java.net.http.WebSocket;
 import java.nio.ByteBuffer;
 import java.time.Duration;
 import java.util.ArrayDeque;
-import java.util.Iterator;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
 /** The one connection to the Frog-Phone server. Messages are handed on in the game thread, voice and video at once. */
@@ -131,10 +131,22 @@ public final class Line {
         return true;
     }
 
-    /** Sends a piece of a call. Pictures that wait too long are thrown away, because a newer one follows. */
+    /** Sends a piece of a call. */
     static void media(byte[] data) {
         Wire w = wire;
         if (w != null && state == State.ON) w.media(data);
+    }
+
+    /** True while the internet of the player is too slow for the next picture. */
+    static boolean full() {
+        Wire w = wire;
+        return w != null && w.full();
+    }
+
+    /** True for a while after a picture took long. Then the camera sends small ones. */
+    static boolean slow() {
+        Wire w = wire;
+        return w != null && System.nanoTime() - w.slow < 0;
     }
 
     private static void got(Wire w, String text) {
@@ -169,6 +181,14 @@ public final class Line {
     /** One connection. Only one thing at a time can be on its way, so the rest waits in a queue. */
     private static final class Wire implements WebSocket.Listener {
         private final ArrayDeque<Object> queue = new ArrayDeque<>();
+        /** The next picture of the camera. It goes when nothing else waits, so the voice never has to wait for pictures. */
+        private volatile byte[] picture;
+        /** The number of the last picture that went, and of the last one the server has got: a ping goes behind every picture and comes back with its number. */
+        private int sent, arrived;
+        private long gone;
+        private boolean noAnswers;
+        /** Until then the line counts as slow. */
+        private volatile long slow = System.nanoTime();
         private final StringBuilder text = new StringBuilder();
         private final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         private WebSocket socket;
@@ -218,6 +238,19 @@ public final class Line {
         }
 
         @Override
+        public CompletionStage<?> onPong(WebSocket ws, ByteBuffer answer) {
+            heard = System.nanoTime();
+            if (answer.remaining() == 12) synchronized (this) {
+                arrived = answer.getInt();
+                // shortcut: a line around half the world counts as slow too. Measure the way without a picture when that matters
+                if (heard - answer.getLong() > SECOND / 4) slow = heard + 10 * SECOND;
+            }
+            ws.request(1);
+            pump();
+            return null;
+        }
+
+        @Override
         public CompletionStage<?> onClose(WebSocket ws, int code, String reason) {
             lost(this, code, reason);
             return null;
@@ -234,20 +267,38 @@ public final class Line {
         }
 
         synchronized void media(byte[] data) {
-            if (queue.size() > 6) {
-                for (Iterator<Object> i = queue.iterator(); i.hasNext(); ) if (i.next() instanceof byte[] b && b[0] == Calls.PICTURE) i.remove();
-                if (queue.size() > 25) return;
-            }
-            queue.add(data);
+            if (data[0] == Calls.PICTURE) picture = data;
+            else if (queue.size() < 25) queue.add(data);
             pump();
+        }
+
+        synchronized boolean full() {
+            return picture != null || !room();
+        }
+
+        /** The voice cannot overtake a picture that is on its way. So there are never more than two, and only one when the line is slow. */
+        private boolean room() {
+            // something in between may swallow the pings: then the pictures go without a limit
+            if (sent > 0 && arrived == 0 && System.nanoTime() - gone > 10 * SECOND) noAnswers = true;
+            return noAnswers || sent - arrived < (System.nanoTime() - slow < 0 ? 1 : 2);
         }
 
         private synchronized void pump() {
             if (busy || closed || socket == null) return;
             Object o = queue.poll();
+            if (o == null && room()) {
+                o = picture;
+                picture = null;
+            }
             if (o == null) return;
             busy = true;
-            (o instanceof String s ? socket.sendText(s, true) : socket.sendBinary(ByteBuffer.wrap((byte[]) o), true)).whenComplete((ws, e) -> {
+            CompletableFuture<WebSocket> way = o instanceof String s ? socket.sendText(s, true) : socket.sendBinary(ByteBuffer.wrap((byte[]) o), true);
+            if (o instanceof byte[] b && b[0] == Calls.PICTURE) {
+                gone = System.nanoTime();
+                ByteBuffer ping = ByteBuffer.allocate(12).putInt(++sent).putLong(gone).flip();
+                way = way.thenCompose(ws -> ws.sendPing(ping));
+            }
+            way.whenComplete((ws, e) -> {
                 synchronized (this) {
                     busy = false;
                 }
@@ -260,6 +311,7 @@ public final class Line {
             if (closed) return;
             closed = true;
             queue.clear();
+            picture = null;
             if (socket == null) return;
             WebSocket ws = socket;
             if (ws.isOutputClosed() || busy) ws.abort();

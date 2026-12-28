@@ -22,11 +22,11 @@ final class Case {
         return c == Style.COINS && !Phone.coins() ? NONE : c;
     }
 
-    /** Everything that is behind the glass. */
-    static void back(PhoneSettings s, float x1, float y1, float x2, float y2, BuddyView buddy) {
+    /** Everything that is behind the glass. Clear = the glass is a window to the game, so nothing may be behind it. */
+    static void back(PhoneSettings s, float x1, float y1, float x2, float y2, boolean clear, BuddyView buddy) {
         int cover = cover(s);
         float r = 20, t = cover == NONE ? 0 : THICK;
-        Gfx.shadow(x1 - t, y1 + 5, x2 + t, y2 + 8, r, 16, 0xA0000000);
+        if (!clear) Gfx.shadow(x1 - t, y1 + 5, x2 + t, y2 + 8, r, 16, 0xA0000000);
         if (PhoneScreen.hasBuddy()) {
             // it looks where the mouse is
             float cx = x2 - 34, turn = Math.max(-40, Math.min(40, (cx - Ui.mouseX) * 0.35f));
@@ -78,8 +78,14 @@ final class Case {
                 // these two have no ears
             }
         }
-        Gfx.round(x1 - t, y1 - t, x2 + t, y2 + t, r + t, r + t, skin, deep);
-        Gfx.outline(x1 - t, y1 - t, x2 + t, y2 + t, r + t, 0.8f, Gfx.alpha(0xFFFFFFFF, 0.35f));
+        // only the edge: the part behind the black frame of the glass, and what sticks out
+        float[][] parts = clear ? new float[][]{{x1 - t, y1 - t, x2 + t, y1 + 4}, {x1 - t, y2 - 4, x2 + t, y2 + t}, {x1 - t, y1 + 4, x1 + 4, y2 - 4}, {x2 - 4, y1 + 4, x2 + t, y2 - 4}} : new float[][]{{x1 - t, y1 - t, x2 + t, y2 + t}};
+        for (float[] p : parts) {
+            Ui.clip(p[0], p[1], p[2], p[3]);
+            Gfx.round(x1 - t, y1 - t, x2 + t, y2 + t, r + t, r + t, skin, deep);
+            Gfx.outline(x1 - t, y1 - t, x2 + t, y2 + t, r + t, 0.8f, Gfx.alpha(0xFFFFFFFF, 0.35f));
+            Ui.unclip();
+        }
         if (cover == CREEPER) for (int i = 0; i < 44; i++) {
             // little squares in other greens all around
             float at = i / 44f * 2 * (x2 - x1 + y2 - y1), w = x2 - x1 + t, h = y2 - y1 + t, px, py;

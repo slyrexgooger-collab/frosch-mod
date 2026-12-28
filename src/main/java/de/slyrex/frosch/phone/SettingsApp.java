@@ -217,23 +217,30 @@ final class SettingsApp extends App {
     /** Microphone and speaker, also shown while somebody calls. */
     static float sound(float y) {
         PhoneSettings s = Phone.settings();
-        Kit.Group g = new Kit.Group("sound", y);
+        Kit.Group g = new Kit.Group("level", y);
+        int trial = Voice.trial();
         g.own(29, null, b -> {
-            // moves only in a call: the microphone is closed at every other time
-            Icon.MIC.draw(b[0] + 13, b[1] + 20, 9, Style.MUTED);
-            Kit.sub(Calls.active() ? "You sound like this" : "Your level shows up here in a call", b[0] + 8, b[1] + 5, Style.MUTED);
+            // moves only in a call or in the test: the microphone is closed at every other time
+            Icon.MIC.draw(b[0] + 13, b[1] + 20, 9, trial == 1 ? Style.ORANGE : Style.MUTED);
+            Kit.sub(trial == 1 ? "Say something… " + Voice.trialLeft() : trial == 2 ? "This is what the others hear" : Calls.active() ? "You sound like this" : "Your level", b[0] + 8, b[1] + 5, Style.MUTED);
             float a = b[0] + 22, right = b[2] - 9, k = (right - a) / 24;
             int on = Math.round(24 * Anim.to("micLevel", Math.min(1, Voice.level), 20));
             for (int i = 0; i < 24; i++) Gfx.round(a + i * k, b[1] + 16, a + (i + 0.7f) * k, b[1] + 24, 0.8f, i < on ? i > 20 ? Style.RED : Voice.speaks ? Style.GREEN : Style.GRAY : Style.light ? 0xFFE1E1E6 : 0xFF333336);
         });
-        g.choice("Microphone", names(Voice.devices(true)), place(Voice.devices(true), s.microphone), i -> {
-            s.microphone = i == 0 ? "" : Voice.devices(true).get(i - 1);
+        if (!Calls.active()) g.action(trial == 0 ? "Test the microphone" : "Stop", trial == 0 ? Style.TINT : Style.RED, trial == 0 ? Voice::tryOut : Voice::endTrial);
+        y = g.end();
+        String says = Calls.active() ? Voice.problem : Voice.verdict;
+        if (!says.isEmpty()) y = Kit.note(says, y - 5) + 6;
+        g = new Kit.Group("sound", y);
+        List<String> mics = Voice.devices(true), speakers = Voice.devices(false);
+        g.choice("Microphone", names(mics), place(mics, s.microphone), i -> {
+            s.microphone = i == 0 ? "" : mics.get(i - 1);
             Voice.restart();
         });
         g.slider(Icon.MIC, "Microphone volume", s.microphoneLevel, 0, 300, "%", v -> s.microphoneLevel = v);
-        g.slider(Icon.SHIELD, "Leaves out silence below", s.gate, 0, 100, "%", v -> s.gate = v);
-        g.choice("Speaker", names(Voice.devices(false)), place(Voice.devices(false), s.speaker), i -> {
-            s.speaker = i == 0 ? "" : Voice.devices(false).get(i - 1);
+        g.slider(Icon.SHIELD, "Leaves out noise", s.gate, 0, 100, "%", v -> s.gate = v);
+        g.choice("Speaker", names(speakers), place(speakers, s.speaker), i -> {
+            s.speaker = i == 0 ? "" : speakers.get(i - 1);
             Voice.restart();
         });
         g.slider(Icon.SPEAKER, "Volume of the others", s.callVolume, 0, 200, "%", v -> s.callVolume = v);
@@ -259,7 +266,7 @@ final class SettingsApp extends App {
         if (s.pushToTalk) g.link(null, 0, "Key", Calls.talkKey.isUnbound() ? "Set it in the controls" : Calls.talkKey.getTranslatedKeyMessage().getString(), null);
         g.choice("Video", new String[]{"Saves data", "Normal", "Sharp"}, s.quality, i -> s.quality = i);
         g.toggle(null, 0, "Call on the HUD", s.callPicture, v -> s.callPicture = v);
-        return Kit.note("The microphone is only open in a call, and never when you are muted.", g.end() - 5);
+        return Kit.note("The microphone is only open in a call and in the test, and never when you are muted. The test stays on this computer.", g.end() - 5);
     }
 
     // ---------- online ----------
