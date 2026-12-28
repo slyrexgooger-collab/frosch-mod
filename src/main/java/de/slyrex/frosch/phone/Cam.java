@@ -26,7 +26,6 @@ import net.minecraft.util.Util;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -39,7 +38,7 @@ import java.util.function.Consumer;
  */
 public final class Cam {
     /** How wide the pictures of the back camera are, and how big those of the front camera, which are square. */
-    private static final int[] WIDTH = {224, 320, 448}, SIDE = {224, 304, 400}, RATE = {6, 10, 12};
+    private static final int[] WIDTH = {224, 320, 448}, SIDE = {224, 304, 400}, RATE = {6, 12, 12};
     private static final float[] QUALITY = {0.35f, 0.45f, 0.5f};
     /** Bytes in one second. The server takes a little more, so there is always room for the voice. */
     private static final double BUDGET = 110_000;
@@ -55,6 +54,10 @@ public final class Cam {
     /** True while a picture is on its way out of the graphics card or being packed. */
     private static volatile boolean busy;
     private static volatile int size;
+    /** Gets higher while there is room for more bytes, so simple pictures are sharper. */
+    private static volatile float sharp = 1;
+    /** How many seconds the game needs to draw the world for the front camera. */
+    private static double cost;
     private static long last;
     /** When the last own picture was ready, and when the player looked at it. */
     private static volatile long taken, looked;
@@ -108,6 +111,11 @@ public final class Cam {
 
     // ---------- video ----------
 
+    /** The game slows down when no key was pressed for a minute. Who stands and talks is still there. */
+    public static boolean keepsAwake() {
+        return Calls.active();
+    }
+
     /** True while the world is drawn for the front camera, and not for the player. */
     public static boolean drawsFront() {
         return front;
@@ -136,8 +144,8 @@ public final class Cam {
     /** Whether somebody looks at the pictures and it is time for the next one. */
     private static boolean due() {
         if (busy || Line.full() || Calls.active() && !Calls.watched() && !Phone.showsVideo()) return false;
-        // never more than every fifth frame, so that the game stays smooth on slow computers too
-        double wait = Math.max(1.0 / RATE[quality()], Math.max(5.0 / Math.max(10, Minecraft.getInstance().getFps()), size / BUDGET));
+        // never more than every fifth frame, and drawing the world for the front camera gets at most a twentieth of the time, so that the game stays smooth
+        double wait = Math.max(Math.max(1.0 / RATE[quality()], 5.0 / Math.max(10, Minecraft.getInstance().getFps())), Math.max(size / BUDGET, camera() == Calls.FRONT ? cost * 20 : 0));
         return System.nanoTime() - last >= wait * 1e9;
     }
 
@@ -152,6 +160,7 @@ public final class Cam {
         // in this view the normal picture is the right one already
         if (broken || camera() != Calls.FRONT || now == CameraType.THIRD_PERSON_FRONT || mc.getCameraEntity() != mc.player || !due() || shaders()) return false;
         front = true;
+        long began = System.nanoTime();
         mc.gameRenderer.setRenderBlockOutline(false);
         try {
             mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
@@ -164,6 +173,8 @@ public final class Cam {
             mc.gameRenderer.setRenderBlockOutline(true);
             front = false;
         }
+        // one slow picture alone does not count much
+        cost += (Math.min(0.05, (System.nanoTime() - began) / 1e9) - cost) * 0.2;
         return true;
     }
 
@@ -248,15 +259,20 @@ public final class Cam {
             busy = false;
             return;
         }
-        int[] pixels = new int[w * h];
+        byte[] b = new byte[w * h * 4];
         try (GpuBufferSlice.MappedView data = from.map(true, false)) {
-            ByteBuffer b = data.data();
-            // the lowest line comes first
-            for (int y = 0; y < h; y++) for (int x = 0, at = (h - 1 - y) * w * 4; x < w; x++, at += 4) pixels[y * w + x] = (b.get(at) & 255) << 16 | (b.get(at + 1) & 255) << 8 | b.get(at + 2) & 255;
+            data.data().get(0, b);
         }
         Util.backgroundExecutor().execute(() -> {
             try {
-                byte[] jpeg = Gallery.jpeg(pixels, w, h, quality);
+                int[] pixels = new int[w * h];
+                // the lowest line comes first
+                for (int y = 0; y < h; y++) for (int x = 0, at = (h - 1 - y) * w * 4; x < w; x++, at += 4) pixels[y * w + x] = (b[at] & 255) << 16 | (b[at + 1] & 255) << 8 | b[at + 2] & 255;
+                byte[] jpeg = Gallery.jpeg(pixels, w, h, quality * sharp);
+                double fits = BUDGET / RATE[quality()];
+                if (quality() == 0) sharp = 1;
+                else if (jpeg.length > fits) sharp = Math.max(1, sharp * 0.92f);
+                else if (jpeg.length < fits * 0.85) sharp = Math.min(1.6f, sharp * 1.03f);
                 byte[] piece = new byte[jpeg.length + 1];
                 piece[0] = Calls.PICTURE;
                 System.arraycopy(jpeg, 0, piece, 1, jpeg.length);

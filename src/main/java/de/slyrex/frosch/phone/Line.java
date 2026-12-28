@@ -189,6 +189,8 @@ public final class Line {
         private boolean noAnswers;
         /** Until then the line counts as slow. */
         private volatile long slow = System.nanoTime();
+        /** How many pictures in a row took long. One hitch alone, with up to two pictures on their way, does not make a line slow. */
+        private int late;
         private final StringBuilder text = new StringBuilder();
         private final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         private WebSocket socket;
@@ -243,7 +245,8 @@ public final class Line {
             if (answer.remaining() == 12) synchronized (this) {
                 arrived = answer.getInt();
                 // shortcut: a line around half the world counts as slow too. Measure the way without a picture when that matters
-                if (heard - answer.getLong() > SECOND / 4) slow = heard + 10 * SECOND;
+                late = heard - answer.getLong() > SECOND / 4 ? late + 1 : 0;
+                if (late > 2) slow = heard + 10 * SECOND;
             }
             ws.request(1);
             pump();
