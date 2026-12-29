@@ -155,7 +155,7 @@ final class Wallpaper {
     }
 
     private static final int[][] SCENE_COLORS = {{0xFF0E1B33, 0xFF1E3B44}, {0xFF6FB7F2, 0xFF8FCB7A}, {0xFFBFDDF7, 0xFFF3A9C6}, {0xFF3A0D0D, 0xFFB2401A}, {0xFF0D0818, 0xFFD9DCA4}, {0xFFB9CCDC, 0xFFF4F8FB}, {0xFF17131F, 0xFF7B4FB5},
-            {0xFFF4C77D, 0xFFE0B26A}, {0xFF0B0A07, 0xFFFFCB1F}};
+            {0xFFF4C77D, 0xFFE0B26A}, {0xFF0B0A07, 0xFFFFCB1F}, {0xFF46AEE0, 0xFFF0D27A}};
 
     /** The colors and the ground of a scene, enough to recognize it. */
     private static void sampleScene(HomeScenes.Kind k, float x1, float y1, float x2, float y2, float r) {

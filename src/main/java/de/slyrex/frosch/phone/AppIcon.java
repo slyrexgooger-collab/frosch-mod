@@ -1,5 +1,6 @@
 package de.slyrex.frosch.phone;
 
+import de.slyrex.frosch.ui.Banana;
 import de.slyrex.frosch.cosmetic.Outfit;
 import de.slyrex.frosch.cosmetic.Wardrobe;
 import de.slyrex.frosch.cosmetic.Wardrobe.Thing;
@@ -91,6 +92,7 @@ final class AppIcon {
                 int a = Gfx.ACCENT;
                 back(cx, cy, s, Gfx.lerpColor(a, 0xFFFFFFFF, 0.15f), Gfx.lerpColor(a, 0xFF000000, 0.4f));
                 if (Phone.coinLook()) Coin.draw(cx, cy, s * 0.56f, 0.35f * (float) Math.sin(Anim.time()));
+                else if (Phone.bananaLook()) Banana.draw(cx, cy, s * 0.62f, 9 * (float) Math.sin(Anim.time()));
                 else Icon.SLIDERS.draw(cx, cy, size * 0.62f, ink(0xFFFFFFFF));
             }
             case "settings" -> gear(cx, cy, s);

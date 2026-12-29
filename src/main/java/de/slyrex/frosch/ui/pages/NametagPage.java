@@ -29,11 +29,11 @@ public class NametagPage extends Page {
     }
 
     private static final String[] TABS = {"Sign", "Letters", "Settings"};
-    /** The last one belongs to a secret. */
+    /** The last ones belong to the secrets. */
     private static final Idea[] IDEAS = {new Idea("Pond", "lily.1.f6ffdc.b8f5c8.frog.friend.2"), new Idea("Royal", "gold.0.4a2a00.4a2a00.crown.king.0"), new Idea("Ice", "frame.2.7fd4ff.ffffff.flake..2"),
             new Idea("Magma", "lava.1.ffe58a.ff9a2e.flame.boss.2"), new Idea("Love", "hearts.0.ffffff.ffc2cd.heart..2"), new Idea("Crystal", "crystal.4.e3c8ff.c98bff.crystal.crystal.2"),
             new Idea("Starlight", "night.5.fff3c0.8fa8ff.moon.owl.2"), new Idea("Neon", "neon.2.5eead4.ff6ad5.bolt..2"), new Idea("Workshop", "wood.0.fff0d0.fff0d0..builder.2"),
-            new Idea("Coins", "coins.4.ffd92e.fff7b8.coin.rich.2")};
+            new Idea("Coins", "coins.4.ffd92e.fff7b8.coin.rich.2"), new Idea("Bananas", "bananas.0.4a2a0c.4a2a0c.banana.banana.0")};
     private static int tab;
     private final Scroll scroll = new Scroll();
     private String me = "";
@@ -118,11 +118,12 @@ public class NametagPage extends Page {
     private int signs(int x, int y, int w) {
         TagSettings c = settings();
         y = Ui.section(x, y, w, "Ready-made");
-        int cols = w >= 330 ? 3 : 2, gap = 5, h = 34, n = Secrets.has(Secrets.Secret.COINS) ? IDEAS.length : IDEAS.length - 1;
+        List<Idea> ideas = Secrets.open(List.of(IDEAS));
+        int cols = w >= 330 ? 3 : 2, gap = 5, h = 34, n = ideas.size();
         float tw = (w - gap * (cols - 1)) / (float) cols;
         String now = Tag.mine().code();
         for (int i = 0; i < n; i++) {
-            Idea idea = IDEAS[i];
+            Idea idea = ideas.get(i);
             tile("tagIdea", i, x + i % cols * (tw + gap), y + i / cols * (h + gap), tw, h, idea.look.equals(now) && c.on, idea.name, Tag.read(idea.look), () -> take(Tag.read(idea.look)));
         }
         y += (n + cols - 1) / cols * (h + gap);

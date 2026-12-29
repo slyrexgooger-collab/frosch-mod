@@ -110,6 +110,11 @@ public final class Gfx {
         return use(Theme.of(Designs.plain(light ? 0xF2F2F7 : 0x000000, accent)));
     }
 
+    /** The same for things that are dark in every design. Who sits on the menu stays. */
+    public static Object night(int accent) {
+        return use(Theme.of(Designs.plain(0x000000, accent).with(Design.Part.MASCOT, Design.now().get(Design.Part.MASCOT))));
+    }
+
     public static void undress(Object old) {
         use((Theme) old);
     }

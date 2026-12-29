@@ -1,5 +1,7 @@
 package de.slyrex.frosch.phone;
 
+import de.slyrex.frosch.feature.Secrets;
+import java.util.stream.IntStream;
 import de.slyrex.frosch.config.PhoneSettings;
 import de.slyrex.frosch.ui.Anim;
 import de.slyrex.frosch.ui.BuddyView;
@@ -10,16 +12,16 @@ import de.slyrex.frosch.ui.Ui;
 /** The body of the phone: metal, the black edge around the glass, and the cover with its ears. */
 final class Case {
     private static final int NONE = 0, FROG = 1, CAT = 2, BEAR = 3, BUNNY = 4, CREEPER = 5;
-    private static final int[] SKIN = {0, 0xFF55C268, 0xFFF0A04B, 0xFFA8713F, 0xFFF3EDF2, 0xFF58B04C, 0xFFE8B43A}, DEEP = {0, 0xFF2C7F42, 0xFFB4652A, 0xFF6C431F, 0xFFC9B4C8, 0xFF2C6B2A, 0xFF9A6A14};
+    private static final int[] SKIN = {0, 0xFF55C268, 0xFFF0A04B, 0xFFA8713F, 0xFFF3EDF2, 0xFF58B04C, 0xFFE8B43A, 0xFFFFDF45}, DEEP = {0, 0xFF2C7F42, 0xFFB4652A, 0xFF6C431F, 0xFFC9B4C8, 0xFF2C6B2A, 0xFF9A6A14, 0xFFE0A51E};
     /** How far the cover sticks out. */
     private static final float THICK = 3.2f;
 
     private Case() {
     }
 
-    private static int cover(PhoneSettings s) {
+    static int cover(PhoneSettings s) {
         int c = Math.floorMod(s.cover, Style.COVERS.length);
-        return c == Style.COINS && !Phone.coins() ? NONE : c;
+        return IntStream.of(Secrets.open(Style.COVERS.length)).anyMatch(i -> i == c) ? c : NONE;
     }
 
     /** Everything that is behind the glass. Clear = the glass is a window to the game, so nothing may be behind it. */
@@ -43,7 +45,7 @@ final class Case {
             return;
         }
         int skin = SKIN[cover], deep = DEEP[cover];
-        float left = x1 + 27, right = x2 - 27, top = y1 - t;
+        float left = x1 + 27, right = x2 - 27, top = y1 - t, mid = (x1 + x2) / 2;
         switch (cover) {
             case FROG -> {
                 eye(left, top - 3, 10.5f, skin, deep);
@@ -73,6 +75,16 @@ final class Case {
                     Gfx.ellipse(cx, top - 15, 4, 17, 0xFFF7BFD3);
                     Gfx.pop();
                 }
+            }
+            case Style.BANANA -> {
+                // the stem, and the ends of the peel hang to both sides
+                for (int i = -1; i <= 1; i += 2) {
+                    Gfx.triangle(mid - 17, top + 4, mid + 17, top + 4, mid + i * 25, top - 9, i < 0 ? skin : deep);
+                    Gfx.triangle(mid + i * 25, top - 9, mid + i * 19, top - 6.8f, mid + i * 21, top - 4, 0xFF6B4420);
+                }
+                Gfx.triangle(mid - 14, top + 3, mid + 14, top + 3, mid + 3, top - 16, skin);
+                Gfx.round(mid - 1, top - 18, mid + 6, top - 8, 1.6f, 0xFFA9B83A);
+                Gfx.round(mid - 1, top - 20, mid + 6, top - 16, 1.4f, 0xFF6B4420);
             }
             default -> {
                 // these two have no ears
@@ -105,9 +117,12 @@ final class Case {
             if (px < x1 + r && (py < y1 + r || py > y2 - r) || px > x2 - r && (py < y1 + r || py > y2 - r)) continue;
             Gfx.fill(px, py, px + t, py + t, i % 3 == 0 ? 0xFF8FDB7F : i % 3 == 1 ? 0xFF2F7A2C : 0xFFC4F0B4);
         }
-        if (cover == Style.COINS) {
-            float cx = (x1 + x2) / 2;
-            Coin.draw(cx, top - 7, 11, 0.9f * (float) Math.sin(Anim.time() * 1.2f));
+        if (cover == Style.COINS) Coin.draw(mid, top - 7, 11, 0.9f * (float) Math.sin(Anim.time() * 1.2f));
+        // brown spots of a ripe one
+        if (cover == Style.BANANA) for (int i = 0; i < 9; i++) {
+            float y = y1 + 30 + (y2 - y1 - 60) * ((i * 0.618f) % 1), h = 3 + i % 3 * 2;
+            if (i % 2 == 0) Gfx.fill(x1 - 2.4f, y, x1 - 1.2f, y + h, 0xFF8A5A1E);
+            else Gfx.fill(x2 + 1.2f, y, x2 + 2.4f, y + h, 0xFF8A5A1E);
         }
     }
 

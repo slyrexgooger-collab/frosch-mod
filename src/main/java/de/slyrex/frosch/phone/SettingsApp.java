@@ -1,5 +1,6 @@
 package de.slyrex.frosch.phone;
 
+import de.slyrex.frosch.ui.SecretLook;
 import com.google.gson.JsonObject;
 import de.slyrex.frosch.FroschConfig;
 import de.slyrex.frosch.config.PhoneSettings;
@@ -163,8 +164,14 @@ final class SettingsApp extends App {
         for (int i = 0; i < frames.length; i++) frames[i] = Style.FRAME_COLORS[i][0];
         y = dots("frame", y, frames, Style.FRAMES, Math.floorMod(s.frame, frames.length), i -> s.frame = i);
         Kit.Group g = new Kit.Group("look", y);
-        String[] covers = Phone.coins() ? Style.COVERS : java.util.Arrays.copyOf(Style.COVERS, Style.COINS);
-        g.choice("Cover", covers, s.cover, i -> s.cover = i);
+        int[] covers = Secrets.open(Style.COVERS.length);
+        String[] names = new String[covers.length];
+        int on = 0;
+        for (int i = 0; i < covers.length; i++) {
+            names[i] = Style.COVERS[covers[i]];
+            if (covers[i] == s.cover) on = i;
+        }
+        g.choice("Cover", names, on, i -> s.cover = covers[i]);
         g.choice("Icons", Style.ICONS, s.icons, i -> s.icons = i);
         g.toggle(null, 0, "Widgets", s.widgets, v -> s.widgets = v);
         g.toggle(null, 0, "Buddy on top", s.buddyOnTop, v -> s.buddyOnTop = v);
@@ -320,7 +327,7 @@ final class SettingsApp extends App {
         if (found != null) {
             code.clear();
             Ui.focus(null);
-            Coin.celebrate();
+            SecretLook.celebrate(found);
             Tone.CONNECTED.play();
         } else Tone.LEFT.play();
     }

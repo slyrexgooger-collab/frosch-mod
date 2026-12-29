@@ -287,7 +287,14 @@ public class DesignPage extends Page {
             y = Ui.toggle(x1, y, w, "Water waves", "Rings from clicks, and waves in the pond", t.waves, v -> t.waves = v);
         }
         y = Ui.toggle(x1, y, w, "Light at the mouse", t.spot, v -> t.spot = v);
-        y = pictures(y + 2, w, "Around the window", Backdrop.names(), t.backdrop, 48, Sample::backdrop, v -> t.backdrop = v);
+        int[] all = Backdrop.choices();
+        String[] names = new String[all.length];
+        int picked = 0;
+        for (int i = 0; i < all.length; i++) {
+            names[i] = Backdrop.name(all[i]);
+            if (all[i] == t.backdrop) picked = i;
+        }
+        y = pictures(y + 2, w, "Around the window", names, picked, 48, (i, a, b, e, f) -> Sample.backdrop(all[i], a, b, e, f), v -> t.backdrop = all[v]);
         if (t.backdrop > 0) y = Ui.slider(x1, y, w, "How many", t.amount, 5, 100, 5, " %", v -> t.amount = v);
         y = Ui.section(x1, y + 2, w, "Sound");
         y = Ui.toggle(x1, y, w, "Click sounds", c.uiSounds, v -> c.uiSounds = v);
