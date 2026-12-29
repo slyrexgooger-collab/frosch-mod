@@ -1,5 +1,6 @@
 package de.slyrex.frosch.hud;
 
+import de.slyrex.frosch.ui.Banana;
 import de.slyrex.frosch.FroschConfig;
 import de.slyrex.frosch.config.HudSettings;
 import de.slyrex.frosch.feature.Secrets;
@@ -33,9 +34,9 @@ public abstract class HudPart {
 
     public static final float MIN_SIZE = 0.5f, MAX_SIZE = 3;
     /** The kinds of boxes, and the opacity in percent that fits to each of them. The coins belong to a secret and have to stay the last one. */
-    public static final String[] BOXES = {"Glass", "Solid", "Outline", "No box", "Tooltip", "Pixel frame", "Coins"};
-    public static final int[] OPACITY = {66, 100, 100, 100, 94, 100, 92};
-    public static final int GLASS = 0, SOLID = 1, OUTLINE = 2, NO_BOX = 3, TOOLTIP = 4, PIXEL = 5, COINS = 6;
+    public static final String[] BOXES = {"Glass", "Solid", "Outline", "No box", "Tooltip", "Pixel frame", "Coins", "Bananas"};
+    public static final int[] OPACITY = {66, 100, 100, 100, 94, 100, 92, 96};
+    public static final int GLASS = 0, SOLID = 1, OUTLINE = 2, NO_BOX = 3, TOOLTIP = 4, PIXEL = 5, COINS = 6, BANANAS = 7;
 
     public final String id, title, about;
     public final Group group;
@@ -335,8 +336,19 @@ public abstract class HudPart {
         HudPart before = now;
         now = p;
         look = p == null ? FroschConfig.get().hud.style : p.style();
+        colors(p != null);
         pad = p != null && p.boxed() && look.box != NO_BOX ? Math.max(0, Math.min(8, look.padding)) : 0;
         return before;
+    }
+
+    /** The colors of a light menu, while a box that is always dark has its turn. */
+    private static Object day;
+
+    /** Some boxes are dark in every design, so their texts must not get dark in a light one. */
+    private static void colors(boolean on) {
+        if (day != null) Gfx.undress(day);
+        boolean night = on && Gfx.light() && (look.box == TOOLTIP || look.box == COINS || look.box == BANANAS);
+        day = night ? Gfx.night(look.box == TOOLTIP ? Gfx.ACCENT : 0xFFD92E) : null;
     }
 
     /** Its own style, or the one of all parts. */
@@ -352,15 +364,17 @@ public abstract class HudPart {
         float before = pad;
         look = style;
         pad = 0;
+        colors(true);
         box(x1, y1, x2, y2);
         center(true, Gfx.BODY, text, (x1 + x2) / 2, (y1 + y2) / 2 - 4, plain());
+        colors(false);
         look = old;
         pad = before;
     }
 
-    /** How many kinds of boxes the player can pick. */
-    public static int kinds() {
-        return Secrets.has(Secrets.Secret.COINS) ? BOXES.length : COINS;
+    /** The kinds of boxes the player can pick. */
+    public static int[] kinds() {
+        return Secrets.open(BOXES.length);
     }
 
     /** The extra space of the style on each side of a box. */
@@ -400,6 +414,7 @@ public abstract class HudPart {
             case TOOLTIP -> tooltip(x1, y1, x2, y2, a);
             case PIXEL -> frame(x1, y1, x2, y2, boxColor(Gfx.WINDOW_TOP), a);
             case COINS -> coins(x1, y1, x2, y2, a);
+            case BANANAS -> bananas(x1, y1, x2, y2, a);
             default -> {
                 Boxes.fill(x1, y1, x2, y2, r, Gfx.alpha(boxColor(Gfx.WINDOW_TOP), a));
                 if (look.box != SOLID) Boxes.line(x1, y1, x2, y2, r, Gfx.hair(), Gfx.STROKE_SOFT);
@@ -438,6 +453,25 @@ public abstract class HudPart {
             Gfx.fill(x, y2 - 1, x + 1, y2, notch);
         }
         Coin.draw(x1 + 1.5f, y1 + 1.5f, 3.5f, 0);
+    }
+
+    /** Dark wood in a yellow peel with brown spots and brown ends, and a banana on the corner. */
+    private static void bananas(float x1, float y1, float x2, float y2, float a) {
+        int light = Gfx.alpha(0xFFFFF08A, a), peel = Gfx.alpha(0xFFFFD92E, a), low = Gfx.alpha(0xFFDDA41A, a), brown = Gfx.alpha(0xFF6B4420, a);
+        Gfx.fill(x1 + 1, y1 + 1, x2 - 1, y2 - 1, Gfx.alpha(0xFF2E1F10, a), Gfx.alpha(0xFF20150A, a));
+        Gfx.fill(x1 + 2, y1 - 0.5f, x2 - 2, y1 + 1, light, peel);
+        Gfx.fill(x1 - 0.5f, y1 + 2, x1 + 1, y2 - 2, peel, low);
+        Gfx.fill(x2 - 1, y1 + 2, x2 + 0.5f, y2 - 2, peel, low);
+        Gfx.fill(x1 + 2, y2 - 1, x2 - 2, y2 + 0.5f, low);
+        Gfx.fill(x1 + 0.5f, y1 + 0.5f, x1 + 2, y1 + 2, light);
+        Gfx.fill(x2 - 2, y1 + 0.5f, x2 - 0.5f, y1 + 2, brown);
+        Gfx.fill(x1 + 0.5f, y2 - 2, x1 + 2, y2 - 0.5f, brown);
+        Gfx.fill(x2 - 2, y2 - 2, x2 - 0.5f, y2 - 0.5f, low);
+        for (float x = x1 + 12, i = 0; x < x2 - 5; x += 9 + 5 * (i++ % 3)) {
+            Gfx.fill(x, y1 - 0.5f, x + 2, y1 + 0.5f, brown);
+            Gfx.fill(x + 5, y2 - 0.5f, x + 6, y2 + 0.5f, brown);
+        }
+        Banana.draw(x1 + 1.5f, y1 + 1, 4.6f, -12);
     }
 
     /** A frame of single pixels with cut corners, lit from the top left like the windows of Minecraft. */

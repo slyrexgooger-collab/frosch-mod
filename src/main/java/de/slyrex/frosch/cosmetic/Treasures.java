@@ -294,7 +294,7 @@ final class Treasures {
             if (t < 0.8f) b.bright(true).on(0, rise - 0.5f, 0, 13, 0.9f, 9, alpha(0xFFFFFF, 0.8f)).bright(false).glow(0, rise, 0, 34, light, 0.7f);
             float shine = part(t, 0.8f, 1.1f);
             if (shine > 0 && shine < 1) b.push().move(-9 + 18 * shine, 17, 4.6f).turnZ(-24).bright(true).on(0, -16, 0, 1.6f, 32, 0.1f, alpha(0xFFFFFF, 0.65f * hill(shine))).bright(false).pop();
-            Scene.shadow(b, 24, part(t, 0.7f, bang));
+            Scene.shadow(b, 24, 0.6f * part(t, 0.7f, bang));
         }
         // the coin: it comes down flat, lies there for a moment and then turns on its edge like one on a table
         float fall = in(part(t, 0.85f, bang)), gone = in(part(t, 2.95f, 3.35f));

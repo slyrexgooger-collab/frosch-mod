@@ -2,21 +2,23 @@ package de.slyrex.frosch.ui;
 
 import de.slyrex.frosch.feature.Secrets;
 
-import java.util.Arrays;
-
 /** Small things that float through the dark around the window. */
 public final class Backdrop {
-    /** Designs save the place in this list, so new ones come last. The coins belong to a secret and have to stay the last one. */
-    private static final String[] NAMES = {"None", "Fireflies", "Snow", "Bubbles", "Petals", "Stars", "Pixels", "Embers", "Coins"};
+    /** Designs save the place in this list, so it stays the same. The last ones belong to the secrets. */
+    static final String[] NAMES = {"None", "Fireflies", "Snow", "Bubbles", "Petals", "Stars", "Pixels", "Embers", "Coins", "Bananas"};
     private static final int FIREFLIES = 1, SNOW = 2, BUBBLES = 3, PETALS = 4, STARS = 5, PIXELS = 6, EMBERS = 7;
-    public static final int COINS = 8;
+    public static final int COINS = 8, BANANAS = 9;
 
     private Backdrop() {
     }
 
-    /** The names of all that can be picked. */
-    public static String[] names() {
-        return Secrets.has(Secrets.Secret.COINS) ? NAMES : Arrays.copyOf(NAMES, COINS);
+    public static String name(int kind) {
+        return NAMES[kind];
+    }
+
+    /** All that can be picked. */
+    public static int[] choices() {
+        return Secrets.open(NAMES.length);
     }
 
     /** Fills a box. size is 1 on the screen and less in small pictures; nothing is drawn inside of the hole (left, top, right, bottom; may be null). */
@@ -25,7 +27,7 @@ public final class Backdrop {
         float t = Anim.time(), w = x2 - x1, h = y2 - y1;
         for (int i = 0; i < count; i++) {
             float a = noise(i, 1), b = noise(i, 2), c = noise(i, 3), phase = a * 6.28f + i;
-            float x = x1 + a * w, y = y1 + b * h, speed = kind == SNOW ? 10 + 16 * c : kind == PETALS ? 9 + 12 * c : kind == EMBERS ? -18 - 26 * c : kind == BUBBLES ? -12 - 18 * c : kind == COINS ? 14 + 22 * c : -4 - 8 * c;
+            float x = x1 + a * w, y = y1 + b * h, speed = kind == SNOW ? 10 + 16 * c : kind == PETALS ? 9 + 12 * c : kind == EMBERS ? -18 - 26 * c : kind == BUBBLES ? -12 - 18 * c : kind == COINS || kind == BANANAS ? 14 + 22 * c : -4 - 8 * c;
             float seen = show;
             if (kind != FIREFLIES && kind != STARS) {
                 // falls or rises, and starts again where it cannot be seen
@@ -79,6 +81,11 @@ public final class Backdrop {
                 case COINS -> {
                     float old = Gfx.fade(0.85f * seen);
                     Coin.draw(x, y, (2.6f + 3.6f * c) * size, t * (1 + 1.4f * b) + phase);
+                    Gfx.unfade(old);
+                }
+                case BANANAS -> {
+                    float old = Gfx.fade(0.85f * seen);
+                    Banana.draw(x, y, (3.6f + 4.6f * c) * size, (t * (0.4f + 0.7f * b) + phase) * (i % 2 == 0 ? 57 : -57));
                     Gfx.unfade(old);
                 }
                 default -> {

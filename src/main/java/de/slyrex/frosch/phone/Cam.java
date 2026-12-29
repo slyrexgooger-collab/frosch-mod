@@ -38,10 +38,14 @@ import java.util.function.Consumer;
  */
 public final class Cam {
     /** How wide the pictures of the back camera are, and how big those of the front camera, which are square. */
-    private static final int[] WIDTH = {224, 320, 448}, SIDE = {224, 304, 400}, RATE = {6, 12, 12};
+    private static final int[] WIDTH = {224, 320, 448}, SIDE = {224, 304, 400}, RATE = {6, 12, 20};
     private static final float[] QUALITY = {0.35f, 0.45f, 0.5f};
-    /** Bytes in one second. The server takes a little more, so there is always room for the voice. */
-    private static final double BUDGET = 110_000;
+    /** Bytes in one second. The server takes 160 KB, so there is always room for the voice. */
+    private static final double[] BUDGET = {110_000, 110_000, 140_000};
+    /** At most every how many frames a picture is taken, and drawing the world for the front camera gets at most one part in so many of the time. */
+    private static final double[] FRAMES = {5, 5, 2.5}, SHARE = {20, 20, 8};
+    /** How far the quality may go down so that more pictures fit. */
+    private static final float[] LEAST = {1, 1, 0.7f};
     private static final boolean IRIS = FabricLoader.getInstance().isModLoaded("iris");
     /** Sodium looks for the visible parts of the world in its own way. */
     public static final boolean SODIUM = FabricLoader.getInstance().isModLoaded("sodium");
@@ -54,7 +58,7 @@ public final class Cam {
     /** True while a picture is on its way out of the graphics card or being packed. */
     private static volatile boolean busy;
     private static volatile int size;
-    /** Gets higher while there is room for more bytes, so simple pictures are sharper. */
+    /** Gets higher while there is room for more bytes, so simple pictures are sharper, and lower when they are too big. */
     private static volatile float sharp = 1;
     /** How many seconds the game needs to draw the world for the front camera. */
     private static double cost;
@@ -144,8 +148,11 @@ public final class Cam {
     /** Whether somebody looks at the pictures and it is time for the next one. */
     private static boolean due() {
         if (busy || Line.full() || Calls.active() && !Calls.watched() && !Phone.showsVideo()) return false;
-        // never more than every fifth frame, and drawing the world for the front camera gets at most a twentieth of the time, so that the game stays smooth
-        double wait = Math.max(Math.max(1.0 / RATE[quality()], 5.0 / Math.max(10, Minecraft.getInstance().getFps())), Math.max(size / BUDGET, camera() == Calls.FRONT ? cost * 20 : 0));
+        int q = quality();
+        double frame = 1.0 / Math.max(10, Minecraft.getInstance().getFps());
+        // half a frame earlier, or 20 pictures at 60 frames would often miss their frame and become 15
+        double rate = 1.0 / RATE[q] - (q == 2 ? frame / 2 : 0);
+        double wait = Math.max(Math.max(rate, FRAMES[q] * frame), Math.max(size / BUDGET[q], camera() == Calls.FRONT ? cost * SHARE[q] : 0));
         return System.nanoTime() - last >= wait * 1e9;
     }
 
@@ -240,7 +247,7 @@ public final class Cam {
         copy(encoder, screen.getColorTextureView(), halfView);
         copy(encoder, halfView, view);
         GpuBuffer from = buffer;
-        encoder.copyTextureToBuffer(small, from, 0, () -> read(from, cw, ch, QUALITY[q], camera), 0, x, y, cw, ch);
+        encoder.copyTextureToBuffer(small, from, 0, () -> read(from, cw, ch, q, camera), 0, x, y, cw, ch);
     }
 
     private static void copy(CommandEncoder encoder, GpuTextureView from, GpuTextureView to) {
@@ -252,7 +259,7 @@ public final class Cam {
     }
 
     /** The picture has arrived in the memory of the computer. */
-    private static void read(GpuBuffer from, int w, int h, float quality, int camera) {
+    private static void read(GpuBuffer from, int w, int h, int q, int camera) {
         if (from.isClosed()) {
             busy = false;
             return;
@@ -266,11 +273,10 @@ public final class Cam {
                 int[] pixels = new int[w * h];
                 // the lowest line comes first
                 for (int y = 0; y < h; y++) for (int x = 0, at = (h - 1 - y) * w * 4; x < w; x++, at += 4) pixels[y * w + x] = (b[at] & 255) << 16 | (b[at + 1] & 255) << 8 | b[at + 2] & 255;
-                byte[] jpeg = Gallery.jpeg(pixels, w, h, quality * sharp);
-                double fits = BUDGET / RATE[quality()];
-                if (quality() == 0) sharp = 1;
-                else if (jpeg.length > fits) sharp = Math.max(1, sharp * 0.92f);
-                else if (jpeg.length < fits * 0.85) sharp = Math.min(1.6f, sharp * 1.03f);
+                byte[] jpeg = Gallery.jpeg(pixels, w, h, QUALITY[q] * sharp);
+                double fits = BUDGET[q] / RATE[q];
+                float next = jpeg.length > fits ? sharp * 0.92f : jpeg.length < fits * 0.85 ? sharp * 1.03f : sharp;
+                sharp = q == 0 ? 1 : Math.clamp(next, LEAST[q], 1.6f);
                 byte[] piece = new byte[jpeg.length + 1];
                 piece[0] = Calls.PICTURE;
                 System.arraycopy(jpeg, 0, piece, 1, jpeg.length);
