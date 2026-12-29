@@ -102,6 +102,11 @@ public final class Phone {
         return Secrets.on(Secrets.Secret.COINS);
     }
 
+    /** True while the design of the bananas is switched on. */
+    static boolean bananaLook() {
+        return Secrets.on(Secrets.Secret.BANANAS);
+    }
+
     /** How full the battery is: the health or the food of the player, 0 to 1. */
     static float battery() {
         LocalPlayer me = Minecraft.getInstance().player;

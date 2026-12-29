@@ -40,7 +40,7 @@ public final class Design {
         TEXT_SIZE(90, 115, c -> c.theme.textSize, (c, v) -> c.theme.textSize = v),
         SPEED(50, 200, c -> c.theme.speed, (c, v) -> c.theme.speed = v),
         CHANGE(0, 3, c -> c.theme.change, (c, v) -> c.theme.change = v),
-        BACKDROP(0, Backdrop.COINS, c -> c.theme.backdrop, (c, v) -> c.theme.backdrop = v),
+        BACKDROP(0, Backdrop.NAMES.length - 1, c -> c.theme.backdrop, (c, v) -> c.theme.backdrop = v),
         AMOUNT(5, 100, c -> c.theme.amount, (c, v) -> c.theme.amount = v),
         SPOT(c -> c.theme.spot, (c, v) -> c.theme.spot = v),
         WAVES(c -> c.theme.waves, (c, v) -> c.theme.waves = v),

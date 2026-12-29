@@ -3,7 +3,7 @@ package de.slyrex.frosch.ui;
 import de.slyrex.frosch.cosmetic.Outfit;
 import de.slyrex.frosch.cosmetic.Wardrobe;
 
-/** The animal of the mod, wherever one sits: the player's own buddy, the frog as long as there is none, and a coin in the design of the coins. */
+/** The animal of the mod, wherever one sits: the player's own buddy, the frog as long as there is none, and a coin or a banana in the design of a secret. */
 public final class Pal {
     /** One model for every direction it can look in, so it does not matter in how many places it sits. */
     private static final int STEP = 12;
@@ -19,6 +19,7 @@ public final class Pal {
     /** x and y are the top left corner of the frog, which has 12 x 10 pixels. The others stand in the same place. */
     public static void draw(float x, float y, float px) {
         if (Gfx.theme().coins) Coin.stand(x + 6 * px, y + 10 * px, 5.5f * px);
+        else if (Gfx.theme().bananas) Banana.stand(x + 6 * px, y + 10 * px, 5.5f * px);
         else if (buddy()) stand(x + 6 * px, y + 10 * px, px, 18);
         else Frog.draw(x, y, px);
     }
@@ -31,13 +32,14 @@ public final class Pal {
         view.draw(cx, feet, px * Math.min(1, 12 / Math.max(1, view.top())), side * STEP, 30);
     }
 
-    /** For the small games: draws the buddy or the coin instead of the frog. False if it is the frog. high = 1 as it is, less = flat, more = long. */
+    /** For the small games: draws the buddy, the coin or the banana instead of the frog. False if it is the frog. high = 1 as it is, less = flat, more = long. */
     public static boolean plays(float cx, float feet, float px, float look, float high) {
-        boolean coin = Gfx.theme().coins;
-        if (!coin && !buddy()) return false;
+        boolean coin = Gfx.theme().coins, banana = Gfx.theme().bananas;
+        if (!coin && !banana && !buddy()) return false;
         Gfx.push();
         Gfx.zoom(2 - high, high, cx, feet);
         if (coin) Coin.draw(cx, feet - 6 * px, 6 * px, 0.6f * look);
+        else if (banana) Banana.draw(cx, feet - 6 * px, 6 * px, 20 * look);
         else stand(cx, feet, 1.15f * px, -30 * look);
         Gfx.pop();
         return true;

@@ -2,7 +2,6 @@ package de.slyrex.frosch.cosmetic;
 
 import de.slyrex.frosch.feature.Secrets;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,11 +25,11 @@ public final class TagArt {
     }
 
     /** side: how far it reaches out to the left and right of the letters. top: how high it is, so that the title stands above it. */
-    public record Plate(String id, String title, float side, float top, boolean moves, boolean secret, Painter painter) {
+    public record Plate(String id, String title, float side, float top, boolean moves, Painter painter) {
     }
 
     /** A small picture: rows of letters, a is the first color. */
-    public record Picture(String id, String title, boolean secret, String[] rows, int... colors) {
+    public record Picture(String id, String title, String[] rows, int... colors) {
         float w() {
             return rows[0].length();
         }
@@ -43,12 +42,13 @@ public final class TagArt {
     private static final String[] MOON = {"..aa", ".ab.", ".ab.", "..aa"};
     private static final String[] HEART = {".aa...aa.", "acaa.aaaa", "acaaaaaab", "aaaaaaaab", ".aaaaaab.", "..aaaab..", "...aab...", "....b...."};
     private static final String[] COIN = {"..aaaa..", ".abbbba.", "abdbbdba", "abbbbbba", "adbbbbda", "abddddba", ".abbbba.", "..aaaa.."};
+    private static final String[] BANANA = {"..........dd", "..........bb", ".........cab", ".........cab", "........caab", "........caab", ".......caab.", "......caaab.", "d...ccaaab..", "dccaaaaab...", ".baaaabb....", "..bbbb......"};
     private static final Map<String, Plate> PLATES = new LinkedHashMap<>();
     private static final Map<String, Picture> PICTURES = new LinkedHashMap<>();
-    /** id, text; the last one belongs to a secret. */
+    /** Like signs and pictures, the last ones belong to the secrets. id, text. */
     private static final String[][] TITLES = {{"friend", "Frog friend"}, {"king", "Pond king"}, {"boss", "The boss"}, {"crystal", "Crystal master"}, {"builder", "Master builder"}, {"explorer", "Explorer"},
             {"fighter", "Fighter"}, {"owl", "Night owl"}, {"sleepy", "Always sleepy"}, {"lucky", "Lucky one"}, {"farmer", "Farmer"}, {"redstone", "Redstone brain"}, {"painter", "Artist"},
-            {"streamer", "Streamer"}, {"afk", "Away for a moment"}, {"rich", "Coin lord"}};
+            {"streamer", "Streamer"}, {"afk", "Away for a moment"}, {"rich", "Coin lord"}, {"banana", "Top banana"}};
 
     static {
         plate("none", "No sign", 1, HIGH - 1, false, (b, l, r, look, t) -> {
@@ -182,7 +182,7 @@ public final class TagArt {
                 flat(b, i == 0 ? l - 1 : r, LOW + 1, i == 0 ? l : r + 1, HIGH - 1, 0.2f, c);
             }
         });
-        PLATES.put("coins", new Plate("coins", "Coins", 9, HIGH + 1, true, true, (b, l, r, look, t) -> {
+        plate("coins", "Coins", 9, HIGH + 1, true, (b, l, r, look, t) -> {
             body(b, l, r, 0xFF12100A);
             for (float x = l + 1; x < r - 1; x += 2) {
                 int c = ((int) Math.floor((x - l) / 2) & 1) == 0 ? 0xFFE61F : 0xD79A00;
@@ -190,7 +190,21 @@ public final class TagArt {
                 flat(b, x, LOW - 1, Math.min(r - 1, x + 2), LOW, 0.2f, shade(c, 0.8f));
             }
             for (int s = -1; s <= 1; s += 2) coin(b, s < 0 ? l : r, -0.5f, 5.5f, t * 1.3f + s);
-        }));
+        });
+        plate("bananas", "Bananas", 9, HIGH + 1, true, (b, l, r, look, t) -> {
+            body(b, l, r, 0xFFFFDC3A);
+            flat(b, l + 1, HIGH - 0.8f, r - 1, HIGH, 0.1f, 0xFFF3A0);
+            flat(b, l + 1, LOW, r - 1, LOW + 1, 0.1f, 0xDDA21C);
+            // brown spots, the riper the better
+            for (int i = 0; i < 9; i++) {
+                float x = lerp(l + 6, r - 7, rnd(i * 5 + 4)), y = i % 2 == 0 ? HIGH - 1.8f : LOW + 0.4f;
+                flat(b, x, y, x + 1 + rnd(i) * 1.4f, y + 0.8f, 0.2f, 0xA06A22);
+            }
+            for (int s = -1; s <= 1; s += 2) {
+                b.push().move(s < 0 ? l : r, -0.5f, 0.6f).turnZ(s * 14 + 9 * wave(t + s * 0.3f, 0.4f));
+                b.pixels(BANANA, -6, -6, 0, 1, 0, 0xFFDC32, 0xE0A81C, 0xFFF6B0, 0x6B4420).pop();
+            }
+        });
 
         picture("frog", "Frog", new String[]{".aa...aa.", "aeda.aeda", "aaaaaaaaa", "aaaaaaaaa", "abaaaaaba", "aabbbbbaa", ".ccccccc.", "..ccccc.."}, 0x3DDC84, 0x1E8C4E, 0xB8F5C8, 0x0B1A10, 0xFFFFFF);
         picture("heart", "Heart", HEART, 0xFF4D6A, 0xB81F3E, 0xFFC2CD);
@@ -212,18 +226,19 @@ public final class TagArt {
         picture("totem", "Totem", new String[]{".aaaaaa.", ".adaada.", "aaabbaaa", "acaaaaca", "b.aaaa.b", "..abba..", "..aaaa..", "..b..b.."}, 0xFFD75E, 0xB07A1C, 0xFFF3B8, 0x2FB463);
         picture("pearl", "Pearl", new String[]{"..aaaa..", ".abbbba.", "abccbbba", "abcbbbba", "abbbbbba", "abbbbaba", ".abbaba.", "..aaaa.."}, 0x0C4A45, 0x2A9A8A, 0xBDFFF0);
         picture("mushroom", "Mushroom", new String[]{"..aaaaa..", ".aeaaaea.", "aaaaeaaaa", "aeaaaaaea", "bbbbbbbbb", "..ceeec..", "...eee...", "...eec..."}, 0xE2362E, 0xA01F1A, 0xC9B79A, 0, 0xF6EBD8);
-        PICTURES.put("coin", new Picture("coin", "Coin", true, new String[]{"..aaaaa..", ".acbbbba.", "acbbbbbba", "abbdbdbba", "abbbbbbba", "abdbbbdba", ".abdddba.", "..aaaaa.."}, 0xE2A800, 0xFFD021, 0xFFF7B8, 0x3E9A14));
+        picture("coin", "Coin", new String[]{"..aaaaa..", ".acbbbba.", "acbbbbbba", "abbdbdbba", "abbbbbbba", "abdbbbdba", ".abdddba.", "..aaaaa.."}, 0xE2A800, 0xFFD021, 0xFFF7B8, 0x3E9A14);
+        picture("banana", "Banana", BANANA, 0xFFDC32, 0xE0A81C, 0xFFF6B0, 0x6B4420);
     }
 
     private TagArt() {
     }
 
     private static void plate(String id, String title, float side, float top, boolean moves, Painter p) {
-        PLATES.put(id, new Plate(id, title, side, top, moves, false, p));
+        PLATES.put(id, new Plate(id, title, side, top, moves, p));
     }
 
     private static void picture(String id, String title, String[] rows, int... colors) {
-        PICTURES.put(id, new Picture(id, title, false, rows, colors));
+        PICTURES.put(id, new Picture(id, title, rows, colors));
     }
 
     // ---------- what there is ----------
@@ -244,25 +259,16 @@ public final class TagArt {
     }
 
     public static List<Plate> plates() {
-        List<Plate> out = new ArrayList<>(PLATES.values());
-        if (!coins()) out.removeIf(Plate::secret);
-        return out;
+        return Secrets.open(List.copyOf(PLATES.values()));
     }
 
     public static List<Picture> pictures() {
-        List<Picture> out = new ArrayList<>(PICTURES.values());
-        if (!coins()) out.removeIf(Picture::secret);
-        return out;
+        return Secrets.open(List.copyOf(PICTURES.values()));
     }
 
     /** Pairs of id and text. */
     public static List<String[]> titles() {
-        List<String[]> all = List.of(TITLES);
-        return coins() ? all : all.subList(0, all.size() - 1);
-    }
-
-    private static boolean coins() {
-        return Secrets.has(Secrets.Secret.COINS);
+        return Secrets.open(List.of(TITLES));
     }
 
     // ---------- painting ----------

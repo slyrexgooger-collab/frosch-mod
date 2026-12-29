@@ -36,7 +36,7 @@ public final class HudRows {
     public static int style(int x, int y, int w, HudSettings.Style s) {
         y = boxes(x, y, w, s);
         if (s.box != HudPart.NO_BOX) {
-            if (s.box != HudPart.COINS) y = paint(x, y, w, "Box color", s.boxColor, s.box == HudPart.OUTLINE ? Gfx.ACCENT : 0xFF000000 | Gfx.WINDOW_TOP, false, v -> s.boxColor = v);
+            if (s.box < HudPart.COINS) y = paint(x, y, w, "Box color", s.boxColor, s.box == HudPart.OUTLINE ? Gfx.ACCENT : 0xFF000000 | Gfx.WINDOW_TOP, false, v -> s.boxColor = v);
             y = Ui.slider(x, y, w, "Opacity", s.opacity, 0, 100, 2, " %", v -> s.opacity = v);
             if (s.box < HudPart.NO_BOX) y = Ui.slider(x, y, w, "Round corners", s.round, 0, 10, 1, " px", v -> s.round = v);
             y = Ui.slider(x, y, w, "Space inside", s.padding, 0, 8, 1, " px", v -> s.padding = v);
@@ -51,23 +51,24 @@ public final class HudRows {
 
     /** One card for every kind of box, with an example in front of a bit of sky and grass. */
     private static int boxes(int x, int y, int w, HudSettings.Style s) {
-        int kinds = HudPart.kinds(), columns = w >= 300 ? kinds : 3, gap = 4, h = 38;
+        int[] all = HudPart.kinds();
+        int kinds = all.length, columns = w >= 300 ? Math.min(7, kinds) : 3, gap = 4, h = 38;
         float cw = (w - (columns - 1) * gap) / (float) columns;
         for (int i = 0; i < kinds; i++) {
             float cx = x + i % columns * (cw + gap), cy = y + i / columns * (h + gap), mid = cx + cw / 2;
-            int kind = i;
-            boolean on = s.box == i;
+            int kind = all[i];
+            boolean on = s.box == kind;
             Ui.surface(Anim.id("hudBox", i), cx, cy, cx + cw, cy + h, 6, on);
             Gfx.round(cx + 3, cy + 3, cx + cw - 3, cy + 25, 4, 4, 0xFF6F9FCB, 0xFF7FA35E);
-            EXAMPLE.box = i;
+            EXAMPLE.box = kind;
             EXAMPLE.boxColor = s.boxColor;
-            EXAMPLE.opacity = on ? s.opacity : HudPart.OPACITY[i];
+            EXAMPLE.opacity = on ? s.opacity : HudPart.OPACITY[kind];
             EXAMPLE.round = s.round;
             EXAMPLE.values = s.values;
             EXAMPLE.pixelFont = s.pixelFont;
-            EXAMPLE.shadow = s.shadow || i == HudPart.NO_BOX;
+            EXAMPLE.shadow = s.shadow || kind == HudPart.NO_BOX;
             HudPart.example(EXAMPLE, "144", mid - 16, cy + 6, mid + 16, cy + 22);
-            Gfx.smallCentered(HudPart.BOXES[i], mid, cy + 28.5f, on ? Gfx.ACCENT : Gfx.MUTED);
+            Gfx.smallCentered(HudPart.BOXES[kind], mid, cy + 28.5f, on ? Gfx.ACCENT : Gfx.MUTED);
             Ui.hit(cx, cy, cx + cw, cy + h, () -> {
                 s.box = kind;
                 s.opacity = HudPart.OPACITY[kind];

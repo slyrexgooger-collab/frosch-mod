@@ -1,5 +1,6 @@
 package de.slyrex.frosch.ui.pages;
 
+import de.slyrex.frosch.ui.SecretLook;
 import de.slyrex.frosch.FroschClient;
 import de.slyrex.frosch.FroschConfig;
 import de.slyrex.frosch.config.ThemeSettings;
@@ -59,7 +60,7 @@ public class SettingsPage extends Page {
         }
         code.clear();
         Ui.focus(null);
-        Coin.celebrate();
+        SecretLook.celebrate(found);
         Toasts.show("Secret found: " + found.title, found.about, null);
         Ui.sound(SoundEvents.PLAYER_LEVELUP, 1.2f, 0.6f);
     }

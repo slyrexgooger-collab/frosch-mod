@@ -33,7 +33,7 @@ final class HomeStage implements Ui.Popup {
         List<HomeScenes.Kind> kinds = HomeScenes.kinds();
         int columns = (kinds.size() + 1) / 2;
         float tw = (w - (columns - 1) * 6) / (float) columns;
-        for (int i = 0; i < kinds.size(); i++) scene(home, i, x1 + i % columns * (tw + 6), y + i / columns * LINE, tw);
+        for (int i = 0; i < kinds.size(); i++) scene(home, kinds.get(i), x1 + i % columns * (tw + 6), y + i / columns * LINE, tw);
         y = Ui.toggle(x1, y + 2 * LINE, w, "Like the world around you", "Day or night, the Nether or the End, just like the place where you are", HomeScenes.WORLD.equals(home.scene),
                 on -> home.scene = on ? HomeScenes.WORLD : HomeScenes.mine().id);
         Gfx.bold("Pose", x1, y + 5, Gfx.TEXT);
@@ -53,8 +53,8 @@ final class HomeStage implements Ui.Popup {
         }
     }
 
-    private static void scene(HomeSettings home, int i, float x, float y, float w) {
-        HomeScenes.Kind kind = HomeScenes.Kind.values()[i];
+    private static void scene(HomeSettings home, HomeScenes.Kind kind, float x, float y, float w) {
+        int i = kind.ordinal();
         if (PICTURES[i] == null) PICTURES[i] = new HomeScenes("small_" + kind.id);
         boolean on = kind.id.equals(home.scene);
         float a = Anim.on(Anim.id("homeScene", i), Ui.over(x, y, x + w, y + LINE - 2));

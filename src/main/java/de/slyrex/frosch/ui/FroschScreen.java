@@ -288,7 +288,7 @@ public class FroschScreen extends Screen {
         if (t.navigation == Theme.TABS) bar.tabs(left, right, top, tab, this::open);
         Gfx.pop();
         Gfx.unfade(old);
-        Coin.party(0, 0, vw, vh);
+        SecretLook.party(0, 0, vw, vh);
 
         Ui.end();
         Gfx.end();

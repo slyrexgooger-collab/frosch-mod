@@ -1,5 +1,6 @@
 package de.slyrex.frosch.hud;
 
+import java.util.stream.IntStream;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
@@ -366,7 +367,8 @@ public final class Layouts {
 
     private static Style clean(Style s) {
         if (s == null) return new Style();
-        s.box = within(s.box, 0, HudPart.kinds() - 1);
+        int box = s.box;
+        if (IntStream.of(HudPart.kinds()).noneMatch(i -> i == box)) s.box = HudPart.GLASS;
         s.opacity = within(s.opacity, 0, 100);
         s.round = within(s.round, 0, 10);
         s.padding = within(s.padding, 0, 8);

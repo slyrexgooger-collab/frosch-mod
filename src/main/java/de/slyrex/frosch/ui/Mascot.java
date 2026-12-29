@@ -5,13 +5,13 @@ import de.slyrex.frosch.feature.Secrets;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 
-import java.util.Arrays;
+import java.util.stream.IntStream;
 
 /** The small animal that sits on the open tab and jumps when another one is picked. */
 public final class Mascot {
     /** Designs save the place in this list, so new ones come last. */
-    public static final String[] NAMES = {"My buddy", "Orange frog", "White frog", "Blue frog", "Pink frog", "Golden frog", "Slime", "Axolotl", "Duck", "Fox", "Penguin", "None", "Green frog", "Coin"};
-    public static final int BUDDY = 0, NONE = 11, GREEN = 12, COIN = 13;
+    public static final String[] NAMES = {"My buddy", "Orange frog", "White frog", "Blue frog", "Pink frog", "Golden frog", "Slime", "Axolotl", "Duck", "Fox", "Penguin", "None", "Green frog", "Coin", "Banana"};
+    public static final int BUDDY = 0, NONE = 11, GREEN = 12, COIN = 13, BANANA = 14;
     private static final int FROGS = 6, BLACK = 0xFF16201B, WHITE = 0xFFFFFFFF;
 
     /** 12 pixels wide. G, D, L and X are the main, dark, light and extra color, E is an eye; the frogs have W and B for the two halves of an eye. */
@@ -106,11 +106,10 @@ public final class Mascot {
         return Gfx.theme().mascot == NONE;
     }
 
-    /** What can be picked, in the order of the page: the coin only when its secret was found, nothing at the end. */
+    /** What can be picked, in the order of the page: the secret ones only when they were found, nothing at the end. */
     public static int[] choices() {
-        int[] all = {BUDDY, GREEN, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, NONE, NONE};
-        if (Secrets.has(Secrets.Secret.COINS)) all[12] = COIN;
-        return all[12] == COIN ? all : Arrays.copyOf(all, 13);
+        IntStream free = IntStream.of(BUDDY, GREEN, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10), secret = IntStream.of(Secrets.open(NAMES.length)).filter(i -> i >= COIN);
+        return IntStream.concat(IntStream.concat(free, secret), IntStream.of(NONE)).toArray();
     }
 
     /** True while it sits on a tab. */
@@ -136,7 +135,7 @@ public final class Mascot {
             if (!jumping) leaves.accept(startX);
             float way = (float) Math.hypot(startX - tx, startY - ty);
             start(now, jumping ? 0 : 0.06f, 0.35f + 0.05f * Math.min(4, way / 100));
-            if (!none()) Ui.sound(coin() ? SoundEvents.ARMOR_EQUIP_GOLD.value() : animal().jump, 1.35f, 0.22f);
+            if (!none()) Ui.sound(coin() ? SoundEvents.ARMOR_EQUIP_GOLD.value() : banana() ? SoundEvents.SLIME_JUMP_SMALL : animal().jump, 1.35f, 0.22f);
         }
         float u = Math.max(0, ((now - jumpStart) / 1e9f * Anim.speed() - duck) / jumpTime);
         if (jumping && (u >= 1 || !FroschConfig.get().uiAnimations)) {
@@ -182,11 +181,15 @@ public final class Mascot {
         greeted = Anim.millis();
         Anim.kick(Anim.id("mascotSquash"), -7);
         if (coin()) Ui.sound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.9f, 0.4f);
-        else Ui.sound(animal().voice, 1.1f, 0.5f);
+        else Ui.sound(banana() ? SoundEvents.SLIME_SQUISH_SMALL : animal().voice, 1.1f, 0.5f);
     }
 
     private static boolean coin() {
         return Gfx.theme().mascot == COIN;
+    }
+
+    private static boolean banana() {
+        return Gfx.theme().mascot == BANANA;
     }
 
     /** Pictures and sounds; the buddies share the ones of the green frog. */
@@ -202,6 +205,10 @@ public final class Mascot {
     private static void paint(int kind, float cx, float bottom, float px, boolean air, int look, float croak) {
         if (kind == COIN) {
             Coin.stand(cx, bottom, 6 * px);
+            return;
+        }
+        if (kind == BANANA) {
+            Banana.stand(cx, bottom, 6 * px);
             return;
         }
         if (kind == BUDDY && Pal.buddy()) {

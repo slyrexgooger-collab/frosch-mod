@@ -101,6 +101,7 @@ public final class Sets {
     /** For every slot: the sets a thing belongs to, one bit for each. */
     private static final List<Map<String, Integer>> MEMBERS = new ArrayList<>();
 
+    private static final String[] BANANA = {"...b", "...a", "..aa", "..aa", ".aa.", "baa."};
     private static final String[] CROWN = {"a.a.a", "aaaaa", "bbbbb"}, BLADE = {".a.", ".a.", ".a.", ".a.", "ccc", ".b."}, FLAME = {".a..", "aaa.", "abba", "abba", ".bb."},
             EYE = {".aa.", "abba", "abba", ".aa."}, PLANET = {"..aa..", ".aaaa.", "bbbbbb", ".aaaa.", "..aa.."}, GIFT = {".b.b.", "aabaa", "aabaa", "bbbbb", "aabaa"},
             CREEPER = {"aaaaa", "abaab", "aabba", "abbba"}, FLOWER = {".a.", "aba", ".a."}, SQUARE = {"aa", "aa"}, BLOCK = {"aab", "abb", "bbb"};
@@ -137,6 +138,7 @@ public final class Sets {
         set("wild", "Wild", 0xD9E88A, 0x7A5A34, Way.HOP, new Piece[]{pic(LEAF, 0x9CCB4F)}, "cat bunny antlers", "catface", "leaves quiver", "wolf fox rabbit panda capybara cat goat", "fireflies", "footprints leaves", "stomp");
         set("fair", "Funfair", 0xFFD25A, 0xD8343C, Way.FALL, new Piece[]{pic(STAR, 0xFFD25A), art(SQUARE, 0xFF5C6E), art(SQUARE, 0x4DD7FF)}, "jester propeller", "lollipop clown", "windup balloons", "hamster golem", "carousel train cards", "paint rainbow", "bowling train chicken");
         set("coins", "Coins", 0xFFD021, 0x3E9A14, Way.FALL, new Piece[]{pic(COIN, 0xFFD021), pic(MONEY, 0x8CE07A)}, "coincrown", "coineyes", "moneybag", "luckycoin", "treasure", "bills", "midas");
+        set("bananas", "Bananas", 0xFFDC32, 0x4F8A1C, Way.FALL, new Piece[]{art(BANANA, 0xFFDC32, 0x6B4420), pic(LEAF, 0x86D24E)}, "bananapeel", "bananasmile", "bananabunch bananaleaf", "bananapal monkey", "jungle", "bananapeels", "slip");
     }
 
     private Sets() {

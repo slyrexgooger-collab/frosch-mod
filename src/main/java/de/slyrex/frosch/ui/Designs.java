@@ -1,5 +1,6 @@
 package de.slyrex.frosch.ui;
 
+import java.util.stream.IntStream;
 import com.google.gson.JsonObject;
 import de.slyrex.frosch.FroschConfig;
 import de.slyrex.frosch.config.ThemeSettings.Own;
@@ -24,6 +25,9 @@ public final class Designs {
     /** Belongs to a secret: black with bright yellow, like the coin itself. */
     static final Preset COINS = preset("Coins", ACCENT, 0xFFE61F, SECOND, 0xFFB800, BLEND, 1, BASE, 0x0D0C08, PATTERN, 17, GRAIN, 34, ROUNDNESS, 1, HEADINGS, 1, BACKDROP, Backdrop.COINS, AMOUNT, 45,
             WATER, 0xA87400, PADS, 0xFFD21F, MASCOT, Mascot.COIN);
+    /** And the one of the second secret: ripe bananas in the sun. */
+    static final Preset BANANAS = preset("Bananas", ACCENT, 0x4F8A1C, SECOND, 0x8A5418, BASE, 0xFFE58A, OPACITY, 100, HEADINGS, 1, BACKDROP, Backdrop.BANANAS, AMOUNT, 45,
+            WATER, 0xE2AE22, PADS, 0x5C9A2C, MASCOT, Mascot.BANANA);
     /** The numbers for blocks, animals and backdrops are places in Theme.BLOCKS, Mascot.NAMES and Backdrop.NAMES. */
     private static final List<Preset> PRESETS = List.of(
             preset("Pond"),
@@ -72,9 +76,9 @@ public final class Designs {
 
     /** All ready-made designs; the ones of found secrets come first. */
     public static List<Preset> presets() {
-        if (!Secrets.has(Secrets.Secret.COINS)) return PRESETS;
         List<Preset> all = new ArrayList<>(PRESETS);
-        all.addFirst(COINS);
+        if (Secrets.has(Secrets.Secret.COINS)) all.addFirst(COINS);
+        if (Secrets.has(Secrets.Secret.BANANAS)) all.addFirst(BANANAS);
         return all;
     }
 
@@ -217,11 +221,10 @@ public final class Designs {
         String name = o.has("name") && o.get("name").isJsonPrimitive() ? o.get("name").getAsString().replaceAll("[^\\p{L}\\p{N} .,'+-]", "").strip() : "";
         if (name.length() > 24) name = name.substring(0, 24);
         Design d = Design.read(o.getAsJsonObject("design"));
-        if (!Secrets.has(Secrets.Secret.COINS)) {
-            // the coins stay a secret
-            if (d.get(MASCOT) == Mascot.COIN) d = d.with(MASCOT, Mascot.BUDDY);
-            if (d.get(BACKDROP) == Backdrop.COINS) d = d.with(BACKDROP, 0);
-        }
+        // what belongs to a secret stays a secret
+        int who = d.get(MASCOT), around = d.get(BACKDROP);
+        if (IntStream.of(Mascot.choices()).noneMatch(i -> i == who)) d = d.with(MASCOT, Mascot.BUDDY);
+        if (IntStream.of(Backdrop.choices()).noneMatch(i -> i == around)) d = d.with(BACKDROP, 0);
         add(name.isEmpty() ? "From a friend" : name, d.comfortOf(Design.now()));
         use(d);
         return true;
