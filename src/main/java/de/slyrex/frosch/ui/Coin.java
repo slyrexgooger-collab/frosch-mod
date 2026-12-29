@@ -34,10 +34,6 @@ public final class Coin {
             "....yyyyyy....",
     };
     private static final int SIDE = 14, RIM = 0xFFB98200, RIM_LOW = 0xFF7A5200;
-    /** Seconds a found secret is celebrated. */
-    private static final float PARTY = 3.4f;
-    private static long party;
-
     private Coin() {
     }
 
@@ -83,25 +79,5 @@ public final class Coin {
     static void stand(float cx, float feet, float r) {
         float t = Anim.time() * 1.5f;
         draw(cx, feet - r, r, t - 0.42f * (float) Math.sin(2 * t));
-    }
-
-    // ---------- when a secret is found ----------
-
-    public static void celebrate() {
-        party = Anim.now();
-    }
-
-    /** Coins fall through a box for a few seconds after a secret was found. */
-    public static void party(float x1, float y1, float x2, float y2) {
-        float t = (Anim.now() - party) / 1e9f;
-        if (party == 0 || t > PARTY) return;
-        float w = x2 - x1, h = y2 - y1;
-        int n = Math.round(Math.min(60, 14 + w / 9));
-        for (int i = 0; i < n; i++) {
-            float at = t - (i * 0.37f) % 1.3f, r = 5 + i % 4 * 2;
-            if (at <= 0) continue;
-            float y = y1 - r + h * (0.35f * at + 0.55f * at * at) * (0.8f + 0.4f * ((i * 0.31f) % 1));
-            if (y < y2 + r) draw(x1 + w * ((i * 0.618f) % 1), y, r, t * (3 + i % 4) + i);
-        }
     }
 }

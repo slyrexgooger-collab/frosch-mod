@@ -59,6 +59,7 @@ final class ScenePainter {
             case CAVE -> cave();
             case DESERT -> desert();
             case COINS -> coins();
+            case BANANAS -> bananas();
         }
         return this;
     }
@@ -214,6 +215,62 @@ final class ScenePainter {
         box(x - half, y, 2 * half + 1, 1, 0xFFD021);
         set(x - half, y, 0xFFF23A);
         if (half > 1) box(x - half + 1, y - 1, 2 * half - 1, 1, 0xFFF7B8);
+    }
+
+    /** A beach with banana plants in front of a green island. */
+    private void bananas() {
+        sky(0x46AEE0, 0xFFF0B8);
+        light(7, 0xFFE04A, 0xFFF6C0, 0.45f);
+        hills(5, 3.1f, 2.3f, 2.2f, 0x5FA45C, 0x9ACB62);
+        hills(4, 1.1f, 1.1f, 5.2f, 0x2F7A3C, 0x5AA844);
+        water(0x38BFC6, 0x1E8FA6, 0xF2FFF4);
+        // the sand begins behind the feet of the figure
+        for (int x = 0; x < w; x++) {
+            int from = g + Math.max(3, Math.round((h - g) * 0.36f + 1.6f * (float) Math.sin((x - fx) * 0.09f)));
+            for (int y = from; y < h; y++) set(x, y, y == from ? 0xFFFBE2 : Gfx.mix(0xF6DC8E, 0xDDB45A, (y - from) / (float) (h - from)));
+            if (dice(x, 51) > 0.4f) mix(x, from + 1 + (int) (dice(x, 52) * (h - from - 1)), 0xB8883A, 0.4f);
+        }
+        plant(fx - h * 5 / 8, g + 6, 25, 1);
+        plant(fx + h * 5 / 8, g + 5, 22, -1);
+        plant(fx - h * 9 / 5, g + 5, 20, 1);
+        plant(fx + h * 3 / 2, g + 7, 27, -1);
+        for (int i = 0; i < w / 22; i++) {
+            int x = (int) (w * dice(i, 53)), y = h - 2 - (int) (dice(i, 54) * (h - g) * 0.4f);
+            if (Math.abs(x - fx) > 13) fruit(x, y, i % 2 == 0 ? 1 : -1);
+        }
+        shadow();
+    }
+
+    /** A banana plant that leans to one side: rings on the trunk, long leaves that hang down, and its fruit below them. */
+    private void plant(int x, int y, int high, int side) {
+        int top = y - high, lean = 0;
+        for (int i = 0; i < high; i++) {
+            lean = side * Math.round(3.5f * i * i / (high * high));
+            box(x + lean - 1, y - i, 3, 1, i % 4 == 3 ? 0x7A6A2C : 0xA8984A);
+            set(x + lean - 1, y - i, i % 4 == 3 ? 0x94843A : 0xC8B862);
+        }
+        int cx = x + lean;
+        for (int j = 0; j < 3; j++) box(cx - side * 4 - 2 + j % 2, top + 5 + 2 * j, 5 - j, 2, j == 1 ? 0xE9B428 : 0xFFDC3C);
+        box(cx - side * 4, top + 11, 2, 2, 0x8E3A5A);
+        float[][] ways = {{-1, 0.35f}, {-0.8f, 1}, {-0.25f, 1.35f}, {0.4f, 1.25f}, {0.9f, 0.85f}, {1, 0.2f}};
+        for (int n = 0; n < ways.length; n++) {
+            int len = Math.round(high * 0.62f) + n % 2 * 2, green = n % 2 == 0 ? 0x3F9A34 : 0x58B53C;
+            for (int k = 0; k <= len; k++) {
+                float p = k / (float) len;
+                int lx = cx + Math.round(ways[n][0] * k), ly = top - Math.round(ways[n][1] * k * 0.8f - 1.25f * len * 0.5f * p * p * (0.6f + ways[n][1]));
+                int half = p < 0.12f || p > 0.92f ? 0 : 1;
+                for (int j = -half; j <= half + (half > 0 && k % 3 == 0 ? 0 : 1); j++) set(lx, ly + j, j == 0 ? 0xA6DC5C : j < 0 ? green : darker(green, 0.22f));
+            }
+        }
+    }
+
+    /** A banana in the sand. */
+    private void fruit(int x, int y, int side) {
+        box(x - 3, y + 1, 7, 1, 0xB8883A);
+        box(x - 2, y, 5, 1, 0xF2C02A);
+        set(x - 3 * side, y - 1, 0xFFE24A);
+        set(x + 3 * side, y - 1, 0xFFE24A);
+        set(x + 4 * side, y - 2, 0x6B4420);
     }
 
     // ---------- the pieces ----------

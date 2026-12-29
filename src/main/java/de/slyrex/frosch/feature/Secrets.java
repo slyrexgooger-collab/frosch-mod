@@ -1,7 +1,7 @@
 package de.slyrex.frosch.feature;
 
 import de.slyrex.frosch.FroschConfig;
-import de.slyrex.frosch.ui.CoinLook;
+import de.slyrex.frosch.ui.SecretLook;
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
@@ -12,12 +12,14 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 /** Things that only a code unlocks. The mod does not know the codes, only their checksums. */
 public final class Secrets {
-    /** A new secret is one more line here, with the checksum of its code. */
+    /** A new secret comes last, with the checksum of its code. Lists of looks end with one entry for each of them, in the same order; see {@link #open}. */
     public enum Secret {
-        COINS("Coins", "Everything is made of gold and coins.", "7b9b91ad014bddbaaa5885625c7a7302");
+        COINS("Coins", "Everything is made of gold and coins.", "7b9b91ad014bddbaaa5885625c7a7302"),
+        BANANAS("Bananas", "Everything is made of bananas.", "6b46d700cd6980d9316e8df8587eb0f9");
 
         public final String title, about;
         private final String sum;
@@ -68,9 +70,23 @@ public final class Secrets {
     }
 
     public static void set(Secret s, boolean on) {
+        // there is only one design at a time
+        if (on) for (Secret o : Secret.values()) if (o != s && on(o)) set(o, false);
         all().put(s.name(), on);
-        if (s == Secret.COINS) CoinLook.set(on);
+        SecretLook.set(s, on);
         FroschConfig.save();
+    }
+
+    /** The places in a list with this many looks that the player can pick. The last ones belong to the secrets. */
+    public static int[] open(int all) {
+        Secret[] secrets = Secret.values();
+        int free = all - secrets.length;
+        return IntStream.range(0, all).filter(i -> i < free || has(secrets[i - free])).toArray();
+    }
+
+    /** What the player can pick out of a list whose last things belong to the secrets. */
+    public static <T> List<T> open(List<T> all) {
+        return IntStream.of(open(all.size())).mapToObj(all::get).toList();
     }
 
     public static List<Secret> found() {

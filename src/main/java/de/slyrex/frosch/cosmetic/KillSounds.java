@@ -275,6 +275,17 @@ public final class KillSounds {
         for (int i = 0; i < 9; i++) add("midas", 1.75f + 1.2f * (float) Math.sqrt(i / 9f), SoundEvents.TRIDENT_HIT_GROUND, 0.25f, 1.7f + i * 0.03f);
         add("midas", 2.95f, SoundEvents.PLAYER_LEVELUP, 0.5f, 1.7f);
 
+        // a slip, a whistle on the way up, a thump, and a big soft banana from above
+        add("slip", 0.02f, SoundEvents.SLIME_JUMP_SMALL, 0.6f, 1.6f);
+        add("slip", 0.33f, SoundEvents.SLIME_SQUISH_SMALL, 1, 1.4f);
+        for (int i = 0; i < 6; i++) add("slip", 0.36f + i * 0.06f, SoundEvents.NOTE_BLOCK_FLUTE.value(), 0.5f, 0.8f + i * 0.17f);
+        add("slip", 1.06f, SoundEvents.PLAYER_BIG_FALL, 0.9f, 0.9f);
+        add("slip", 1.42f, SoundEvents.MACE_SMASH_GROUND, 0.8f, 0.8f);
+        add("slip", 1.44f, SoundEvents.SLIME_SQUISH, 1, 0.6f);
+        for (int i = 0; i < 6; i++) add("slip", 1.95f + 0.13f * i, SoundEvents.SLIME_SQUISH_SMALL, 0.4f, 0.9f + 0.5f * Curves.rnd(i * 7 + 2));
+        add("slip", 1.85f, SoundEvents.VILLAGER_CELEBRATE, 0.5f, 1.4f);
+        add("slip", 3, SoundEvents.CHICKEN_EGG, 0.5f, 1.3f);
+
         // the bell of the crossing, two whistles, then the train rolls through
         for (int i = 0; i < 6; i++) add("train", 0.08f + i * 0.19f, SoundEvents.NOTE_BLOCK_COW_BELL.value(), 0.6f, i % 2 == 0 ? 1.2f : 1);
         for (float at : new float[]{0.42f, 0.7f}) for (float pitch : new float[]{0.75f, 0.94f, 1.12f}) add("train", at, SoundEvents.NOTE_BLOCK_FLUTE.value(), 0.9f, pitch);

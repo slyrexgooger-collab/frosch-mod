@@ -375,6 +375,43 @@ final class Moves {
             b.sway = 4 * s;
             b.y = 1.2f * Math.abs(s);
         }).loops().moment(1.3f).secret(Secrets.Secret.COINS).with(At.GROUND, Moves::money).sound(0.2f, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.25f, 0.8f).sound(0.6f, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.25f, 1).sound(1, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.25f, 1.2f).sound(1.4f, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.25f, 0.9f).sound(1.8f, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.25f, 1.1f);
+
+        add("slip", "Banana slip", 3.2f, Moves::slip).moment(1.05f).secret(Secrets.Secret.BANANAS).with(At.GROUND, Moves::stars)
+                .sound(0.78f, SoundEvents.SLIME_SQUISH_SMALL, 0.8f, 1.4f).sound(1.3f, SoundEvents.PLAYER_SMALL_FALL, 0.8f, 0.9f).sound(1.5f, SoundEvents.AMETHYST_BLOCK_CHIME, 0.5f, 1.6f).sound(2.6f, SoundEvents.CHICKEN_EGG, 0.4f, 1.3f);
+    }
+
+    /** Runs, slips on a peel, lies there with stars around the head, and gets up again. */
+    private static void slip(Body b, float t) {
+        float run = part(t, 0, 0.12f) * (1 - part(t, 0.72f, 0.8f)), fall = part(t, 0.78f, 1.3f), up = smooth(part(t, 2.55f, 3.1f)), flat = smooth(fall) * (1 - up);
+        float step = wave(t, 2.4f) * run;
+        b.right.set(-48 * step + 120 * flat, 34 * flat, 0);
+        b.left.set(48 * step + 120 * flat, 34 * flat, 0);
+        b.rightLeg.set(46 * step + 58 * hill(fall) + 8 * flat, 6 * flat, 0);
+        b.leftLeg.set(-46 * step + 72 * hill(fall) + 14 * flat, 6 * flat, 0);
+        b.bend = 9 * run;
+        b.lean = -88 * flat;
+        b.y = 1.2f * Math.abs(step) + 13 * hill(fall) - 9.8f * flat + 1.5f * hill(part(t, 1.3f, 1.5f));
+        b.z = 5 * flat;
+        b.nod = 12 * flat * (0.5f + 0.5f * wave(t, 1.2f));
+        b.look = 1 - flat;
+        b.low = 20 * flat;
+    }
+
+    private static final String[] TWINKLE = {"..a..", "aaaaa", ".aaa.", ".a.a."};
+
+    /** The peel that shoots away, and the stars. */
+    private static void stars(Brush p, float t, Body b) {
+        float come = smooth(part(t, 0.15f, 0.75f)), away = part(t, 0.8f, 1.9f), size = Math.min(1, come * 6) * (1 - part(t, 1.7f, 1.95f));
+        if (size > 0.02f) {
+            p.push().move(3 * away, 13 * hill(part(away, 0, 0.7f)), 30 * (1 - come) + 2 + 44 * out(away)).turnX(620 * smooth(away)).turnY(40).size(0.95f * size);
+            Bananas.peel(p, Bananas.TONES[0]);
+            p.pop();
+        }
+        float on = part(t, 1.35f, 1.5f) * (1 - part(t, 2.5f, 2.65f));
+        if (on > 0) for (int i = 0; i < 4; i++) {
+            float a = t * 240 + i * 90;
+            p.bright(true).push().move(7.5f * sin(a), 7 + wave(t + i * 0.25f, 1), -17 + 7.5f * cos(a)).size(0.75f * back(on)).pixels(TWINKLE, -2.5f, -2, 0, 1, 0.8f, 0xFFE24A).pop().bright(false);
+        }
     }
 
     /** How far the hips sink when both legs are this far away from standing straight, so that the feet stay on the ground. */

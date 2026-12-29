@@ -1,5 +1,6 @@
 package de.slyrex.frosch.ui.pages;
 
+import de.slyrex.frosch.ui.Banana;
 import com.mojang.blaze3d.platform.NativeImage;
 import de.slyrex.frosch.FroschClient;
 import de.slyrex.frosch.FroschConfig;
@@ -24,8 +25,8 @@ import java.util.Objects;
 public final class HomeScenes {
     public enum Kind {
         NIGHT("Pond at night"), DAY("Pond by day"), CHERRY("Cherry garden"), NETHER("Nether"), END("The End"), SNOW("Snow"), CAVE("Crystal cave"), DESERT("Desert"),
-        /** Belongs to a secret and has to stay the last one. */
-        COINS("Treasure");
+        /** The last ones belong to the secrets. */
+        COINS("Treasure"), BANANAS("Banana bay");
 
         public final String id = name().toLowerCase(Locale.ROOT), title;
 
@@ -56,8 +57,7 @@ public final class HomeScenes {
 
     /** All scenes the player can pick. */
     public static List<Kind> kinds() {
-        List<Kind> all = List.of(Kind.values());
-        return Secrets.has(Secrets.Secret.COINS) ? all : all.subList(0, Kind.COINS.ordinal());
+        return Secrets.open(List.of(Kind.values()));
     }
 
     /** The scene the player picked. */
@@ -172,6 +172,18 @@ public final class HomeScenes {
                     Gfx.unfade(old);
                 }
                 sparkles(12);
+            }
+            case BANANAS -> {
+                clouds(2, 0xFFFFFFFF, 0.8f);
+                shine(0xFFFFF6CF);
+                // they drop from the sky on the side without texts
+                float from = w > 1.4f * h ? 0.45f : 0;
+                for (int i = 0; i < 6; i++) {
+                    float way = h * 0.92f, at = part(ScenePainter.dice(i, 5) + t * (0.05f + 0.04f * ScenePainter.dice(i, 6))) * way;
+                    float old = Gfx.fade(edge(at, way));
+                    Banana.draw(x + w * (from + (1 - from) * ScenePainter.dice(i, 7)), y + at, (3 + 1.3f * (i % 3)) * px, (t * (50 + 25 * (i % 3)) + i * 70) * (i % 2 == 0 ? 1 : -1));
+                    Gfx.unfade(old);
+                }
             }
             case DESERT -> {
                 clouds(1, 0xFFFFFFFF, 0.55f);
