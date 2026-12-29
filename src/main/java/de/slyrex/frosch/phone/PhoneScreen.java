@@ -1,5 +1,6 @@
 package de.slyrex.frosch.phone;
 
+import de.slyrex.frosch.ui.SecretLook;
 import com.mojang.blaze3d.platform.InputConstants;
 import de.slyrex.frosch.FroschConfig;
 import de.slyrex.frosch.config.PhoneSettings;
@@ -285,7 +286,7 @@ public final class PhoneScreen extends OwnScreen {
         }
         Case.front(s, left, top, left + ow, top + oh, x1, y1, x2, y2, ROUND, EDGE);
         Gfx.pop();
-        Coin.party(0, 0, vw, vh);
+        SecretLook.party(0, 0, vw, vh);
     }
 
     private static float ease(float t) {
@@ -644,9 +645,9 @@ public final class PhoneScreen extends OwnScreen {
         return HomeView.icon(id, x1, y1, x2, y2);
     }
 
-    /** The own buddy sits on top of the phone, when the player has one and no coin is there. */
+    /** The own buddy sits on top of the phone, when the player has one and nothing else is there. */
     static boolean hasBuddy() {
         PhoneSettings s = Phone.settings();
-        return s.buddyOnTop && BuddyCare.pal() != null && !(s.cover == Style.COINS && Phone.coins());
+        return s.buddyOnTop && BuddyCare.pal() != null && Case.cover(s) < Style.COINS;
     }
 }

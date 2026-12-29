@@ -43,7 +43,7 @@ public final class Theme {
     /** The player picked a color for the water, so the pictures of the pond take it on too. */
     final boolean tinted;
     /** Coins sit and swim where there are animals and lily pads in the other designs. */
-    final boolean coins;
+    final boolean coins, bananas;
     /** The block behind the window color, or null. */
     final Identifier block;
 
@@ -106,6 +106,7 @@ public final class Theme {
         int depth = w >= 0 ? Gfx.mix(w, 0x000000, light ? 0.3f : 0.62f) : light ? Gfx.mix(0x4E9CB8, a, 0.10f) : Gfx.mix(0x050D12, a, 0.05f);
         tinted = w >= 0;
         coins = d.get(Part.MASCOT) == Mascot.COIN;
+        bananas = d.get(Part.MASCOT) == Mascot.BANANA;
         water = solid(pool);
         deep = solid(depth);
         pad = solid(p >= 0 ? p : Gfx.mix(0x3FA85F, a, 0.25f));

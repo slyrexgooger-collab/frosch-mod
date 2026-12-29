@@ -160,6 +160,7 @@ public final class Wardrobe {
         Strolls.list();
         Showdowns.list();
         Treasures.list();
+        Bananas.list();
     }
 
     /** Says whether the player knows a secret. The game sets it; the tools that only paint know all of them. */
