@@ -61,7 +61,7 @@ abstract class Table {
 
     /** The squares of a board: light and dark. */
     static int[] wood() {
-        return Phone.coinLook() ? new int[]{0xFFF7E2A0, 0xFFC68F2B} : Phone.bananaLook() ? new int[]{0xFFFFF3B0, 0xFFE3B02E} : new int[]{0xFFE9EFDC, 0xFF75A26C};
+        return Phone.coinLook() ? new int[]{0xFFF7E2A0, 0xFFC68F2B} : Phone.bananaLook() ? new int[]{0xFFFFF3B0, 0xFFE3B02E} : Phone.sheepLook() ? new int[]{0xFFE2FAFF, 0xFF5CC8DE} : Phone.critterLook() ? new int[]{0xFFE6C4B8, 0xFF7E121E} : new int[]{0xFFE9EFDC, 0xFF75A26C};
     }
 
     // ---------- chess and checkers ----------

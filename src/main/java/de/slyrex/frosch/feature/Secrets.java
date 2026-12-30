@@ -19,7 +19,9 @@ public final class Secrets {
     /** A new secret comes last, with the checksum of its code. Lists of looks end with one entry for each of them, in the same order; see {@link #open}. */
     public enum Secret {
         COINS("Coins", "Everything is made of gold and coins.", "7b9b91ad014bddbaaa5885625c7a7302"),
-        BANANAS("Bananas", "Everything is made of bananas.", "6b46d700cd6980d9316e8df8587eb0f9");
+        BANANAS("Bananas", "Everything is made of bananas.", "6b46d700cd6980d9316e8df8587eb0f9"),
+        SMOKE("Red frog", "Everything is dark red, and a red frog comes along.", "3346bd69a76ac83d0006cfc8fd6c54ef"),
+        SHEEP("Blue sheep", "Everything is light blue, and a blue sheep comes along.", "1564710d1c6fa452a807528bb22fd4e9");
 
         public final String title, about;
         private final String sum;

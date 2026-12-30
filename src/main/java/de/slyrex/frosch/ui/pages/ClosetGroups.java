@@ -31,7 +31,7 @@ final class ClosetGroups {
                     new Group("Magic", "angel fairy galaxy neon ice amethyst storm blades leaves mecha bananaleaf"),
                     new Group("Gear", "jetpack tentacles katanas balloons shell backpack shulkerbag guitar banner trident windup fishtank quiver moneybag bananabunch")),
             Slot.BUDDY, List.of(
-                    new Group("Animals", "frog bat bee axolotl jellyfish wolf sheep penguin cat duck capybara turtle panda fox parrot armadillo chicken pig rabbit sniffer allay mooshroom goat hamster monkey"),
+                    new Group("Animals", "frog bat bee axolotl jellyfish wolf sheep penguin cat duck capybara turtle panda fox parrot armadillo chicken pig rabbit sniffer allay mooshroom goat hamster monkey smokefrog bluesheep"),
                     new Group("Monsters", "dragon slime ghost wither blaze ufo warden bat strider enderman creeper ghast golem"),
                     new Group("Things", "star crystal snowman totem book sword eye chest cloud villager robot saturn flame balloon luckycoin bananapal")),
             Slot.AURA, List.of(

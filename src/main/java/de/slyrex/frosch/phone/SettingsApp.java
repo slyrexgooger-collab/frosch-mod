@@ -179,6 +179,7 @@ final class SettingsApp extends App {
         g = new Kit.Group("look2", y);
         g.choice("Side of the screen", new String[]{"Right", "Middle", "Left"}, s.side, i -> s.side = i);
         g.slider(Icon.EXPAND, "Size", s.size, 50, 100, "%", v -> s.size = v);
+        g.toggle(null, 0, "Stays in your hand", s.walk, v -> s.walk = v);
         g.choice("Battery shows", new String[]{"Health", "Food", "Full"}, s.battery, i -> s.battery = i);
         y = g.end();
         g = new Kit.Group("look3", y);
@@ -190,7 +191,8 @@ final class SettingsApp extends App {
             s.order.clear();
             s.dock = new PhoneSettings().dock;
         });
-        return Kit.note("You can also right-click the home screen to move the icons.", g.end() - 5);
+        y = Kit.note("Stays in your hand: just walk while the phone is open. It gets smaller, and its key makes it big again.", g.end() - 5);
+        return Kit.note("You can also right-click the home screen to move the icons.", y);
     }
 
     // ---------- sounds ----------

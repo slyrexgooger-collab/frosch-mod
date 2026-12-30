@@ -74,6 +74,17 @@ public abstract class Overlay {
         return current != null && current.screen == screen && current.frame(g);
     }
 
+    /** A mouse button goes down somewhere in the game. Unlike a click it also comes here when another mod keeps the click for itself. */
+    public static void mouseDown() {
+        Overlay o = current;
+        if (o != null && o.screen == Minecraft.getInstance().gui.screen()) o.down(Ui.mouseX(o.scale), Ui.mouseY(o.scale));
+    }
+
+    /** Whoever clicks next to the overlay wants to type somewhere else. */
+    protected void down(float x, float y) {
+        if (!covers(x, y) && !Ui.popupOpen()) Ui.focus(null);
+    }
+
     /** A character was typed somewhere in the game. True if an overlay used it. */
     public static boolean charTyped(int codepoint) {
         if (current == null || current.screen != Minecraft.getInstance().gui.screen()) return false;

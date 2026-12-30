@@ -33,6 +33,9 @@ public final class CalcOverlay extends Overlay {
     private float[] panel = new float[4], tab = new float[4];
     /** The key that is about to be typed is on the number pad, which never moves items. */
     private boolean pad;
+    /** The slots, and true after a click next to them and the calculator: the search of another mod or the recipe book is there, and what is typed belongs to it. */
+    private float[] slots = new float[4];
+    private boolean elsewhere;
 
     private CalcOverlay(AbstractContainerScreen<?> screen) {
         super(screen);
@@ -65,6 +68,8 @@ public final class CalcOverlay extends Overlay {
         FroschConfig c = FroschConfig.get();
         ContainerScreenAccessor box = (ContainerScreenAccessor) screen;
         float left = box.frosch$left() / scale, top = box.frosch$top() / scale, right = left + box.frosch$width() / scale, bottom = top + box.frosch$height() / scale;
+        slots = new float[]{left, top, right, bottom};
+        if (screen.getFocused() instanceof SearchField) elsewhere = false;
         var player = Minecraft.getInstance().player;
         // Minecraft shows the effects on the right and the recipe book on the left
         boolean effects = screen.showsActiveEffects() && player != null && !player.getActiveEffects().isEmpty();
@@ -154,6 +159,19 @@ public final class CalcOverlay extends Overlay {
         return AhPrices.value(stacks);
     }
 
+    @Override
+    protected void down(float x, float y) {
+        super.down(x, y);
+        elsewhere = !covers(x, y) && !in(slots, x, y);
+    }
+
+    /** Some screens and mods do not tell the game that their text box has the focus. */
+    private boolean textBox() {
+        if (screen.getFocused() instanceof EditBox) return true;
+        for (var child : screen.children()) if (child instanceof EditBox b && b.canConsumeInput()) return true;
+        return false;
+    }
+
     /** Every key also stays with the game: E closes the inventory, 1 to 9 move the item under the mouse. */
     @Override
     protected boolean key(KeyEvent event) {
@@ -165,8 +183,10 @@ public final class CalcOverlay extends Overlay {
     @Override
     protected boolean typed(int c) {
         if (!FroschConfig.get().calcOpen) return false;
-        boolean onPanel = in(panel, Ui.mouseX, Ui.mouseY), box = !onPanel && screen.getFocused() instanceof EditBox;
+        boolean onPanel = in(panel, Ui.mouseX, Ui.mouseY), box = !onPanel && (elsewhere || textBox());
         Slot slot = onPanel ? null : slot();
+        // nobody begins a calculation with a letter, so somebody types a word somewhere else
+        if (!onPanel && slot == null && Ui.focus() == null && (!Calculator.allowed(c) || Character.isLetter(c) && Calculator.INPUT.isEmpty())) elsewhere = box = true;
         if (c == '+' && !box && slot != null && (add(slot) || Calculator.INPUT.isEmpty())) return true;
         if (box || slot != null && !pad || !Calculator.allowed(c)) {
             Ui.focus(null);
