@@ -602,8 +602,13 @@ final class Mobs {
         int style = Math.floorMod(m.style, 17), wool = style == 16 ? m.color : style == 1 ? softHue(t * 0.12f) : WOOL[style];
         // the rainbow runs from the head to the tail
         int head = style == 1 ? softHue(t * 0.12f + 0.18f) : wool, tail = style == 1 ? softHue(t * 0.12f - 0.18f) : wool;
+        sheep(b, t, m, style, wool, head, tail, style == 3 ? 0x6A5C66 : 0xFADFCB, style == 3 ? 0x2E2A30 : 0x5A463C);
+    }
+
+    /** Style 1 has stripes of a rainbow, and 2 has lost its wool. */
+    static void sheep(Brush b, float t, Motion m, int style, int wool, int head, int tail, int skin, int hoof) {
         boolean asleep = m.mood == Motion.ASLEEP, bare = style == 2;
-        int light = mix(wool, 0xFFFFFF, 0.3f), dark = shade(wool, 0.8f), skin = style == 3 ? 0x6A5C66 : 0xFADFCB, hoof = style == 3 ? 0x2E2A30 : 0x5A463C;
+        int light = mix(wool, 0xFFFFFF, 0.3f), dark = shade(wool, 0.8f);
         float down = asleep ? 1.6f : 0;
         b.push();
         Feel.move(b, t, m, 2.6f);

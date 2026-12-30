@@ -3,6 +3,7 @@ package de.slyrex.frosch.ui;
 import com.mojang.blaze3d.platform.InputConstants;
 import de.slyrex.frosch.FroschClient;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -132,6 +133,12 @@ public abstract class OwnScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
         return wheel((float) (mx / unit), (float) (my / unit), sy);
+    }
+
+    /** While a text field is in use, the game and other mods must not take the keys for themselves. */
+    @Override
+    public GuiEventListener getFocused() {
+        return Typing.focus(super.getFocused());
     }
 
     @Override
