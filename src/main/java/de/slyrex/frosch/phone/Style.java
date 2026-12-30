@@ -16,9 +16,9 @@ final class Style {
     static final int[][] FRAME_COLORS = {{0xFF33363D, 0xFF6A6F7A, 0xFF17191D}, {0xFFC9CDD3, 0xFFF7F8FA, 0xFF8E939C}, {0xFF2F5D8C, 0xFF6FA0D0, 0xFF183450}, {0xFFE3A5AC, 0xFFFBD9DC, 0xFFA8666E},
             {0xFF7CC4A4, 0xFFC4EEDB, 0xFF417C62}, {0xFFA897D6, 0xFFDCD2F7, 0xFF66559A}, {0xFFB3243A, 0xFFEE6478, 0xFF640F1D}, {0xFFD6A73A, 0xFFFFE9A6, 0xFF7E5A12}};
 
-    static final String[] COVERS = {"None", "Frog", "Cat", "Bear", "Bunny", "Creeper", "Coins", "Banana"};
+    static final String[] COVERS = {"None", "Frog", "Cat", "Bear", "Bunny", "Creeper", "Coins", "Banana", "Red frog", "Sheep"};
     /** The last covers belong to the secrets. */
-    static final int COINS = 6, BANANA = 7;
+    static final int COINS = 6, BANANA = 7, SMOKE = 8, SHEEP = 9;
 
     static final String[] ICONS = {"Colorful", "Dark", "One color", "Glass"};
 

@@ -3,6 +3,7 @@ package de.slyrex.frosch.ui;
 import com.mojang.blaze3d.platform.InputConstants;
 import de.slyrex.frosch.FroschClient;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -44,6 +45,11 @@ public abstract class OwnScreen extends Screen {
         return false;
     }
 
+    /** Whether letters are wanted without a text field too. */
+    protected boolean letters() {
+        return false;
+    }
+
     /** A letter that no text field wanted. */
     protected boolean letter(int codepoint) {
         return false;
@@ -65,6 +71,7 @@ public abstract class OwnScreen extends Screen {
 
     protected final void draw(GuiGraphicsExtractor graphics) {
         if (broken) return;
+        Typing.listen(this, Ui.focus() != null || letters());
         unit = unitNow();
         vw = (int) Math.ceil(width / unit);
         vh = (int) Math.ceil(height / unit);
@@ -132,6 +139,12 @@ public abstract class OwnScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
         return wheel((float) (mx / unit), (float) (my / unit), sy);
+    }
+
+    /** While a text field is in use, the game and other mods must not take the keys for themselves. */
+    @Override
+    public GuiEventListener getFocused() {
+        return Typing.focus(super.getFocused());
     }
 
     @Override

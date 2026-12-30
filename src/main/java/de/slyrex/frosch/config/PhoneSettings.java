@@ -37,6 +37,8 @@ public final class PhoneSettings {
     public List<String> order = new ArrayList<>();
     public List<String> dock = new ArrayList<>(List.of("phone", "messages", "frogtime", "games"));
     public boolean widgets = true;
+    /** It stays on the screen, smaller, when the player starts to walk. */
+    public boolean walk = true;
 
     // ---------- sounds ----------
     public int ringtone = 0;

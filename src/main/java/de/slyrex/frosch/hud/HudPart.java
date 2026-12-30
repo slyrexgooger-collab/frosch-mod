@@ -1,6 +1,7 @@
 package de.slyrex.frosch.hud;
 
 import de.slyrex.frosch.ui.Banana;
+import de.slyrex.frosch.ui.Critter;
 import de.slyrex.frosch.FroschConfig;
 import de.slyrex.frosch.config.HudSettings;
 import de.slyrex.frosch.feature.Secrets;
@@ -34,9 +35,9 @@ public abstract class HudPart {
 
     public static final float MIN_SIZE = 0.5f, MAX_SIZE = 3;
     /** The kinds of boxes, and the opacity in percent that fits to each of them. The coins belong to a secret and have to stay the last one. */
-    public static final String[] BOXES = {"Glass", "Solid", "Outline", "No box", "Tooltip", "Pixel frame", "Coins", "Bananas"};
-    public static final int[] OPACITY = {66, 100, 100, 100, 94, 100, 92, 96};
-    public static final int GLASS = 0, SOLID = 1, OUTLINE = 2, NO_BOX = 3, TOOLTIP = 4, PIXEL = 5, COINS = 6, BANANAS = 7;
+    public static final String[] BOXES = {"Glass", "Solid", "Outline", "No box", "Tooltip", "Pixel frame", "Coins", "Bananas", "Red frog", "Blue sheep"};
+    public static final int[] OPACITY = {66, 100, 100, 100, 94, 100, 92, 96, 94, 94};
+    public static final int GLASS = 0, SOLID = 1, OUTLINE = 2, NO_BOX = 3, TOOLTIP = 4, PIXEL = 5, COINS = 6, BANANAS = 7, SMOKE = 8, SHEEP = 9;
 
     public final String id, title, about;
     public final Group group;
@@ -347,8 +348,8 @@ public abstract class HudPart {
     /** Some boxes are dark in every design, so their texts must not get dark in a light one. */
     private static void colors(boolean on) {
         if (day != null) Gfx.undress(day);
-        boolean night = on && Gfx.light() && (look.box == TOOLTIP || look.box == COINS || look.box == BANANAS);
-        day = night ? Gfx.night(look.box == TOOLTIP ? Gfx.ACCENT : 0xFFD92E) : null;
+        boolean night = on && Gfx.light() && (look.box == TOOLTIP || look.box >= COINS);
+        day = night ? Gfx.night(look.box == TOOLTIP ? Gfx.ACCENT : look.box == SMOKE ? 0xE6E6CC : look.box == SHEEP ? 0xFFB27A : 0xFFD92E) : null;
     }
 
     /** Its own style, or the one of all parts. */
@@ -415,6 +416,8 @@ public abstract class HudPart {
             case PIXEL -> frame(x1, y1, x2, y2, boxColor(Gfx.WINDOW_TOP), a);
             case COINS -> coins(x1, y1, x2, y2, a);
             case BANANAS -> bananas(x1, y1, x2, y2, a);
+            case SMOKE -> smoke(x1, y1, x2, y2, a);
+            case SHEEP -> sheep(x1, y1, x2, y2, a);
             default -> {
                 Boxes.fill(x1, y1, x2, y2, r, Gfx.alpha(boxColor(Gfx.WINDOW_TOP), a));
                 if (look.box != SOLID) Boxes.line(x1, y1, x2, y2, r, Gfx.hair(), Gfx.STROKE_SOFT);
@@ -472,6 +475,41 @@ public abstract class HudPart {
             Gfx.fill(x + 5, y2 - 0.5f, x + 6, y2 + 0.5f, brown);
         }
         Banana.draw(x1 + 1.5f, y1 + 1, 4.6f, -12);
+    }
+
+    /** Dark red in a cream line, with the frog that smokes on the corner. */
+    private static void smoke(float x1, float y1, float x2, float y2, float a) {
+        int cream = Gfx.alpha(0xFFE6E6CC, a), low = Gfx.alpha(0xFFB98A84, a), red = Gfx.alpha(0xFF8E1622, a);
+        Gfx.fill(x1 + 1, y1 + 1, x2 - 1, y2 - 1, Gfx.alpha(0xFF450008, a), Gfx.alpha(0xFF240303, a));
+        Gfx.fill(x1 + 2, y1, x2 - 2, y1 + 1, cream);
+        Gfx.fill(x1, y1 + 2, x1 + 1, y2 - 2, cream, low);
+        Gfx.fill(x2 - 1, y1 + 2, x2, y2 - 2, cream, low);
+        Gfx.fill(x1 + 2, y2 - 1, x2 - 2, y2, low);
+        for (int i = 0; i < 4; i++) {
+            float x = i % 2 == 0 ? x1 + 1 : x2 - 2, y = i < 2 ? y1 + 1 : y2 - 2;
+            Gfx.fill(x, y, x + 1, y + 1, red);
+        }
+        Critter.stand(false, x1 + 1, y1 + 4, 4.6f);
+    }
+
+    /** Dark blue with wool all around, and the sheep on the corner. */
+    private static void sheep(float x1, float y1, float x2, float y2, float a) {
+        int light = Gfx.alpha(0xFFD6F7FF, a), wool = Gfx.alpha(0xFF8FE0F2, a), low = Gfx.alpha(0xFF3FB4CE, a);
+        Gfx.fill(x1 + 1, y1 + 1, x2 - 1, y2 - 1, Gfx.alpha(0xFF0E4A5A, a), Gfx.alpha(0xFF08323E, a));
+        Gfx.fill(x1 + 1, y1, x2 - 1, y1 + 1, wool);
+        Gfx.fill(x1, y1 + 1, x1 + 1, y2 - 1, wool, low);
+        Gfx.fill(x2 - 1, y1 + 1, x2, y2 - 1, wool, low);
+        Gfx.fill(x1 + 1, y2 - 1, x2 - 1, y2, low);
+        // small curls
+        for (float x = x1 + 3; x < x2 - 4; x += 5) {
+            Gfx.fill(x, y1 - 1, x + 3, y1, light);
+            Gfx.fill(x, y2, x + 3, y2 + 1, low);
+        }
+        for (float y = y1 + 3; y < y2 - 4; y += 5) {
+            Gfx.fill(x1 - 1, y, x1, y + 3, wool);
+            Gfx.fill(x2, y, x2 + 1, y + 3, wool);
+        }
+        Critter.draw(true, x1 + 1.5f, y1 + 1, 4.8f, -8);
     }
 
     /** A frame of single pixels with cut corners, lit from the top left like the windows of Minecraft. */

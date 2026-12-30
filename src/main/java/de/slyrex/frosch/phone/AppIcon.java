@@ -8,6 +8,7 @@ import de.slyrex.frosch.feature.Places;
 import de.slyrex.frosch.ui.Anim;
 import de.slyrex.frosch.ui.BuddyView;
 import de.slyrex.frosch.ui.Coin;
+import de.slyrex.frosch.ui.Critter;
 import de.slyrex.frosch.ui.Gfx;
 import de.slyrex.frosch.ui.Icon;
 import net.minecraft.client.Minecraft;
@@ -93,6 +94,7 @@ final class AppIcon {
                 back(cx, cy, s, Gfx.lerpColor(a, 0xFFFFFFFF, 0.15f), Gfx.lerpColor(a, 0xFF000000, 0.4f));
                 if (Phone.coinLook()) Coin.draw(cx, cy, s * 0.56f, 0.35f * (float) Math.sin(Anim.time()));
                 else if (Phone.bananaLook()) Banana.draw(cx, cy, s * 0.62f, 9 * (float) Math.sin(Anim.time()));
+                else if (Phone.critterLook()) Critter.draw(Phone.sheepLook(), cx, cy, s * 0.6f, 5 * (float) Math.sin(Anim.time()));
                 else Icon.SLIDERS.draw(cx, cy, size * 0.62f, ink(0xFFFFFFFF));
             }
             case "settings" -> gear(cx, cy, s);

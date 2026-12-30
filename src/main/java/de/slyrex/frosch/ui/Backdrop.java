@@ -5,9 +5,9 @@ import de.slyrex.frosch.feature.Secrets;
 /** Small things that float through the dark around the window. */
 public final class Backdrop {
     /** Designs save the place in this list, so it stays the same. The last ones belong to the secrets. */
-    static final String[] NAMES = {"None", "Fireflies", "Snow", "Bubbles", "Petals", "Stars", "Pixels", "Embers", "Coins", "Bananas"};
+    static final String[] NAMES = {"None", "Fireflies", "Snow", "Bubbles", "Petals", "Stars", "Pixels", "Embers", "Coins", "Bananas", "Smoke", "Sheep"};
     private static final int FIREFLIES = 1, SNOW = 2, BUBBLES = 3, PETALS = 4, STARS = 5, PIXELS = 6, EMBERS = 7;
-    public static final int COINS = 8, BANANAS = 9;
+    public static final int COINS = 8, BANANAS = 9, SMOKE = 10, SHEEP = 11;
 
     private Backdrop() {
     }
@@ -27,14 +27,14 @@ public final class Backdrop {
         float t = Anim.time(), w = x2 - x1, h = y2 - y1;
         for (int i = 0; i < count; i++) {
             float a = noise(i, 1), b = noise(i, 2), c = noise(i, 3), phase = a * 6.28f + i;
-            float x = x1 + a * w, y = y1 + b * h, speed = kind == SNOW ? 10 + 16 * c : kind == PETALS ? 9 + 12 * c : kind == EMBERS ? -18 - 26 * c : kind == BUBBLES ? -12 - 18 * c : kind == COINS || kind == BANANAS ? 14 + 22 * c : -4 - 8 * c;
+            float x = x1 + a * w, y = y1 + b * h, speed = kind == SNOW ? 10 + 16 * c : kind == PETALS ? 9 + 12 * c : kind == EMBERS ? -18 - 26 * c : kind == BUBBLES ? -12 - 18 * c : kind == COINS || kind == BANANAS ? 14 + 22 * c : kind == SMOKE ? -9 - 14 * c : kind == SHEEP ? 7 + 9 * c : -4 - 8 * c;
             float seen = show;
             if (kind != FIREFLIES && kind != STARS) {
                 // falls or rises, and starts again where it cannot be seen
                 float way = floorMod(b * h + t * speed * size, h);
                 y = y1 + way;
                 seen *= Anim.clamp(Math.min(way, h - way) / (14 * size));
-                x += size * (kind == PETALS ? 16 : kind == SNOW ? 9 : 4) * (float) Math.sin(t * (0.5f + c) + phase);
+                x += size * (kind == PETALS || kind == SHEEP ? 16 : kind == SNOW ? 9 : 4) * (float) Math.sin(t * (0.5f + c) + phase);
             }
             if (hole != null && x > hole[0] && x < hole[2] && y > hole[1] && y < hole[3]) continue;
             switch (kind) {
@@ -86,6 +86,16 @@ public final class Backdrop {
                 case BANANAS -> {
                     float old = Gfx.fade(0.85f * seen);
                     Banana.draw(x, y, (3.6f + 4.6f * c) * size, (t * (0.4f + 0.7f * b) + phase) * (i % 2 == 0 ? 57 : -57));
+                    Gfx.unfade(old);
+                }
+                case SMOKE -> {
+                    // two puffs, then a spark
+                    float r = (i % 3 == 2 ? 0.7f + 0.8f * c : 2 + 4.5f * c * (1.4f - b)) * size;
+                    Gfx.fill(x - r, y - r, x + r, y + r, i % 3 == 2 ? Gfx.alpha(0xFFFF7A3C, 0.8f * seen) : Gfx.alpha(0xFFE6DCD2, 0.16f * seen));
+                }
+                case SHEEP -> {
+                    float old = Gfx.fade(0.9f * seen);
+                    Critter.draw(true, x, y, (4 + 4.5f * c) * size, 14 * (float) Math.sin(t * (0.5f + b) + phase));
                     Gfx.unfade(old);
                 }
                 default -> {

@@ -33,7 +33,8 @@ public class NametagPage extends Page {
     private static final Idea[] IDEAS = {new Idea("Pond", "lily.1.f6ffdc.b8f5c8.frog.friend.2"), new Idea("Royal", "gold.0.4a2a00.4a2a00.crown.king.0"), new Idea("Ice", "frame.2.7fd4ff.ffffff.flake..2"),
             new Idea("Magma", "lava.1.ffe58a.ff9a2e.flame.boss.2"), new Idea("Love", "hearts.0.ffffff.ffc2cd.heart..2"), new Idea("Crystal", "crystal.4.e3c8ff.c98bff.crystal.crystal.2"),
             new Idea("Starlight", "night.5.fff3c0.8fa8ff.moon.owl.2"), new Idea("Neon", "neon.2.5eead4.ff6ad5.bolt..2"), new Idea("Workshop", "wood.0.fff0d0.fff0d0..builder.2"),
-            new Idea("Coins", "coins.4.ffd92e.fff7b8.coin.rich.2"), new Idea("Bananas", "bananas.0.4a2a0c.4a2a0c.banana.banana.0")};
+            new Idea("Coins", "coins.4.ffd92e.fff7b8.coin.rich.2"), new Idea("Bananas", "bananas.0.4a2a0c.4a2a0c.banana.banana.0"),
+            new Idea("Red frog", "smoke.0.f4ecd8.f4ecd8.redfrog.smoke.2"), new Idea("Blue sheep", "sheep.0.0b3c48.0b3c48.sheep.sheep.0")};
     private static int tab;
     private final Scroll scroll = new Scroll();
     private String me = "";

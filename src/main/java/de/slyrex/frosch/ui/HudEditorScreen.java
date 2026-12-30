@@ -8,6 +8,7 @@ import de.slyrex.frosch.hud.HudPart;
 import de.slyrex.frosch.hud.Layouts;
 import de.slyrex.frosch.hud.LinePart;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -108,6 +109,7 @@ public class HudEditorScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g) {
+        Typing.listen(this, true);
         k = Gfx.menuScale();
         vw = width / k;
         vh = height / k;
@@ -660,6 +662,12 @@ public class HudEditorScreen extends Screen {
         for (HudPart p : chosen.contains(under) ? List.copyOf(chosen) : List.of(under)) if (!locked(p)) resize(p, Math.round((p.size() + (sy > 0 ? 0.05f : -0.05f)) * 20) / 20f);
         endStep("wheel");
         return true;
+    }
+
+    /** While a text field is in use, the game and other mods must not take the keys for themselves. */
+    @Override
+    public GuiEventListener getFocused() {
+        return Typing.focus(super.getFocused());
     }
 
     @Override
