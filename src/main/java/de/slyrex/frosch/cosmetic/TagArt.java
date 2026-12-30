@@ -43,12 +43,14 @@ public final class TagArt {
     private static final String[] HEART = {".aa...aa.", "acaa.aaaa", "acaaaaaab", "aaaaaaaab", ".aaaaaab.", "..aaaab..", "...aab...", "....b...."};
     private static final String[] COIN = {"..aaaa..", ".abbbba.", "abdbbdba", "abbbbbba", "adbbbbda", "abddddba", ".abbbba.", "..aaaa.."};
     private static final String[] BANANA = {"..........dd", "..........bb", ".........cab", ".........cab", "........caab", "........caab", ".......caab.", "......caaab.", "d...ccaaab..", "dccaaaaab...", ".baaaabb....", "..bbbb......"};
+    private static final String[] RED_FROG = {".aa...aa....", "aeda.aeda...", "aaaaaaaaa...", "aaaaaaaaa...", "abbbbbbfcccg", "aaaaaaaaa...", ".ccccccc....", "..ccccc....."};
+    private static final String[] SHEEP = {"..aaaaaa..", ".aacaaaaa.", "daaddddaad", "dadddddddd", ".aedddeda.", ".adddddda.", ".bbdffdbb.", "..bbbbbb..", "..ff..ff.."};
     private static final Map<String, Plate> PLATES = new LinkedHashMap<>();
     private static final Map<String, Picture> PICTURES = new LinkedHashMap<>();
     /** Like signs and pictures, the last ones belong to the secrets. id, text. */
     private static final String[][] TITLES = {{"friend", "Frog friend"}, {"king", "Pond king"}, {"boss", "The boss"}, {"crystal", "Crystal master"}, {"builder", "Master builder"}, {"explorer", "Explorer"},
             {"fighter", "Fighter"}, {"owl", "Night owl"}, {"sleepy", "Always sleepy"}, {"lucky", "Lucky one"}, {"farmer", "Farmer"}, {"redstone", "Redstone brain"}, {"painter", "Artist"},
-            {"streamer", "Streamer"}, {"afk", "Away for a moment"}, {"rich", "Coin lord"}, {"banana", "Top banana"}};
+            {"streamer", "Streamer"}, {"afk", "Away for a moment"}, {"rich", "Coin lord"}, {"banana", "Top banana"}, {"smoke", "Cool frog"}, {"sheep", "SASE"}};
 
     static {
         plate("none", "No sign", 1, HIGH - 1, false, (b, l, r, look, t) -> {
@@ -206,6 +208,30 @@ public final class TagArt {
             }
         });
 
+        plate("smoke", "Red frog", 9, HIGH + 1, true, (b, l, r, look, t) -> {
+            body(b, l, r, 0xFF450008);
+            flat(b, l + 1, HIGH, r - 1, HIGH + 1, 0.1f, 0xE6E6CC);
+            flat(b, l + 1, LOW - 1, r - 1, LOW, 0.1f, 0xB98A84);
+            // smoke rises from the cigarette
+            for (int i = 0; i < 4; i++) {
+                float p = fract(t * 0.3f + i / 4f), s = 0.6f + p, x = r + 5.5f + wave(p + i * 0.3f, 1), y = 1 + 9 * p;
+                flat(b, x - s, y - s, x + s, y + s, 0.3f, (int) (200 * (1 - p)) << 24 | 0xDCD6D0);
+            }
+            b.push().move(r, -0.5f, 0.6f).pixels(RED_FROG, -5, -4, 0, 1, 0, 0xC4303A, 0x6A0C16, 0xE6E6CC, 0x3A0206, 0xFFA79E, 0xE0924A, mix(0xD8401A, 0xFFC04A, 0.5f + 0.5f * wave(t, 0.5f))).pop();
+        });
+        plate("sheep", "Blue sheep", 9, HIGH + 1, true, (b, l, r, look, t) -> {
+            body(b, l, r, 0xFF9CE6F5);
+            // curls of wool
+            for (float x = l + 1.5f; x < r - 3; x += 4) {
+                flat(b, x, HIGH, x + 2.5f, HIGH + 1, 0.1f, 0xE2FAFF);
+                flat(b, x, LOW - 1, x + 2.5f, LOW, 0.1f, 0x3FB4CE);
+            }
+            for (int s = -1; s <= 1; s += 2) {
+                b.push().move(s < 0 ? l : r, -0.5f + 0.8f * Math.max(0, wave(t + s * 0.25f, 0.6f)), 0.6f);
+                b.pixels(SHEEP, -5, -4.5f, 0, 1, 0, 0x8FE0F2, 0x3FB4CE, 0xE2FAFF, 0xFFC68C, 0x14323A, 0xE0703F).pop();
+            }
+        });
+
         picture("frog", "Frog", new String[]{".aa...aa.", "aeda.aeda", "aaaaaaaaa", "aaaaaaaaa", "abaaaaaba", "aabbbbbaa", ".ccccccc.", "..ccccc.."}, 0x3DDC84, 0x1E8C4E, 0xB8F5C8, 0x0B1A10, 0xFFFFFF);
         picture("heart", "Heart", HEART, 0xFF4D6A, 0xB81F3E, 0xFFC2CD);
         picture("star", "Star", new String[]{"....a....", "...aca...", "...aca...", "aaacccaaa", ".accccca.", "..accca..", "..accca..", ".aaa.aaa.", ".a.....a."}, 0xFFC52E, 0xB57F12, 0xFFE98A);
@@ -228,6 +254,8 @@ public final class TagArt {
         picture("mushroom", "Mushroom", new String[]{"..aaaaa..", ".aeaaaea.", "aaaaeaaaa", "aeaaaaaea", "bbbbbbbbb", "..ceeec..", "...eee...", "...eec..."}, 0xE2362E, 0xA01F1A, 0xC9B79A, 0, 0xF6EBD8);
         picture("coin", "Coin", new String[]{"..aaaaa..", ".acbbbba.", "acbbbbbba", "abbdbdbba", "abbbbbbba", "abdbbbdba", ".abdddba.", "..aaaaa.."}, 0xE2A800, 0xFFD021, 0xFFF7B8, 0x3E9A14);
         picture("banana", "Banana", BANANA, 0xFFDC32, 0xE0A81C, 0xFFF6B0, 0x6B4420);
+        picture("redfrog", "Red frog", RED_FROG, 0xC4303A, 0x6A0C16, 0xE6E6CC, 0x3A0206, 0xFFA79E, 0xE0924A, 0xFF8A2C);
+        picture("sheep", "Sheep", SHEEP, 0x8FE0F2, 0x3FB4CE, 0xE2FAFF, 0xFFC68C, 0x14323A, 0xE0703F);
     }
 
     private TagArt() {

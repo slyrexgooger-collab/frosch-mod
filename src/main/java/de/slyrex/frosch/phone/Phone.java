@@ -107,6 +107,15 @@ public final class Phone {
         return Secrets.on(Secrets.Secret.BANANAS);
     }
 
+    /** True while one of the designs with an animal is switched on; {@link #sheepLook} says which one. */
+    static boolean critterLook() {
+        return sheepLook() || Secrets.on(Secrets.Secret.SMOKE);
+    }
+
+    static boolean sheepLook() {
+        return Secrets.on(Secrets.Secret.SHEEP);
+    }
+
     /** How full the battery is: the health or the food of the player, 0 to 1. */
     static float battery() {
         LocalPlayer me = Minecraft.getInstance().player;

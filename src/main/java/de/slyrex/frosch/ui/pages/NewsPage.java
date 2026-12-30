@@ -22,7 +22,7 @@ import java.util.Map;
 
 /** What is new in this version, with links to the pages. */
 public class NewsPage extends Page {
-    private static final String VERSION = "5.0.3";
+    private static final String VERSION = "5.0.4";
 
     /** page: what a click opens. slot: shows the new cosmetics of this kind instead of the picture of the page. app: the app of the phone that is opened and shown, or null. */
     record Entry(Module page, Slot slot, String app, String title, String text) {
@@ -44,6 +44,8 @@ public class NewsPage extends Page {
 
     private static final Group[] NEW = {
             new Group("Since 5.0.1",
+                    new Entry("phone", "Your phone stays in your hand", "Just walk while the phone is open. It gets smaller and stays on the screen, and H makes it big again."),
+                    new Entry("settings", "Two more secrets", "Two new codes bring a dark red and a light blue design, each with its own buddy. Enter them in the phone under Settings."),
                     new Entry("frogtime", "Smooth calls", "The game no longer slows down when you stand still and talk. With Video on Sharp your friends get up to 20 pictures a second."),
                     new Entry("settings", "A second secret", "Somewhere there is a new code. It opens a design, 9 cosmetics and an emote. Enter it in the phone under Settings."),
                     new Entry("frogtime", "You in the real world", "In a video call your friends see you from the front with the world around you, like with F5."),
