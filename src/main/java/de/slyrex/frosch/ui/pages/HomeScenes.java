@@ -8,6 +8,7 @@ import de.slyrex.frosch.feature.Secrets;
 import de.slyrex.frosch.feature.Session;
 import de.slyrex.frosch.ui.Anim;
 import de.slyrex.frosch.ui.Coin;
+import de.slyrex.frosch.ui.Critter;
 import de.slyrex.frosch.ui.Gfx;
 import de.slyrex.frosch.ui.Ui;
 import net.minecraft.client.Minecraft;
@@ -26,7 +27,7 @@ public final class HomeScenes {
     public enum Kind {
         NIGHT("Pond at night"), DAY("Pond by day"), CHERRY("Cherry garden"), NETHER("Nether"), END("The End"), SNOW("Snow"), CAVE("Crystal cave"), DESERT("Desert"),
         /** The last ones belong to the secrets. */
-        COINS("Treasure"), BANANAS("Banana bay");
+        COINS("Treasure"), BANANAS("Banana bay"), SMOKE("Red night"), SHEEP("Blue meadow");
 
         public final String id = name().toLowerCase(Locale.ROOT), title;
 
@@ -182,6 +183,23 @@ public final class HomeScenes {
                     float way = h * 0.92f, at = part(ScenePainter.dice(i, 5) + t * (0.05f + 0.04f * ScenePainter.dice(i, 6))) * way;
                     float old = Gfx.fade(edge(at, way));
                     Banana.draw(x + w * (from + (1 - from) * ScenePainter.dice(i, 7)), y + at, (3 + 1.3f * (i % 3)) * px, (t * (50 + 25 * (i % 3)) + i * 70) * (i % 2 == 0 ? 1 : -1));
+                    Gfx.unfade(old);
+                }
+            }
+            case SMOKE -> {
+                twinkle(10, 0xFFFFD8CC);
+                shine(0xFFF0D8C4);
+                fall(14, -11, 3, 1.6f, 0xFFFF6A3C, 0xFFFFC08A);
+                // smoke comes out of the reeds
+                Critter.smoke(x + w * 0.93f, y + shown.g * px + 2, 5);
+            }
+            case SHEEP -> {
+                clouds(3, 0xFFFFFFFF, 0.8f);
+                // they hop over the meadow, but not behind the texts
+                float from = w > 1.4f * h ? 0.42f : 0, room = w * (1 - from);
+                for (int i = 0; i < 4; i++) {
+                    float at = part(ScenePainter.dice(i, 61) + (i % 2 == 0 ? 1 : -1) * t * (0.012f + 0.006f * i)) * room, r = (3.4f + i) * px, old = Gfx.fade(edge(at, room));
+                    Critter.stand(true, x + w * from + at, y + (shown.g + 2 + 2.5f * i) * px - 3 * px * Math.abs((float) Math.sin(t * 2.4f + i * 1.3f)), r);
                     Gfx.unfade(old);
                 }
             }

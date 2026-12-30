@@ -10,8 +10,8 @@ import java.util.stream.IntStream;
 /** The small animal that sits on the open tab and jumps when another one is picked. */
 public final class Mascot {
     /** Designs save the place in this list, so new ones come last. */
-    public static final String[] NAMES = {"My buddy", "Orange frog", "White frog", "Blue frog", "Pink frog", "Golden frog", "Slime", "Axolotl", "Duck", "Fox", "Penguin", "None", "Green frog", "Coin", "Banana"};
-    public static final int BUDDY = 0, NONE = 11, GREEN = 12, COIN = 13, BANANA = 14;
+    public static final String[] NAMES = {"My buddy", "Orange frog", "White frog", "Blue frog", "Pink frog", "Golden frog", "Slime", "Axolotl", "Duck", "Fox", "Penguin", "None", "Green frog", "Coin", "Banana", "Red frog that smokes", "Blue sheep"};
+    public static final int BUDDY = 0, NONE = 11, GREEN = 12, COIN = 13, BANANA = 14, SMOKER = 15, SHEEP = 16;
     private static final int FROGS = 6, BLACK = 0xFF16201B, WHITE = 0xFFFFFFFF;
 
     /** 12 pixels wide. G, D, L and X are the main, dark, light and extra color, E is an eye; the frogs have W and B for the two halves of an eye. */
@@ -173,6 +173,11 @@ public final class Mascot {
         Gfx.zoom(2 - high, high, x, y);
         paint(Gfx.theme().mascot, x, y, px, air, look, croak);
         Gfx.pop();
+        // the sheep says its word when its tab is clicked, and now and then without a reason
+        if (Gfx.theme().mascot == SHEEP && !jumping) {
+            float since = Math.min((Anim.millis() - greeted) / 1000f, (Anim.time() + 9) % 14);
+            Critter.says(x, y - 13 * px, Math.min(since * 6, (2 - since) * 6));
+        }
     }
 
     /** Says something, because its tab was clicked again. */
@@ -181,7 +186,7 @@ public final class Mascot {
         greeted = Anim.millis();
         Anim.kick(Anim.id("mascotSquash"), -7);
         if (coin()) Ui.sound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.9f, 0.4f);
-        else Ui.sound(banana() ? SoundEvents.SLIME_SQUISH_SMALL : animal().voice, 1.1f, 0.5f);
+        else Ui.sound(banana() ? SoundEvents.SLIME_SQUISH_SMALL : Gfx.theme().mascot == SHEEP ? SoundEvents.SHEEP_AMBIENT : animal().voice, 1.1f, 0.5f);
     }
 
     private static boolean coin() {
@@ -209,6 +214,10 @@ public final class Mascot {
         }
         if (kind == BANANA) {
             Banana.stand(cx, bottom, 6 * px);
+            return;
+        }
+        if (kind >= SMOKER) {
+            Critter.stand(kind == SHEEP, cx, bottom, 6 * px);
             return;
         }
         if (kind == BUDDY && Pal.buddy()) {

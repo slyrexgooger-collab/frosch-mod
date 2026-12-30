@@ -28,6 +28,12 @@ public final class Designs {
     /** And the one of the second secret: ripe bananas in the sun. */
     static final Preset BANANAS = preset("Bananas", ACCENT, 0x4F8A1C, SECOND, 0x8A5418, BASE, 0xFFE58A, OPACITY, 100, HEADINGS, 1, BACKDROP, Backdrop.BANANAS, AMOUNT, 45,
             WATER, 0xE2AE22, PADS, 0x5C9A2C, MASCOT, Mascot.BANANA);
+    /** The third one: dark red and cream. */
+    static final Preset SMOKE = preset("Red frog", ACCENT, 0xE6E6CC, SECOND, 0xE8A09A, BASE, 0x360309, OPACITY, 97, ROUNDNESS, 1, HEADINGS, 1, BACKDROP, Backdrop.SMOKE, AMOUNT, 55,
+            WATER, 0x7A0F1A, PADS, 0xC4303A, MASCOT, Mascot.SMOKER);
+    /** The fourth one: light blue wool and a little orange. */
+    static final Preset SHEEP = preset("Blue sheep", ACCENT, 0xC24E24, SECOND, 0x0E7F98, BASE, 0xBDEEF8, OPACITY, 100, ROUNDNESS, 2, HEADINGS, 1, BACKDROP, Backdrop.SHEEP, AMOUNT, 40,
+            WATER, 0x2FC2DA, PADS, 0xF2FCFF, MASCOT, Mascot.SHEEP);
     /** The numbers for blocks, animals and backdrops are places in Theme.BLOCKS, Mascot.NAMES and Backdrop.NAMES. */
     private static final List<Preset> PRESETS = List.of(
             preset("Pond"),
@@ -79,6 +85,8 @@ public final class Designs {
         List<Preset> all = new ArrayList<>(PRESETS);
         if (Secrets.has(Secrets.Secret.COINS)) all.addFirst(COINS);
         if (Secrets.has(Secrets.Secret.BANANAS)) all.addFirst(BANANAS);
+        if (Secrets.has(Secrets.Secret.SMOKE)) all.addFirst(SMOKE);
+        if (Secrets.has(Secrets.Secret.SHEEP)) all.addFirst(SHEEP);
         return all;
     }
 

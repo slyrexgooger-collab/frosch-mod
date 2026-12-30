@@ -94,7 +94,7 @@ final class Buddies {
             VEINS = {".....bb.....", "..b..bb..b..", "...b.bb.b...", ".b..bbbb..b.", "..bbbbbbbb..", "bbbbbbbbbbbb", "..bbbbbccc..", ".b..bbbbccc.", "...b.bb.bccc", "..b..bb..bcc", ".....bb....."};
 
     /** The color set of a frog in the color of the theme. */
-    private static int[] themeFrog(int c) {
+    static int[] themeFrog(int c) {
         int[] k = tones(c);
         return new int[]{k[0], k[1], k[2], k[3], k[4], shade(c, 0.8f), 0xFBFFF4, 0xFF9DB4, 0x3FA34D, 0x2C7D3B, mix(c, 0xFFFFFF, 0.5f)};
     }
@@ -167,7 +167,7 @@ final class Buddies {
         b.pop();
     }
 
-    private static void frogBody(Brush b, float t, Motion m, int[] c, float open, float gulp, float look, float sleep, boolean glows) {
+    static void frogBody(Brush b, float t, Motion m, int[] c, float open, float gulp, float look, float sleep, boolean glows) {
         float breath = 0.12f * wave(t, sleep > 0 ? 0.2f : 0.7f), low = 0.9f * sleep;
         String[] marks = m.style == 5 ? DOTS : m.style == 3 ? BANDS : SPOTS;
         b.skin(m.style == 4 ? METAL : GRAIN);
@@ -214,7 +214,7 @@ final class Buddies {
             b.on(2.4f, 3.7f - 0.7f * sleep, 3.9f, 2, 0.45f, 2, c[2]);
             b.pop();
             b.push().move(s * 2.4f, 2.9f - 0.45f * sleep, 5.15f);
-            Feel.eye(b, t, m, s, 0.37f, 9, c[4], glows ? FROG_GLOW : FROG_EYE, c[6], 0x0D2017, 0xFFFFFF);
+            Feel.eye(b, t, m, s, 0.37f, 9, c[4], glows ? FROG_GLOW : FROG_EYE, c[6], c.length > 11 ? c[11] : 0x0D2017, 0xFFFFFF);
             b.pop();
         }
         if (!b.rough) {

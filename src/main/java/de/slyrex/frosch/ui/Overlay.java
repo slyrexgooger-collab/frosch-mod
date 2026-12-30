@@ -56,7 +56,7 @@ public abstract class Overlay {
     }
 
     private void typing(boolean on) {
-        if (on == typing) return;
+        if (on == typing && !on) return;
         typing = on;
         var input = Minecraft.getInstance().textInputManager();
         // a text field of the screen below may still need it
@@ -90,6 +90,17 @@ public abstract class Overlay {
     /** Draws the overlay of a screen, if it has one. True if the mouse is on it. */
     public static boolean render(Screen screen, GuiGraphicsExtractor g) {
         return current != null && current.screen == screen && current.frame(g);
+    }
+
+    /** A mouse button goes down somewhere in the game. Unlike a click it also comes here when another mod keeps the click for itself. */
+    public static void mouseDown() {
+        Overlay o = current;
+        if (o != null && o.screen == Minecraft.getInstance().gui.screen()) o.down(Ui.mouseX(o.scale), Ui.mouseY(o.scale));
+    }
+
+    /** Whoever clicks next to the overlay wants to type somewhere else. */
+    protected void down(float x, float y) {
+        if (!covers(x, y) && !Ui.popupOpen()) Ui.focus(null);
     }
 
     /** A character was typed somewhere in the game. True if an overlay used it. */

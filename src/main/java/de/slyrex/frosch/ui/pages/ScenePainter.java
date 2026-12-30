@@ -60,6 +60,8 @@ final class ScenePainter {
             case DESERT -> desert();
             case COINS -> coins();
             case BANANAS -> bananas();
+            case SMOKE -> redNight();
+            case SHEEP -> meadow();
         }
         return this;
     }
@@ -271,6 +273,44 @@ final class ScenePainter {
         set(x - 3 * side, y - 1, 0xFFE24A);
         set(x + 3 * side, y - 1, 0xFFE24A);
         set(x + 4 * side, y - 2, 0x6B4420);
+    }
+
+    /** The pond in red under a pale moon. */
+    private void redNight() {
+        sky(0x1C0104, 0x8A1620);
+        stars(w * g / 130, 0xFFD8CC);
+        light(7, 0xE6E6CC, 0xFF8A7A, 0.3f);
+        box(lx - 4, ly - 4, 3, 2, 0xC9C2A8);
+        box(lx + 1, ly - 1, 4, 3, 0xC9C2A8);
+        box(lx - 3, ly + 3, 3, 2, 0xC9C2A8);
+        hills(4, 2.9f, 1.9f, 1.3f, 0x5E0C16, 0x8E1A26);
+        hills(4, 1.3f, 1.2f, 4.1f, 0x360308, 0x5A0A14);
+        for (int x = 12 + fx % 31; x < w; x += 31) if (Math.abs(x - fx) > 12) oak(x, tops[x] + 1, 0x240204, 0x4A0810, 0x160102);
+        water(0x9A1C28, 0x3A0308, 0xFFD0C0);
+        for (int i = 0; i < 9; i++) reed(i < 5 ? 3 + i * 4 : w - 4 - (i - 5) * 4, h - 1, 12 + i * 7 % 4 * 3, 0x1E0204, 0xE6E6CC);
+        pad(fx - h * 3 / 4, g + 5, 6, 0xC4303A);
+        pad(fx - h / 2, h - 5, 7, 0xB02630);
+        pad(fx + h / 2, g + 7, 5, 0xC4303A);
+        pad(fx, fy, 15, 0xC4303A);
+    }
+
+    /** Blue hills, orange flowers and a fence. */
+    private void meadow() {
+        sky(0x2FBADC, 0xE4FAFF);
+        light(7, 0xFFC68C, 0xFFE6C4, 0.45f);
+        hills(5, 3.1f, 2.3f, 2.2f, 0x6FD2E4, 0xB4EEF8);
+        hills(4, 1.2f, 1.1f, 5.2f, 0x2F9FBA, 0x66CFE2);
+        floor(0x7ADDEA, 0xD4F9FF, 0x2FA2BC);
+        for (int x = 0; x < w; x++) {
+            if (x % 9 < 2) box(x, g - 7, 1, 8, x % 9 == 0 ? 0xF4FCFF : 0xB8DCE6);
+            else {
+                set(x, g - 6, 0xF4FCFF);
+                set(x, g - 3, 0xDDF2F8);
+            }
+        }
+        specks(w / 5, 0xF88A5A);
+        specks(w / 6, 0xF4FCFF);
+        shadow();
     }
 
     // ---------- the pieces ----------

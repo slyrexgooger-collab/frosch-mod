@@ -6,13 +6,14 @@ import de.slyrex.frosch.config.PhoneSettings;
 import de.slyrex.frosch.ui.Anim;
 import de.slyrex.frosch.ui.BuddyView;
 import de.slyrex.frosch.ui.Coin;
+import de.slyrex.frosch.ui.Critter;
 import de.slyrex.frosch.ui.Gfx;
 import de.slyrex.frosch.ui.Ui;
 
 /** The body of the phone: metal, the black edge around the glass, and the cover with its ears. */
 final class Case {
     private static final int NONE = 0, FROG = 1, CAT = 2, BEAR = 3, BUNNY = 4, CREEPER = 5;
-    private static final int[] SKIN = {0, 0xFF55C268, 0xFFF0A04B, 0xFFA8713F, 0xFFF3EDF2, 0xFF58B04C, 0xFFE8B43A, 0xFFFFDF45}, DEEP = {0, 0xFF2C7F42, 0xFFB4652A, 0xFF6C431F, 0xFFC9B4C8, 0xFF2C6B2A, 0xFF9A6A14, 0xFFE0A51E};
+    private static final int[] SKIN = {0, 0xFF55C268, 0xFFF0A04B, 0xFFA8713F, 0xFFF3EDF2, 0xFF58B04C, 0xFFE8B43A, 0xFFFFDF45, 0xFFB4252F, 0xFF8FE0F2}, DEEP = {0, 0xFF2C7F42, 0xFFB4652A, 0xFF6C431F, 0xFFC9B4C8, 0xFF2C6B2A, 0xFF9A6A14, 0xFFE0A51E, 0xFF450008, 0xFF2FA2BC};
     /** How far the cover sticks out. */
     private static final float THICK = 3.2f;
 
@@ -47,7 +48,7 @@ final class Case {
         int skin = SKIN[cover], deep = DEEP[cover];
         float left = x1 + 27, right = x2 - 27, top = y1 - t, mid = (x1 + x2) / 2;
         switch (cover) {
-            case FROG -> {
+            case FROG, Style.SMOKE -> {
                 eye(left, top - 3, 10.5f, skin, deep);
                 eye(right, top - 3, 10.5f, skin, deep);
             }
@@ -86,6 +87,21 @@ final class Case {
                 Gfx.round(mid - 1, top - 18, mid + 6, top - 8, 1.6f, 0xFFA9B83A);
                 Gfx.round(mid - 1, top - 20, mid + 6, top - 16, 1.4f, 0xFF6B4420);
             }
+            case Style.SHEEP -> {
+                for (int i = -1; i <= 1; i += 2) {
+                    float cx = i < 0 ? x1 + 13 : x2 - 13;
+                    Gfx.push();
+                    Gfx.turn(i * (18 + 5 * (float) Math.sin(Anim.time() * 1.7f)), cx, top + 2);
+                    Gfx.round(cx - (i < 0 ? 20 : 0), top - 5, cx + (i < 0 ? 0 : 20), top + 5, 4.5f, 0xFFFFC68C);
+                    Gfx.pop();
+                }
+                // wool on its head
+                int n = Math.round((right - left) / 13);
+                for (int i = 0; i <= n; i++) {
+                    float cx = left + (right - left) * i / n;
+                    Gfx.circle(cx, top - 1, i % 2 == 0 ? 10 : 8, i % 2 == 0 ? skin : Gfx.lerpColor(skin, 0xFFFFFFFF, 0.4f));
+                }
+            }
             default -> {
                 // these two have no ears
             }
@@ -118,6 +134,17 @@ final class Case {
             Gfx.fill(px, py, px + t, py + t, i % 3 == 0 ? 0xFF8FDB7F : i % 3 == 1 ? 0xFF2F7A2C : 0xFFC4F0B4);
         }
         if (cover == Style.COINS) Coin.draw(mid, top - 7, 11, 0.9f * (float) Math.sin(Anim.time() * 1.2f));
+        if (cover == Style.SMOKE) {
+            // it holds a cigarette between its eyes and its edge
+            float cx = mid + 6;
+            Gfx.push();
+            Gfx.turn(-14, cx, top);
+            Gfx.fill(cx - 17, top - 3, cx - 7, top + 2, 0xFFE0924A);
+            Gfx.fill(cx - 7, top - 3, cx + 13, top + 2, 0xFFF4F0E4);
+            Gfx.fill(cx + 13, top - 3, cx + 15.5f, top + 2, Gfx.lerpColor(0xFFD8401A, 0xFFFFC04A, 0.5f + 0.5f * (float) Math.sin(Anim.time() * 3)));
+            Gfx.pop();
+            Critter.smoke(cx + 14, top - 8, 3);
+        }
         // brown spots of a ripe one
         if (cover == Style.BANANA) for (int i = 0; i < 9; i++) {
             float y = y1 + 30 + (y2 - y1 - 60) * ((i * 0.618f) % 1), h = 3 + i % 3 * 2;

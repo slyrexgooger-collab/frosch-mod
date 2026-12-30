@@ -9,6 +9,7 @@ import de.slyrex.frosch.feature.TextureMixer;
 import de.slyrex.frosch.ui.pages.HomePage;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -226,6 +227,7 @@ public class FroschScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mx, int my, float delta) {
+        Typing.listen(this, true);
         open = Anim.out(FroschConfig.get().uiAnimations ? (Anim.now() - openedAt) / 3e8f * Anim.speed() : 1);
         draw(graphics, open);
     }
@@ -500,6 +502,12 @@ public class FroschScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
         return Ui.wheel(mx / menuScale, my / menuScale, sy);
+    }
+
+    /** While a text field is in use, the game and other mods must not take the keys for themselves. */
+    @Override
+    public GuiEventListener getFocused() {
+        return Typing.focus(super.getFocused());
     }
 
     @Override

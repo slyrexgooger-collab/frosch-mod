@@ -1,7 +1,7 @@
 # 🐸 Frosch Mod
 
 A client mod for **Minecraft Java (Fabric)**: a phone for calls, messages and games with your friends,
-278 cosmetics in 1890 styles, emotes, nametags, living buddies, animated capes, a texture mixer, a HUD you
+280 cosmetics in 1896 styles, emotes, nametags, living buddies, animated capes, a texture mixer, a HUD you
 build yourself, painted skies, places, a calculator in your inventory and much more, all in one menu that
 looks the way you want.
 
@@ -19,6 +19,16 @@ Get the `.jar` for your version from the [Releases](../../releases) page. There 
 3. Put the Frosch Mod jar and the Fabric API jar into `%appdata%\.minecraft\mods`.
 4. Start Minecraft with the Fabric profile. Press **Right Shift** or click the frog button in the
    top left of the title screen or pause menu to open the menu, and press **H** for your Frog-Phone.
+
+## New in 5.0.4
+
+- **Your phone stays in your hand**: just walk while the phone is open. It gets smaller and stays on the screen with the
+  app you opened, and **H** makes it big again. You can turn it off in the phone under *Settings → Look*.
+- **Two more secrets**: two new codes open a dark red and a light blue design for the menu, the HUD, the phone and your
+  nametag. Each one brings its own buddy.
+- **Text fields work next to other mods**: other mods and the game now notice when you type into a field of the Frosch
+  Mod, so they no longer take the keys. In Minecraft 26.3 and 26.4 the fields in the phone and in the HUD editor work again.
+- **The calculator in the inventory** no longer takes letters and numbers that you type into the search of another mod.
 
 ## New in 5.0.3
 
@@ -135,7 +145,7 @@ Both players need 5.0.1 for the new pictures. Calls with 5.0.0 still work.
 - Texture packs: 55 picked packs from Modrinth, a search for all others, and dragging to sort them
 - Texture mixer: pick a style for 101 things (Frosch Originals, colors, effects, crew packs or your own
   packs), with 3D previews
-- 278 cosmetics in 1890 styles (hats, faces, wings, buddies, auras, trails, finishers) and 50 animated capes, or your
+- 280 cosmetics in 1896 styles (hats, faces, wings, buddies, auras, trails, finishers) and 50 animated capes, or your
   own picture or gif as a cape. Point at one in the menu and your figure tries it on.
   **Everybody with the mod sees what you wear, your cape too.**
 - Emotes: 26 alone and 7 for two, on a wheel (B)
